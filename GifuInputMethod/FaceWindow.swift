@@ -4,7 +4,7 @@ import Cocoa
 // 面の内容を、キャレット近くのパネルに3段×10キーの鍵盤として表示する。
 // 「覚えていなくても使える」という最優先原則の本体（SPEC 2.1／2.8）。
 // 表示遅延は UserDefaults の faceShowDelayMs（ミリ秒、既定0）で設定できる。
-//   例：defaults write com.utakaze.inputmethod faceShowDelayMs -int 300
+//   例：defaults write org.utakaze.inputmethod.utakaze faceShowDelayMs -int 300
 // 面送り（表示中の面の差し替え）には遅延を付けず、即時に更新する。
 // v0.22：セルを 46pt から約80%の 37pt に縮小した（本人の指示）。
 // 大・中・小のサイズ切り替えオプションは将来の課題。

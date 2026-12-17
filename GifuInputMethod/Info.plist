@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>GifuInputMethod</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.utakaze.inputmethod</string>
+	<string>org.utakaze.inputmethod.utakaze</string>
 	<key>CFBundleIconFile</key>
 	<string>utakaze.icns</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -31,7 +31,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>InputMethodConnectionName</key>
-	<string>com.utakaze.inputmethod_Connection</string>
+	<string>org.utakaze.inputmethod.utakaze_Connection</string>
 	<key>InputMethodServerControllerClass</key>
 	<string>GifuInputController</string>
 	<key>TISIntendedLanguage</key>
@@ -45,7 +45,7 @@
 				<key>TISIconIsTemplate</key>
 				<true/>
 				<key>TISInputSourceID</key>
-				<string>com.utakaze.inputmethod.Japanese</string>
+				<string>org.utakaze.inputmethod.utakaze.Japanese</string>
 				<key>TISIntendedLanguage</key>
 				<string>ja</string>
 				<key>tsInputMethodAlternateIconFileKey</key>

@@ -130,7 +130,7 @@ pkill -f UtakazeInputMethod
 「調」に切り替えるときは、ターミナルで次のコマンドを実行します（「ローマ字」に戻すときは、末尾を romaji に変えます）。
 
 ```
-defaults write com.utakaze.inputmethod kanaEngine -string shirabe
+defaults write org.utakaze.inputmethod.utakaze kanaEngine -string shirabe
 ```
 
 ### 鍵盤パネル（調のとき）
