@@ -49,10 +49,10 @@ sudo rm -rf "/Library/Input Methods/Utakaze.app"
 2つ目：zip を展開して設置する
 
 ```
-sudo ditto -x -k ~/Downloads/Utakaze-0.33-beta.zip "/Library/Input Methods/"
+sudo ditto -x -k ~/Downloads/Utakaze-0.1-beta.zip "/Library/Input Methods/"
 ```
 
-* zip のファイル名がこれと違う場合は、「Utakaze-0.33-beta.zip」の部分を、ダウンロードしたファイルの名前に読み替えてください
+* zip のファイル名がこれと違う場合は、「Utakaze-0.1-beta.zip」の部分を、ダウンロードしたファイルの名前に読み替えてください
 
 3つ目：隔離属性を外す（これを忘れると、使い始めに警告ダイアログが出ます）
 
