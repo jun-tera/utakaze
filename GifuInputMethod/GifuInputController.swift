@@ -262,7 +262,11 @@ class GifuInputController: IMKInputController {
 
     /// Enter で確定した時に、改行もアプリへ送るか（v0.23）。
     /// オプション enterSendsNewline（既定オン。本人の SKK 習慣は「送る」）。
-    /// かなの確定時と英字モードの出口で共通のオプションにする（本人の決定）
+    /// 詩風（公開版）ではローマ字の Enter が半角（英字）確定になり
+    /// 改行を送らないため（2026-12-17 本人決定）、このオプションが
+    /// 効くのは面表示中・絞り込み指定中・英字モードの出口・調の
+    /// Enter の経路だけになった。開発版では従来どおり、かなの
+    /// 確定時と英字モードの出口で共通のオプションとして働く
     private var enterSendsNewline: Bool {
         let d = UserDefaults.standard
         return d.object(forKey: "enterSendsNewline") == nil || d.bool(forKey: "enterSendsNewline")
@@ -448,22 +452,39 @@ class GifuInputController: IMKInputController {
             }
             // 未確定の文字が無い時はアプリへ返す（送信など、アプリ側の Enter の働きを妨げない）
             if !hasComposition { return false }
-            sealPendingN()
-            let p = parsed
-            // 変換できない文字だけの時は、何もしない（Ctrl+J／K と同じ扱い、v0.23）
-            if p.kana.isEmpty { return true }
-            if !p.rest.isEmpty {
-                // かな部分だけ確定して残りを残す。この場合は改行は送らない
-                faceWindow.hide()
-                client.insertText(p.kana as NSString,
-                                  replacementRange: NSRange(location: NSNotFound, length: 0))
-                engine.replace(sealed: "", pending: p.rest)
-                refreshComposing(client: client)
-                return true
+            if isShirabeActive {
+                // 調の Enter は従来どおり：読みをひらがなで確定し、改行は
+                // オプションに従う（2026-12-17 本人決定で調は据え置き。
+                // 下のローマ字の作法変更は調には及ばない）
+                sealPendingN()
+                let p = parsed
+                // 変換できない文字だけの時は、何もしない（Ctrl+J／K と同じ扱い、v0.23）
+                if p.kana.isEmpty { return true }
+                if !p.rest.isEmpty {
+                    // かな部分だけ確定して残りを残す。この場合は改行は送らない
+                    faceWindow.hide()
+                    client.insertText(p.kana as NSString,
+                                      replacementRange: NSRange(location: NSNotFound, length: 0))
+                    engine.replace(sealed: "", pending: p.rest)
+                    refreshComposing(client: client)
+                    return true
+                }
+                commit(client: client, text: p.kana)
+                // 確定に加えて改行も送るかはオプション（enterSendsNewline、既定オン）
+                return enterSendsNewline ? false : true
             }
-            commit(client: client, text: p.kana)
-            // 確定に加えて改行も送るかはオプション（enterSendsNewline、既定オン）
-            return enterSendsNewline ? false : true
+            // 詩風（公開版）のローマ字では、Enter は本家「風」に倣って
+            // 半角（英字）確定とする（2026-12-17 本人決定）。作法は
+            // Ctrl+L の英字確定と同じで、打ったローマ字をそのまま確定
+            // する。「ー」等で読みの区間が閉じている（sealedKana が
+            // ある）場合は読みで確定する。改行は送らない。
+            // 開発版の「ひらがな確定＋改行」は本人の個人仕様として
+            // 開発版にだけ残る。公開版のこの経路では enterSendsNewline
+            // は効かない（同オプションは面表示中・絞り込み指定中・
+            // 英字モードの出口・調の Enter では従来どおり働く）
+            let text = engine.sealedKana.isEmpty ? engine.pendingInput : parsed.kana
+            commit(client: client, text: text)
+            return true
         case "\u{1B}":
             // 絞り込み指定の全取り消し（基底読みの入力に戻る）。指定が無ければアプリへ返す
             if let base = pendingBaseReading {
