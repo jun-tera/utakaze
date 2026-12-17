@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# 配布物（GitHub Release に直接添付する。リポジトリには入れない）
+*.zip
+
+# ビルド生成物
+*.app/
+build/
+DerivedData/
+
+# 診断ログ
+keylog*.txt
+
+# 署名まわりの作業ファイル
+*.keychain-db
+sign-result.txt
+sign-trigger
+*.p12
