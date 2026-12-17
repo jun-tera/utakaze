@@ -1511,15 +1511,8 @@ class GifuInputController: IMKInputController {
                                  selectionRange: NSRange(location: marked.count, length: 0),
                                  replacementRange: NSRange(location: NSNotFound, length: 0))
             let order = specialKeyOrders.indices.contains(faceIndex!) ? specialKeyOrders[faceIndex!] : keyOrder
-            var displayCells = faces[faceIndex!]
-            if specialKind == "dk", faceIndex == 0 {
-                // DK テンキー面は表示ラベルだけ差し替えるマスがある（v0.29）
-                displayCells = displayCells.enumerated().map { (i, s) in
-                    Self.tenkeyLabelOverrides[order[i]] ?? s
-                }
-            }
             faceWindow.show(reading: title, faceIndex: faceIndex!, totalFaces: faces.count,
-                            cells: displayCells, keyOrder: order, variants: Self.variants,
+                            cells: faces[faceIndex!], keyOrder: order, variants: Self.variants,
                             caretRect: panelAnchorRect ?? fallbackCaretRect())
             return
         }
@@ -1596,15 +1589,15 @@ class GifuInputController: IMKInputController {
     }
 
     /// 特殊鍵盤の面が「選んでも開いたまま」かどうか（v0.21 で面ごとに分けた）。
-    /// DK は 1〜3面目が連続入力（v0.23 で新1面目「テンキー」が加わり、
-    /// 旧1・2面目が2・3面目になった）、4面目以降（丸付き・ローマ・括弧数字）は
-    /// 1文字入れたら閉じる。KD は v0.22 で「1文字で閉じる」を既定に変更した
-    /// （v0.21 の実使用フィードバックで、本人の要望と逆の挙動だったため）。
+    /// DK は 1・2面目（数字・大字）が連続入力、3面目以降（丸付き・ローマ・
+    /// 括弧数字）は1文字入れたら閉じる。KD は v0.22 で「1文字で閉じる」を
+    /// 既定に変更した（v0.21 の実使用フィードバックで、本人の要望と逆の
+    /// 挙動だったため）。
     /// FJ／JF／KF も1回で閉じる。出しっ放しにしたい時はオプション
     /// specialKeepOpen=true が全ての特殊鍵盤に効く（handleSpecialKey 側で判定）。
     private func specialStaysOpen(kind: String, face: Int) -> Bool {
         switch kind {
-        case "dk": return face < 3
+        case "dk": return face < 2
         default: return false
         }
     }
@@ -1650,18 +1643,6 @@ class GifuInputController: IMKInputController {
             closeSpecial(client: client)
             return true
         default:
-            if specialKind == "dk", idx == 0 {
-                // DK テンキー面の動作マス（v0.24）：E＝Enter、T＝BS、Y＝Tab。
-                // 文字として入れるのではなく、キーイベントを送ってアプリに
-                // 処理させる。送ったイベントは handleSpecialKey に戻ってくるが、
-                // 上の素通し規則でそのままアプリへ届くので、鍵盤は開いたままになる
-                switch key {
-                case "e": postKeyEvent(36); return true
-                case "t": postKeyEvent(51); return true
-                case "y": postKeyEvent(48); return true
-                default: break
-                }
-            }
             if specialKind == "dk", key.count == 1, key.first?.isNumber == true {
                 // DK 表示中は最上段の数字キーでもその数字がそのまま入る（v0.24）。
                 // Numbers で数字キーを押すと鍵盤が消える症状への対策も兼ねる。
@@ -1705,8 +1686,8 @@ class GifuInputController: IMKInputController {
         }
     }
 
-    /// キーイベントを合成して前面のアプリへ送る（DK の動作マス用、v0.24）。
-    /// キーコードは BS＝51、Enter＝36、Tab＝48
+    /// キーイベントを合成して前面のアプリへ送る（確定済み文字への BS や、
+    /// enterSendsNewline の改行送出で使う）。キーコードは BS＝51、Enter＝36
     private func postKeyEvent(_ keyCode: CGKeyCode) {
         let source = CGEventSource(stateID: .hidSystemState)
         for down in [true, false] {
@@ -1763,38 +1744,18 @@ class GifuInputController: IMKInputController {
         ],
     ]
 
-    // DK：数字（v0.21 で 5 面構成、v0.23 で先頭にテンキーを足して 6 面構成）。
-    // 1面：テンキー（v0.23 で新設、v0.24 で形が確定）。数字は使用頻度の高い
-    //   1・2・3 をホーム段（J・K・L）へ置く回転配置（本人の指定 2026-12-01）：
-    //   上段 U・I・O＝4・5・6、下段 M・,・.＝7・8・9、N＝0、;＝△ は不変。
-    //   E＝Enter・T＝BS・Y＝Tab は「動作マス」で、表の文字列は表示専用
-    //   （handleSpecialKey が文字として入れる前にキーイベントへ変換する）。
-    //   F＝-（マイナス）、R＝、（読点）、G＝#（# は G の1か所だけ）、
-    //   D＝全角空白は不変。
-    //   v0.29 で話数まわりの参照用に文字を追加（本人の指定）：H＝番（番外編）、
-    //   W＝前、S＝後、X＝中（中は低頻度なのでホームに置かない）、
-    //   A＝p.、Q＝小冊子（表示は「小」、tenkeyLabelOverrides で差し替え。
-    //   D の表示も「空白」に差し替える）
-    // 2面：ホーム段にアラビア数字（左手は 0、右手は 1 を中心に広げる）、
+    // DK：数字（5面構成）。
+    // 1面：ホーム段にアラビア数字（左手は 0、右手は 1 を中心に広げる）、
     //   上段に同じ数字の列の漢数字、下段は位取り（垓・京・兆・億・万・円・十・百・千・．）
-    // 3面：大字。ホーム段は 2 面目と同じ並びの大字、上段は拾・佰・仟・萬・圓・金・銭・分・第・也、
-    //   下段は 2 面目と揃えた 垓・京・兆・億 と、割・厘・毛・糸（B・N は空き）
-    // 4面：丸付き数字。数字の列を 2 面目に揃え、ホーム段＝1〜10、上段＝+10、下段＝+20
-    // 5面：ローマ数字。ホーム段＝大文字 1〜10、上段＝同じ列の小文字、下段の左に Ⅺ・Ⅻ・ⅺ・ⅻ
-    // 6面：括弧数字。ホーム段＝1〜10、上段＝同じ列の +10
-    /// DK テンキー面の表示ラベルの差し替え（v0.29）。入れる文字列と表示を
-    /// 分けたいマスだけ書く：Q は「小冊子」を入れるが表示は「小」、
-    /// D は全角空白を入れるが表示は「空白」（空白そのままでは見えないため）
-    private static let tenkeyLabelOverrides: [Character: String] = ["q": "小", "d": "空白"]
-
+    // 2面：大字。ホーム段は 1 面目と同じ並びの大字、上段は拾・佰・仟・萬・圓・金・銭・分・第・也、
+    //   下段は 1 面目と揃えた 垓・京・兆・億 と、割・厘・毛・糸（B・N は空き）
+    // 3面：丸付き数字。数字の列を 1 面目に揃え、ホーム段＝1〜10、上段＝+10、下段＝+20
+    // 4面：ローマ数字。ホーム段＝大文字 1〜10、上段＝同じ列の小文字、下段の左に Ⅺ・Ⅻ・ⅺ・ⅻ
+    // 5面：括弧数字。ホーム段＝1〜10、上段＝同じ列の +10
+    // （v0.23 で先頭に足したテンキー面は本人の個人仕様のため、公開版には
+    //   含めない。個人設定3件と同じ「詩風化の際に切る個人仕様」の分類で、
+    //   開発版には残る。2026-12-17 本人の補足で確定）
     private static let numberLayouts: [[Character: String]] = [
-        [
-            "q": "小冊子", "w": "前", "r": "、", "e": "Enter", "t": "BS", "y": "Tab",
-            "u": "4", "i": "5", "o": "6",
-            "a": "p.", "s": "後", "d": "　", "f": "-", "g": "#", "h": "番",
-            "j": "1", "k": "2", "l": "3", ";": "△",
-            "x": "中", "n": "0", "m": "7", ",": "8", ".": "9",
-        ],
         [
             "q": "九", "w": "八", "e": "〇", "r": "六", "t": "七", "y": "三", "u": "二", "i": "一", "o": "四", "p": "五",
             "a": "9", "s": "8", "d": "0", "f": "6", "g": "7", "h": "3", "j": "2", "k": "1", "l": "4", ";": "5",
