@@ -19,7 +19,7 @@
 | JMnedict | EDRDG（https://www.edrdg.org/） | CC BY-SA 4.0 | 版番号なし（取得日 2026-12-02） |
 | 英語版 Wiktionary の抽出データ | kaikki.org | CC BY-SA 4.0（GFDL とのデュアルライセンスから選択） | 基データのダンプ 2026-10-01／抽出 2026-10-30 |
 | UniDic（CWJ） | 国立国語研究所 | 修正BSDライセンス（GPL v2／LGPL v2.1／修正BSD のトリプルライセンスから選択） | 202512版 |
-| 漢字頻度データ | scriptin/kanji-frequency | CC BY 4.0 | 2023年版（取得日：要確認） |
+| 漢字頻度データ | scriptin/kanji-frequency | CC BY 4.0 | 2023年版（取得日 2026-11-27） |
 | 旧字体・異体字の一覧 | kanji-db.com | CC BY-SA 4.0 | variants.txt の節を参照 |
 
 ※ JMdict・JMnedict は版番号を持たない継続更新の素材のため、取得日を版の代わりとして示す。KANJIDIC2 はファイル内の database_version を示す。
