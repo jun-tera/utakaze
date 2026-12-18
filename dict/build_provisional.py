@@ -26,6 +26,11 @@ dict/research/handover.md（2026-12-10 引き渡し目録）。確定済みの�
 * --include-step5-pool：手順5の独立プール（step5-pool-ledger.tsv、1,571組、
   全件 A級）も収穫プールと同じ機械処理で加える
 
+2026-12-18 の作り変え：署名配置を 風=(1,f)・詩=(2,f) とする本人の決定により、
+スロットの読み込み元を dictionary-v6.tsv から dictionary-v6-utakaze.tsv
+（build_v6_utakaze.py の生成物）へ差し替えた。読みの選別・裏付けの手順は不変。
+再生成は従来どおり `python3 build_provisional.py --include-triage` で行う。
+
 本家（風）のデータは裏付けの根拠に一切使っていない（入力に含めない）。
 """
 import argparse
@@ -126,7 +131,11 @@ def main() -> int:
     check(set(ledger) == v6_extras | handaku_pairs, "台帳の対象が v6追加読み＋半濁化と一致しない")
 
     # ---------- 辞書本体の読みの決定 ----------
-    slot_of = {c: (int(row["face"]), row["key"]) for c, row in v6.items()}
+    # スロットは詩風の署名配置（風=(1,f)・詩=(2,f)）で作り直した割当から取る
+    # （2026-12-18 の作り変え。読みの母体と選別手順は v6 のまま）
+    _, slot_src = load_dictionary(DICT / "dictionary-v6-utakaze.tsv")
+    check(set(slot_src) == set(v6), "新割当（dictionary-v6-utakaze.tsv）の字集合が v6 と一致しない")
+    slot_of = {c: (int(row["face"]), row["key"]) for c, row in slot_src.items()}
 
     dict_readings = {}   # char -> [格納形の読み（出力用）]
     dict_pairs = set()   # (char, norm読み)
@@ -276,7 +285,7 @@ def main() -> int:
     collisions = {k: v for k, v in final_occ.items() if len(v) > 1}
     check(not collisions, f"面・キーの衝突が残っている: {list(collisions)[:5]}")
     check(len(placements) == len(all_pairs), "実効配置のペア数が全体と一致しない")
-    check(slot_of["風"] == (1, "f") and slot_of["擬"] == (2, "f"), "風・擬の配置が変わっている")
+    check(slot_of["風"] == (1, "f") and slot_of["詩"] == (2, "f"), "風・詩の署名配置が変わっている")
     # 出所の内訳が全体と一致すること（基本＋追加＋プール新規＋振り分け復帰）
     accounted = basic_kept | (general & v6_extras) | added_pairs | set(triage_restored)
     check(dict_pairs == accounted, "辞書本体の読みの出所内訳が全体と一致しない")
@@ -293,7 +302,8 @@ def main() -> int:
         for row in v6_rows:
             c = row["char"]
             note = row["note"].split(";")[0]  # tier（頻度層）は引き継ぎ、;extra の出所印は落とす
-            f.write(f"{c}\t{row['face']}\t{row['key']}\t{','.join(dict_readings[c])}\t{note}\n")
+            face, key = slot_of[c]
+            f.write(f"{c}\t{face}\t{key}\t{','.join(dict_readings[c])}\t{note}\n")
 
     with open(HERE / "extra-readings.tsv", "w", encoding="utf-8") as f:
         f.write("char\treading\trule\tface\tkey\n")
@@ -361,7 +371,7 @@ def main() -> int:
 
 ## 成果物と件数
 
-* dictionary.tsv：5,256字（字集合・面・キーは v6 のまま不変）、読み {n_dict:,}組
+* dictionary.tsv：5,256字（字集合は v6 のまま、面・キーは dictionary-v6-utakaze.tsv の割当）、読み {n_dict:,}組
   * 基本読み（v5 基本読みと KANJIDIC2 の交差集合）：14,578組（v5 の 14,725組から step3-probe-dropped.tsv の147件を除外）
   * 追加読み（再裏付け台帳の一般枠のうち辞書本体側）：860件
   * JMdict 分割収穫プールからの新規収録：{len(pool_added_new)}組{triage_note}
@@ -385,7 +395,7 @@ def main() -> int:
 * {nanori_sep}
 * （字，正規化読み）の重複なし（辞書本体と補遺の間でも重複なし）
 * 面・キーの衝突 0組（辞書メーカー build_v6 と同じ正規化・同じ規則で、補遺の実効配置を含む全読みで検証）
-* 風＝第1面 f、擬＝第2面 f は不変。読みの出所内訳（{accounted}）が全体と一致
+* 署名配置は 風＝第1面 f、詩＝第2面 f（詩風の署名配置。2026-12-18 に 擬＝第2面 f から作り変え、スロットは dictionary-v6-utakaze.tsv から取得）。読みの出所内訳（{accounted}）が全体と一致
 
 ## 制作時に採った選択（判断が要った分岐）
 
