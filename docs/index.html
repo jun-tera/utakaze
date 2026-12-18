@@ -553,38 +553,40 @@
 
         <div class="demo" aria-label="Interactive demonstration: the same kanji at the same position on two different reading faces">
           <div class="demo-head">
-            <h3>Try it — two readings, one position for 風</h3>
+            <h3>Try it — two readings, one position for 詩</h3>
             <span class="schematic">Schematic faces, drawn for illustration</span>
           </div>
           <p class="how">
-            風 can be reached by more than one reading — ふう (<i>fuu</i>) and かぜ
-            (<i>kaze</i>). Switch the reading below and watch the face: <strong>the neighbours
-            change — on the かぜ face they fall away almost entirely — but 風 stays on the
-            same key, F, on both faces.</strong>
+            詩 can be reached by more than one reading — し (<i>shi</i>) and うた
+            (<i>uta</i>). Both readings open a second face (Face 2), and on both of them
+            詩 sits on the same key. Switch the reading below and watch the face:
+            <strong>the neighbours change completely — the crowded し face gives way to
+            詠・歌・唄 — but 詩 stays on key F, on Face 2, on both faces.</strong>
             Then press one of the highlighted keys — on screen, or with your physical keyboard —
             and the kanji is entered at once.
           </p>
 
           <div class="reading-switch" role="group" aria-label="Choose a reading">
-            <button type="button" data-reading="fuu" aria-pressed="true">Reading ふう<span class="rs-romaji">fuu</span></button>
-            <button type="button" data-reading="kaze" aria-pressed="false">Reading かぜ<span class="rs-romaji">kaze</span></button>
+            <button type="button" data-reading="shi" aria-pressed="true">Reading し<span class="rs-romaji">shi</span></button>
+            <button type="button" data-reading="uta" aria-pressed="false">Reading うた<span class="rs-romaji">uta</span></button>
           </div>
 
           <div class="reading-bar">
             <span class="step-tag">STEP 1</span>
             <span>Reading typed:</span>
-            <span class="kana" id="readingKana">ふう</span>
-            <span class="romaji" id="readingRomaji">fuu</span>
+            <span class="kana" id="readingKana">し</span>
+            <span class="romaji" id="readingRomaji">shi</span>
             <span class="arrow">→</span>
-            <span id="readingFaceLabel">the ふう face opens</span>
+            <span id="readingFaceLabel">the し face — Face 2 opens</span>
           </div>
 
           <p class="face-label"><span class="step-tag">STEP 2</span>Press a key — that kanji, and only that kanji, is entered</p>
           <div class="face" id="face" role="group" aria-label="Keyboard-shaped face for the selected reading"></div>
 
           <p class="anchor-note" id="anchorNote">
-            <b>風 — key F, on both faces.</b> On the ふう face it sits among 楓・封;
-            on the かぜ face the neighbours fall away almost entirely — yet 風 itself has not moved.
+            <b>詩 — Face 2, key F, on both faces.</b> On the し face it sits among
+            氏・司・詞・歯・誌・史; on the うた face it is surrounded by 詠・歌・唄 —
+            yet 詩 itself has not moved.
             The position belongs to the kanji, not to the reading.
           </p>
 
@@ -604,7 +606,7 @@
           <div class="candidate-note">
             In a conversion IME, this is the moment a candidate list would appear and wait for your choice:
             <div class="cand-row" id="candRow" aria-hidden="true">
-              <span class="cand">封</span><span class="cand">楓</span><span class="cand">風</span>
+              <span class="cand">歯</span><span class="cand">氏</span><span class="cand">司</span><span class="cand">詞</span><span class="cand">詩</span><span class="cand">誌</span><span class="cand">史</span>
               <span class="cand-none">← Utakaze shows none of this. There is nothing to choose.</span>
             </div>
           </div>
@@ -617,7 +619,8 @@
               On the first face, key F gives <strong>風</strong> — the kanji of Kaze, Togashi's
               original method. Shift once, and on the second face the same key F gives
               <strong>詩</strong> — the kanji Utakaze 詩風 is named for. Ancestor and successor
-              stand on the same key, one face apart.
+              stand on the same key, one face apart. The demonstration above shows that second
+              face: whichever of 詩's readings is typed — し or うた — 詩 is waiting on F.
             </p>
           </div>
         </div>
@@ -859,8 +862,8 @@
         <p>
           <b>About this note.</b> This page is the enclosure referred to in the accompanying letter to EDRDG:
           a self-contained explanation of the multi-stage shift input method, with a small working
-          demonstration of two faces (the readings ふう and かぜ) showing one kanji, 風, at the same
-          position on both. The demonstration faces are schematic, drawn for illustration.
+          demonstration of two faces (the readings し and うた) showing one kanji, 詩, at the same
+          position — Face 2, key F — on both. The demonstration faces are schematic, drawn for illustration.
         </p>
         <p>Utakaze 詩風 — a multi-stage shift input method for macOS. The multi-stage shift method was developed by Masafumi Togashi (冨樫雅文) for Kaze 風; Utakaze is an independent implementation descended from it.</p>
       </footer>
@@ -871,34 +874,36 @@
       (function () {
         "use strict";
 
-        /* ----- Face demo: two readings, one fixed position for 風 ----- */
+        /* ----- Face demo: two readings, one fixed position for 詩 ----- */
         // Schematic layouts for illustration, grounded in the real dictionary:
-        // 風 sits at face 1, key F — its actual cell — and both of its readings
-        // (ふう and かぜ) reach it there. The ふう neighbours 楓 (key D) and
-        // 封 (key U) are likewise shown at their real keys. The かぜ face is
-        // nearly empty, as it is in the dictionary: かぜ is a reading that
-        // belongs to 風 nearly alone.
+        // 詩 sits at face 2, key F — its actual cell — and both of its readings
+        // (し and うた) reach it there. On the し face (a large reading) it sits
+        // among familiar neighbours — 氏・司・詞・歯・誌・史; on the うた face
+        // it is surrounded by 詠・歌・唄. The neighbours change completely;
+        // 詩 itself does not move.
         var FACES = {
-          fuu: {
-            kana: "ふう", romaji: "fuu",
+          shi: {
+            kana: "し", romaji: "shi",
+            faceLabel: "the し face — Face 2 opens",
             rows: [
-              [ { k: "q" }, { k: "w" }, { k: "e" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u", kanji: "封" } ],
-              [ { k: "a" }, { k: "s" }, { k: "d", kanji: "楓" }, { k: "f", kanji: "風" }, { k: "g" }, { k: "h" } ],
+              [ { k: "q" }, { k: "w" }, { k: "e", kanji: "歯" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u", kanji: "氏" } ],
+              [ { k: "a" }, { k: "s", kanji: "司" }, { k: "d", kanji: "詞" }, { k: "f", kanji: "詩" }, { k: "g", kanji: "誌" }, { k: "h", kanji: "史" } ],
               [ { k: "z" }, { k: "x" }, { k: "c" }, { k: "v" }, { k: "b" }, { k: "n" }, { k: "m" } ]
             ],
-            note: "<b>風 — key F, on both faces.</b> On the ふう face it sits among 楓・封; on the かぜ face the neighbours fall away almost entirely — yet 風 itself has not moved. The position belongs to the kanji, not to the reading."
+            note: "<b>詩 — Face 2, key F, on both faces.</b> On the し face it sits among 氏・司・詞・歯・誌・史; on the うた face it is surrounded by 詠・歌・唄 — yet 詩 itself has not moved. The position belongs to the kanji, not to the reading."
           },
-          kaze: {
-            kana: "かぜ", romaji: "kaze",
+          uta: {
+            kana: "うた", romaji: "uta",
+            faceLabel: "the うた face — Face 2 opens",
             rows: [
-              [ { k: "q" }, { k: "w" }, { k: "e" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u" } ],
-              [ { k: "a" }, { k: "s" }, { k: "d" }, { k: "f", kanji: "風" }, { k: "g" }, { k: "h" } ],
+              [ { k: "q" }, { k: "w" }, { k: "e" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u", kanji: "唄" } ],
+              [ { k: "a" }, { k: "s" }, { k: "d", kanji: "詠" }, { k: "f", kanji: "詩" }, { k: "g", kanji: "歌" }, { k: "h" } ],
               [ { k: "z" }, { k: "x" }, { k: "c" }, { k: "v" }, { k: "b" }, { k: "n" }, { k: "m" } ]
             ],
-            note: "<b>風 — still key F.</b> The reading is now かぜ, a reading that belongs to 風 nearly alone, so the face around it is almost empty. Only 風 is in exactly the same place as on the ふう face: same row, same key F."
+            note: "<b>詩 — still Face 2, key F.</b> The reading is now うた, and the neighbours are entirely different — 詠・歌・唄 instead of the し crowd. Only 詩 is in exactly the same place as on the し face: same face, same row, same key F."
           }
         };
-        var currentReading = "fuu";
+        var currentReading = "shi";
 
         var faceEl = document.getElementById("face");
         var strip = document.getElementById("outputStrip");
@@ -915,7 +920,7 @@
           faceEl.setAttribute("aria-label", "Keyboard-shaped face for the reading " + face.romaji);
           document.getElementById("readingKana").textContent = face.kana;
           document.getElementById("readingRomaji").textContent = face.romaji;
-          document.getElementById("readingFaceLabel").textContent = "the " + face.kana + " face opens";
+          document.getElementById("readingFaceLabel").textContent = face.faceLabel || ("the " + face.kana + " face opens");
           document.getElementById("anchorNote").innerHTML = face.note;
           document.querySelectorAll(".reading-switch button").forEach(function (b) {
             b.setAttribute("aria-pressed", b.getAttribute("data-reading") === readingKey ? "true" : "false");
@@ -946,7 +951,7 @@
               letter.textContent = cell.k;
               btn.appendChild(letter);
               if (cell.kanji) {
-                var isAnchor = cell.kanji === "風";
+                var isAnchor = cell.kanji === "詩";
                 btn.className = "key filled" + (isAnchor ? " anchor" : "");
                 btn.setAttribute("aria-label", "Key " + cell.k.toUpperCase() + " — enter " + cell.kanji + (isAnchor ? " (same position on both faces)" : ""));
                 var kEl = document.createElement("span");
@@ -983,13 +988,13 @@
             if (rk === currentReading) return;
             renderFace(rk, true);
             var face = FACES[rk];
-            status.innerHTML = rk === "kaze"
-              ? "<b>Now the かぜ face.</b> The neighbours have fallen away — かぜ is a reading that belongs to 風 nearly alone — but 風 is still on key F, in exactly the same position. Press F and 風 is entered, just as on the ふう face."
-              : "<b>Back to the ふう face.</b> 楓 and 封 are around it again — and 風 is still on key F, in exactly the same position.";
+            status.innerHTML = rk === "uta"
+              ? "<b>Now the うた face — still Face 2.</b> The neighbours are entirely different — 詠・歌・唄 — but 詩 is still on key F, in exactly the same position. Press F and 詩 is entered, just as on the し face."
+              : "<b>Back to the し face — still Face 2.</b> 氏・司・詞・歯・誌・史 are around it again — and 詩 is still on key F, in exactly the same position.";
           });
         });
 
-        renderFace("fuu", false);
+        renderFace("shi", false);
 
         function renderOutput() {
           strip.querySelectorAll(".entered").forEach(function (n) { n.remove(); });
