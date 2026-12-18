@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>About Utakaze — the multi-stage shift method</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eceff3;
+        --surface: #ffffff;
+        --surface-2: #f4f6f9;
+        --ink: #171a21;
+        --muted: #596273;
+        --faint: #8a93a5;
+        --line: #d2d8e1;
+        --accent: #2b44c7;
+        --accent-soft: #e2e7fb;
+        --accent-ink: #ffffff;
+        --vermilion: #bc3f16;
+        --vermilion-soft: #fae7df;
+        --key: #fbfcfd;
+        --key-edge: #c3cadb;
+        --key-shadow: #aab2c6;
+        --key-filled: #eef1fe;
+        --ok: #1d7a4f;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1219;
+          --surface: #171b25;
+          --surface-2: #1d222e;
+          --ink: #e9ecf3;
+          --muted: #a2abbc;
+          --faint: #6e7789;
+          --line: #2c3345;
+          --accent: #93a5ff;
+          --accent-soft: #232c52;
+          --accent-ink: #0e1230;
+          --vermilion: #ff9a70;
+          --vermilion-soft: #3d241a;
+          --key: #202634;
+          --key-edge: #3a435c;
+          --key-shadow: #0a0c11;
+          --key-filled: #26305c;
+          --ok: #5fc793;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+        font-size: 16.5px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+
+      .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px 72px; }
+
+      /* ---------- Hero ---------- */
+      header.hero { padding: 56px 0 8px; }
+      .hero .doc-kind {
+        display: inline-block;
+        font-size: 13px; font-weight: 700; letter-spacing: .04em;
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+        border-radius: 999px;
+        padding: 3px 14px;
+        margin-bottom: 22px;
+      }
+      h1 {
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        font-weight: 800;
+        font-size: clamp(34px, 6.4vw, 54px);
+        line-height: 1.25;
+        margin: 0 0 6px;
+        letter-spacing: .01em;
+      }
+      h1 .u { color: var(--accent); }
+      .hero .subtitle {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(19px, 3.4vw, 25px);
+        font-weight: 500;
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .hero .lede { max-width: 46em; margin: 0 0 14px; }
+      .hero .meta {
+        font-size: 13.5px; color: var(--faint);
+        border-top: 1px solid var(--line);
+        padding-top: 14px; margin-top: 26px;
+        max-width: 46em;
+      }
+      .hero .meta b { color: var(--muted); font-weight: 700; }
+
+      .keyline {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        margin: 26px 0 4px;
+      }
+      .keyline span {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-size: 14.5px; font-weight: 700;
+      }
+      .keyline span em { font-style: normal; color: var(--vermilion); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 58px; }
+      .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+      .sec-num {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 30px; font-weight: 800; color: var(--accent);
+        line-height: 1; flex: none;
+      }
+      h2 {
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        font-size: clamp(24px, 4.4vw, 32px);
+        font-weight: 800; line-height: 1.35; margin: 0;
+      }
+      section p { max-width: 46em; margin: 12px 0; }
+      section ul { max-width: 46em; margin: 12px 0; padding-left: 1.3em; }
+      section li { margin: 7px 0; }
+      .jp { color: var(--muted); font-size: .92em; }
+
+      /* ---------- Flow comparison ---------- */
+      .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 22px 0 6px; }
+      .flow {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 20px 16px;
+      }
+      .flow h3 { margin: 0 0 4px; font-size: 16px; font-weight: 900; }
+      .flow .flow-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+      .flow ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+      .flow li {
+        counter-increment: step;
+        position: relative;
+        padding: 9px 12px 9px 44px;
+        background: var(--surface-2);
+        border-radius: 10px;
+        margin: 0 0 8px;
+        font-size: 15px; line-height: 1.55;
+      }
+      .flow li::before {
+        content: counter(step);
+        position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--line); color: var(--ink);
+        font-size: 13px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .flow li.cost { outline: 1.5px dashed var(--vermilion); }
+      .flow li.cost::before { background: var(--vermilion); color: #fff; }
+      .flow li.done { background: var(--accent-soft); font-weight: 700; }
+      .flow li.done::before { background: var(--accent); color: var(--accent-ink); }
+      .flow .verdict { font-size: 14px; margin: 12px 0 2px; }
+      .flow .verdict b.bad { color: var(--vermilion); }
+      .flow .verdict b.good { color: var(--accent); }
+
+      /* ---------- Demo ---------- */
+      .demo {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px 22px 20px;
+        margin: 24px 0 8px;
+      }
+      .demo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 6px; }
+      .demo-head h3 { margin: 0; font-size: 17px; font-weight: 900; }
+      .demo-head .schematic {
+        font-size: 12.5px; color: var(--faint);
+        border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
+      }
+      .demo p.how { font-size: 14.5px; color: var(--muted); margin: 4px 0 16px; max-width: none; }
+
+      .reading-bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        font-size: 15px;
+      }
+      .reading-bar .step-tag {
+        font-size: 12px; font-weight: 900; color: var(--accent-ink);
+        background: var(--accent); border-radius: 6px; padding: 2px 9px;
+      }
+      .reading-bar .kana { font-family: "Shippori Mincho B1", serif; font-size: 24px; font-weight: 800; letter-spacing: .12em; }
+      .reading-bar .romaji { color: var(--faint); font-size: 14px; }
+      .reading-bar .arrow { color: var(--faint); }
+
+      .face-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+      .face-label .step-tag {
+        font-size: 12px; font-weight: 900; color: var(--accent-ink);
+        background: var(--accent); border-radius: 6px; padding: 2px 9px; margin-right: 8px;
+      }
+      .face {
+        display: grid; gap: 7px;
+        max-width: 560px; width: 100%; min-width: 0;
+      }
+      .face-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; min-width: 0; }
+      .face-row.offset { margin-left: 7.5%; margin-right: 7.5%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .key {
+        position: relative; min-width: 0;
+        aspect-ratio: 1 / 0.94;
+        border-radius: 10px;
+        border: 1px solid var(--key-edge);
+        background: var(--key);
+        box-shadow: 0 3px 0 var(--key-shadow);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Shippori Mincho B1", serif;
+        padding: 0;
+        color: var(--ink);
+      }
+      .key .letter {
+        position: absolute; top: 4px; left: 7px;
+        font-family: "Zen Kaku Gothic New", sans-serif;
+        font-size: 10.5px; font-weight: 700; color: var(--faint);
+        text-transform: uppercase; letter-spacing: .03em;
+      }
+      .key.empty { opacity: .45; box-shadow: 0 2px 0 var(--key-shadow); }
+      .key.filled {
+        background: var(--key-filled);
+        border-color: var(--accent);
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .key.filled .kanji { font-size: clamp(22px, 6vw, 32px); font-weight: 800; line-height: 1; }
+      .key.filled .letter { color: var(--accent); }
+      .key.filled:hover { filter: brightness(1.05); }
+      .key.filled:active, .key.filled.pressed { transform: translateY(3px); box-shadow: 0 0 0 var(--key-shadow); background: var(--accent); }
+      .key.filled:active .kanji, .key.filled.pressed .kanji { color: var(--accent-ink); }
+      .key.filled:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 2px; }
+
+      .output-zone { margin-top: 22px; }
+      .output-zone .face-label .step-tag { background: var(--vermilion); }
+      .output-strip {
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        min-height: 76px;
+        padding: 12px 16px;
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      }
+      .output-strip .placeholder { color: var(--faint); font-size: 14.5px; }
+      .output-strip .entered {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 38px; font-weight: 800; line-height: 1.15;
+      }
+      .output-strip .caret {
+        width: 2.5px; height: 40px; background: var(--accent);
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink { 50% { opacity: 0; } }
+      .demo-status { font-size: 14.5px; margin: 12px 0 0; min-height: 1.6em; }
+      .demo-status b { color: var(--ok); }
+      .demo-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+      .demo-actions button {
+        font: inherit; font-size: 14px; font-weight: 700;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 8px 18px; cursor: pointer; min-height: 40px;
+      }
+      .demo-actions button:hover { border-color: var(--accent); color: var(--accent); }
+
+      .reading-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+      .reading-switch button {
+        font: inherit; font-size: 14.5px; font-weight: 700;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 18px; cursor: pointer; min-height: 40px;
+      }
+      .reading-switch button .rs-romaji { color: var(--faint); font-weight: 500; font-size: 13px; margin-left: 6px; }
+      .reading-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .reading-switch button[aria-pressed="true"] .rs-romaji { color: var(--accent-ink); opacity: .75; }
+      .key.anchor {
+        border: 2px solid var(--vermilion);
+        background: var(--vermilion-soft);
+      }
+      .key.anchor .letter { color: var(--vermilion); font-weight: 900; }
+      .key.anchor .same-tag {
+        position: absolute; bottom: 4px; left: 0; right: 0;
+        font-family: "Zen Kaku Gothic New", sans-serif;
+        font-size: 8.5px; font-weight: 900; letter-spacing: .08em;
+        color: var(--vermilion); text-transform: uppercase; text-align: center;
+      }
+      .anchor-note {
+        margin: 14px 0 0; font-size: 14.5px; line-height: 1.65;
+        background: var(--vermilion-soft); border-radius: 10px; padding: 12px 16px;
+      }
+      .anchor-note b { color: var(--vermilion); }
+
+      .signature-note {
+        margin-top: 20px;
+        border: 1.5px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 12px;
+        padding: 16px 18px 12px;
+      }
+      .signature-note h4 {
+        margin: 0 0 4px; font-size: 16.5px; font-weight: 800;
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+      }
+      .signature-note .sig-line {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(19px, 3.6vw, 23px); font-weight: 800; letter-spacing: .03em;
+        margin: 4px 0 6px; max-width: none;
+      }
+      .signature-note p { margin: 6px 0; font-size: 15px; max-width: none; }
+      @keyframes anchorPulse { 0% { box-shadow: 0 0 0 0 rgba(188,63,22,.45), 0 3px 0 var(--key-shadow); } 100% { box-shadow: 0 0 0 10px rgba(188,63,22,0), 0 3px 0 var(--key-shadow); } }
+      .key.anchor.pulse { animation: anchorPulse .7s ease-out 2; }
+      @media (prefers-color-scheme: dark) {
+        @keyframes anchorPulse { 0% { box-shadow: 0 0 0 0 rgba(255,154,112,.5), 0 3px 0 var(--key-shadow); } 100% { box-shadow: 0 0 0 10px rgba(255,154,112,0), 0 3px 0 var(--key-shadow); } }
+      }
+
+      .candidate-note {
+        margin-top: 20px;
+        border-top: 1px dashed var(--line);
+        padding-top: 16px;
+        font-size: 14.5px; color: var(--muted);
+      }
+      .candidate-note .cand-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .candidate-note .cand {
+        font-family: "Shippori Mincho B1", serif; font-size: 20px; font-weight: 700;
+        border: 1px solid var(--line); border-radius: 8px; padding: 3px 12px;
+        background: var(--surface-2); color: var(--faint);
+        text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--vermilion);
+      }
+      .candidate-note .cand-none { font-size: 14px; align-self: center; color: var(--ok); font-weight: 700; text-decoration: none; }
+
+      /* ---------- Layers / shift ---------- */
+      .layers-zone { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; margin: 22px 0 6px; }
+      .stack { position: relative; height: 218px; }
+      .layer {
+        position: absolute; left: 0; width: 240px; height: 150px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface);
+        padding: 10px 12px;
+        transition: transform .45s ease, opacity .45s ease, border-color .3s ease;
+      }
+      .layer .layer-name { font-size: 12.5px; font-weight: 900; color: var(--muted); margin-bottom: 8px; }
+      .layer .cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+      .layer .cell { aspect-ratio: 1.25; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); }
+      .layer .cell.has { background: var(--accent-soft); border-color: var(--accent); }
+      .layer[data-layer="0"] { top: 56px; z-index: 3; }
+      .layer[data-layer="1"] { top: 28px; left: 26px; z-index: 2; opacity: .75; }
+      .layer[data-layer="2"] { top: 0; left: 52px; z-index: 1; opacity: .5; }
+      .stack[data-active="1"] .layer[data-layer="1"] { transform: translate(-26px, 28px); opacity: 1; z-index: 4; border-color: var(--accent); }
+      .stack[data-active="1"] .layer[data-layer="0"] { opacity: .55; }
+      .stack[data-active="2"] .layer[data-layer="2"] { transform: translate(-52px, 56px); opacity: 1; z-index: 4; border-color: var(--accent); }
+      .stack[data-active="2"] .layer[data-layer="0"],
+      .stack[data-active="2"] .layer[data-layer="1"] { opacity: .45; }
+      .layer.active-face { border-color: var(--accent); box-shadow: 0 6px 22px rgba(30, 40, 90, .14); }
+      .stage-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .stage-btns button {
+        font: inherit; font-size: 14px; font-weight: 700;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 18px; cursor: pointer; min-height: 40px;
+      }
+      .stage-btns button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .stage-caption { font-size: 14.5px; color: var(--muted); margin-top: 12px; min-height: 3.2em; max-width: 300px; }
+
+      .shift-analogy {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px 20px;
+      }
+      .shift-analogy h3 { margin: 0 0 10px; font-size: 15.5px; font-weight: 900; }
+      .shift-analogy .one-key { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+      .mini-key {
+        width: 52px; height: 52px; border-radius: 10px; flex: none;
+        border: 1px solid var(--key-edge); background: var(--key);
+        box-shadow: 0 3px 0 var(--key-shadow);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Shippori Mincho B1", serif; font-size: 24px; font-weight: 800;
+      }
+      .shift-analogy .plus { color: var(--faint); font-weight: 900; }
+      .shift-analogy p { font-size: 14.5px; color: var(--muted); margin: 12px 0 0; max-width: none; }
+
+      /* ---------- Lineage ---------- */
+      .lineage { margin: 22px 0 4px; border-left: 2px solid var(--line); padding-left: 0; }
+      .lineage .node { position: relative; padding: 0 0 22px 28px; }
+      .lineage .node::before {
+        content: ""; position: absolute; left: -7px; top: 8px;
+        width: 12px; height: 12px; border-radius: 50%;
+        background: var(--bg); border: 2.5px solid var(--accent);
+      }
+      .lineage .node:last-child { padding-bottom: 2px; }
+      .lineage .when { font-size: 13px; font-weight: 900; color: var(--accent); letter-spacing: .05em; }
+      .lineage h3 { margin: 2px 0 4px; font-size: 18px; font-weight: 900; font-family: "Shippori Mincho B1", serif; }
+      .lineage p { margin: 0; font-size: 15px; color: var(--muted); max-width: 44em; }
+
+      /* ---------- Dictionary ---------- */
+      .dict-entry {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 22px; margin: 20px 0;
+        display: grid; grid-template-columns: 92px 1fr; gap: 8px 22px; align-items: start;
+      }
+      .dict-entry .big-kanji {
+        font-family: "Shippori Mincho B1", serif; font-size: 64px; font-weight: 800; line-height: 1.1;
+        text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 0;
+      }
+      .dict-entry dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 15px; }
+      .dict-entry dt { font-weight: 900; color: var(--muted); font-size: 13.5px; padding-top: 3px; white-space: nowrap; }
+      .dict-entry dd { margin: 0; }
+      .dict-entry .not-recorded { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 6px; font-size: 14.5px; color: var(--muted); }
+      .dict-entry .not-recorded s { text-decoration-color: var(--vermilion); text-decoration-thickness: 1.5px; }
+
+      .edrdg { display: grid; gap: 12px; margin: 20px 0 6px; }
+      .edrdg .row {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 20px; display: grid; grid-template-columns: 170px 1fr; gap: 4px 20px; align-items: baseline;
+      }
+      .edrdg .file { font-weight: 900; font-size: 17px; }
+      .edrdg .file .org { display: block; font-size: 12.5px; color: var(--faint); font-weight: 700; }
+      .edrdg .role { font-size: 15px; }
+      .edrdg .role b { color: var(--accent); }
+
+      .update-note {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 22px; margin: 24px 0 6px;
+      }
+      .update-note h3 {
+        margin: 0 0 6px; font-size: 18px; font-weight: 800;
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+      }
+      .update-note p { margin: 10px 0; max-width: none; }
+      .update-note p:last-child { margin-bottom: 0; }
+
+      footer {
+        margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px;
+        font-size: 13.5px; color: var(--faint); max-width: 48em;
+      }
+      footer p { margin: 6px 0; }
+
+      @media (max-width: 720px) {
+        .flows { grid-template-columns: 1fr; }
+        .layers-zone { grid-template-columns: 1fr; }
+        .stack { margin: 0 auto; width: 300px; }
+        .stage-caption { max-width: none; }
+        .edrdg .row { grid-template-columns: 1fr; }
+        .dict-entry { grid-template-columns: 72px 1fr; padding: 16px; }
+        .dict-entry .big-kanji { font-size: 48px; }
+        .dict-entry dl { grid-template-columns: 1fr; gap: 2px; }
+        .dict-entry dt { padding-top: 8px; }
+        body { font-size: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .layer { transition: none; }
+        .key.anchor.pulse { animation: none; }
+        .output-strip .caret { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <span class="doc-kind">Enclosure — 別紙</span>
+        <h1>About <span class="u">Utakaze</span> <span class="serif">詩風</span></h1>
+        <p class="subtitle">The multi-stage shift method — 多段シフト式変換とは</p>
+        <p class="lede">
+          Utakaze is a Japanese input method for macOS with <strong>no conversion step</strong>.
+          Every kanji sits in one fixed cell, and the user addresses that cell directly:
+          the same keystrokes always produce the same character, with no candidate list to inspect.
+          This note explains how the method works — because the way its dictionary is built
+          only makes sense once the method is understood.
+        </p>
+        <div class="keyline">
+          <span>No candidates <em>候補なし</em></span>
+          <span>One kanji, one fixed cell <em>1字1マス</em></span>
+          <span>Readings are addresses <em>読みは住所</em></span>
+          <span>Face 1 · F → <em>風</em> ／ Face 2 · F → <em>詩</em></span>
+        </div>
+        <p class="meta">
+          <b>Context:</b> Enclosure to an enquiry addressed to the Electronic Dictionary Research
+          and Development Group (EDRDG), concerning the use of KANJIDIC2, JMdict and JMnedict
+          in the dictionary of Utakaze.
+        </p>
+      </header>
+
+      <!-- 1 -->
+      <section aria-labelledby="s1">
+        <div class="sec-head"><span class="sec-num">1</span><h2 id="s1">No conversion step <span class="jp">— 変換しない</span></h2></div>
+        <p>
+          Most Japanese input methods are <em>conversion</em> systems: the user types a reading in kana,
+          the software proposes candidate kanji (or words), and the user inspects the candidates and
+          chooses one. The same reading can yield many candidates, and the user pays an attention cost
+          for every choice.
+        </p>
+        <p>
+          Utakaze does not convert. Each kanji has one fixed position, and the user addresses that
+          position directly. The same keystrokes always produce the same character, with no candidate
+          list and nothing to inspect.
+        </p>
+
+        <div class="flows">
+          <div class="flow" aria-label="How a conversion input method works">
+            <h3>A conversion IME <span class="jp">変換方式</span></h3>
+            <p class="flow-sub">The usual way — type, look, choose.</p>
+            <ol>
+              <li>Type a reading in kana</li>
+              <li>The software proposes candidates</li>
+              <li class="cost">Inspect the candidate list</li>
+              <li class="cost">Choose one — every time</li>
+            </ol>
+            <p class="verdict"><b class="bad">Cost:</b> an attention cost is paid for every single choice.</p>
+          </div>
+          <div class="flow" aria-label="How Utakaze works">
+            <h3>Utakaze <span class="jp">多段シフト式</span></h3>
+            <p class="flow-sub">Direct addressing — type, press, done.</p>
+            <ol>
+              <li>Type a reading in kana</li>
+              <li>The reading selects a face of fixed cells</li>
+              <li class="done">Press the kanji's key — it is entered at once</li>
+            </ol>
+            <p class="verdict"><b class="good">Result:</b> no candidate list, and nothing to inspect.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section aria-labelledby="s2">
+        <div class="sec-head"><span class="sec-num">2</span><h2 id="s2">How input works <span class="jp">— 入力のしかた</span></h2></div>
+        <ul>
+          <li>The user types a reading (in kana, entered by romaji or by a kana layout).</li>
+          <li>The reading selects a <strong>face</strong>: a grid of cells laid out in the shape of a keyboard.</li>
+          <li>Every kanji that can be read with that reading occupies one fixed cell of the face — a (face, key) pair.</li>
+          <li>A kanji with several readings appears on the face of <em>each</em> of those readings — but always at the <strong>same key position</strong>. The position belongs to the kanji, not to the reading (see §3).</li>
+          <li>Pressing the key enters that kanji immediately and ends the input.</li>
+        </ul>
+        <p>
+          A virtual keyboard panel displays the current face on screen, so the method is fully usable
+          before anything is memorised. Users gradually learn the cells of the kanji they use most,
+          in the same way touch-typists learn key positions.
+        </p>
+
+        <div class="demo" aria-label="Interactive demonstration: the same kanji at the same position on two different reading faces">
+          <div class="demo-head">
+            <h3>Try it — two readings, one position for 風</h3>
+            <span class="schematic">Schematic faces, drawn for illustration</span>
+          </div>
+          <p class="how">
+            風 can be reached by more than one reading — ふう (<i>fuu</i>) and かぜ
+            (<i>kaze</i>). Switch the reading below and watch the face: <strong>the neighbours
+            change — on the かぜ face they fall away almost entirely — but 風 stays on the
+            same key, F, on both faces.</strong>
+            Then press one of the highlighted keys — on screen, or with your physical keyboard —
+            and the kanji is entered at once.
+          </p>
+
+          <div class="reading-switch" role="group" aria-label="Choose a reading">
+            <button type="button" data-reading="fuu" aria-pressed="true">Reading ふう<span class="rs-romaji">fuu</span></button>
+            <button type="button" data-reading="kaze" aria-pressed="false">Reading かぜ<span class="rs-romaji">kaze</span></button>
+          </div>
+
+          <div class="reading-bar">
+            <span class="step-tag">STEP 1</span>
+            <span>Reading typed:</span>
+            <span class="kana" id="readingKana">ふう</span>
+            <span class="romaji" id="readingRomaji">fuu</span>
+            <span class="arrow">→</span>
+            <span id="readingFaceLabel">the ふう face opens</span>
+          </div>
+
+          <p class="face-label"><span class="step-tag">STEP 2</span>Press a key — that kanji, and only that kanji, is entered</p>
+          <div class="face" id="face" role="group" aria-label="Keyboard-shaped face for the selected reading"></div>
+
+          <p class="anchor-note" id="anchorNote">
+            <b>風 — key F, on both faces.</b> On the ふう face it sits among 楓・封;
+            on the かぜ face the neighbours fall away almost entirely — yet 風 itself has not moved.
+            The position belongs to the kanji, not to the reading.
+          </p>
+
+          <div class="output-zone">
+            <p class="face-label"><span class="step-tag">DONE</span>Entered text</p>
+            <div class="output-strip" id="outputStrip" aria-live="polite">
+              <span class="placeholder" id="outputPlaceholder">Nothing entered yet — press a highlighted key above.</span>
+              <span class="caret" aria-hidden="true"></span>
+            </div>
+            <p class="demo-status" id="demoStatus"></p>
+            <div class="demo-actions">
+              <button type="button" id="backspaceBtn">⌫ Delete one</button>
+              <button type="button" id="clearBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="candidate-note">
+            In a conversion IME, this is the moment a candidate list would appear and wait for your choice:
+            <div class="cand-row" id="candRow" aria-hidden="true">
+              <span class="cand">封</span><span class="cand">楓</span><span class="cand">風</span>
+              <span class="cand-none">← Utakaze shows none of this. There is nothing to choose.</span>
+            </div>
+          </div>
+
+          <div class="signature-note">
+            <h4>The F key is the signature <span class="jp">— F は署名のキー</span></h4>
+            <p class="sig-line">Face 1 · F → 風　／　Face 2 · F → 詩</p>
+            <p>
+              And this holds in Utakaze's real dictionary, not only in the schematic faces above.
+              On the first face, key F gives <strong>風</strong> — the kanji of Kaze, Togashi's
+              original method. Shift once, and on the second face the same key F gives
+              <strong>詩</strong> — the kanji Utakaze 詩風 is named for. Ancestor and successor
+              stand on the same key, one face apart.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section aria-labelledby="s3">
+        <div class="sec-head"><span class="sec-num">3</span><h2 id="s3">Why “multi-stage shift” <span class="jp">— 多段シフトの由来</span></h2></div>
+        <p>
+          <strong>The multi-stage shift method (多段シフト式) was developed by Masafumi Togashi
+          (冨樫雅文), in his Japanese input method Kaze (風).</strong> Utakaze is a later,
+          independent implementation of that method (see §4); the method itself is Togashi's.
+        </p>
+        <p>
+          One reading can have more kanji than a single keyboard-shaped grid holds. The grid is
+          therefore layered into several faces, reached through successive shift-like stages —
+          comparable to the way shift states multiply the characters available on one physical key.
+          Layering the faces is what “multi-stage shift” refers to.
+        </p>
+
+        <div class="layers-zone">
+          <div>
+            <div class="stack" id="stack" data-active="0" aria-hidden="true">
+              <div class="layer" data-layer="2"><div class="layer-name">FACE 3 — second shift</div><div class="cells"></div></div>
+              <div class="layer" data-layer="1"><div class="layer-name">FACE 2 — first shift</div><div class="cells"></div></div>
+              <div class="layer active-face" data-layer="0"><div class="layer-name">FACE 1 — the reading's first face</div><div class="cells"></div></div>
+            </div>
+            <div class="stage-btns" role="group" aria-label="Choose a shift stage">
+              <button type="button" data-stage="0" aria-pressed="true">Face 1</button>
+              <button type="button" data-stage="1" aria-pressed="false">Shift → Face 2</button>
+              <button type="button" data-stage="2" aria-pressed="false">Shift → Face 3</button>
+            </div>
+            <p class="stage-caption" id="stageCaption">Face 1: the first grid of cells for a reading. When a reading has more kanji than this grid holds, the rest live on the next face.</p>
+          </div>
+
+          <div class="shift-analogy">
+            <h3>The same idea as the Shift key</h3>
+            <div class="one-key">
+              <span class="mini-key">a</span><span class="plus">+</span><span>Shift</span><span class="plus">→</span><span class="mini-key">A</span>
+            </div>
+            <p>
+              One physical key carries several characters, one per shift state. Utakaze applies the
+              same multiplication to a whole keyboard-shaped face: each successive shift stage brings
+              another face of fixed cells within reach of the same keys.
+            </p>
+          </div>
+        </div>
+
+        <p>
+          One further point is essential, and it is the one most easily missed: <strong>the faces
+          differ by reading, but a kanji's position does not.</strong> A kanji that has several
+          readings appears on the face of each of those readings — always at the same key position.
+          風, for example, can be read かぜ, and also ふう: whether the user
+          types かぜ or types ふう, 風 sits at the same position on the face that opens. The position
+          belongs to the kanji, not to the reading; the readings are simply several addresses that
+          all lead to one and the same cell.
+        </p>
+        <p>
+          This is what makes the layout learnable at all. However many readings a kanji has, there
+          is exactly one place to remember for it — one position that the fingers learn, reached
+          by whichever of its readings the user happens to type.
+        </p>
+      </section>
+
+      <!-- 4 -->
+      <section aria-labelledby="s4">
+        <div class="sec-head"><span class="sec-num">4</span><h2 id="s4">Lineage <span class="jp">— 系譜</span></h2></div>
+        <p>
+          The method descends from a family of Japanese input methods of the 1990s. Utakaze is a new,
+          independent implementation for macOS, written from scratch — and its dictionary was likewise
+          rebuilt from public sources only. That rebuilding is the subject of the accompanying letter.
+        </p>
+        <div class="lineage">
+          <div class="node">
+            <div class="when">1990s</div>
+            <h3>A family of direct-address methods</h3>
+            <p>Japanese input methods built on fixed positions rather than conversion appear and develop.</p>
+          </div>
+          <div class="node">
+            <div class="when">Most notable</div>
+            <h3>Kaze 風 — by Masafumi Togashi (冨樫雅文)</h3>
+            <p>The best-known member of that family, and the method's principal ancestor, followed by its successors. <strong>The multi-stage shift method itself was developed by Togashi, as the input method of Kaze.</strong></p>
+          </div>
+          <div class="node">
+            <div class="when">Today</div>
+            <h3>Utakaze 詩風 — for macOS</h3>
+            <p>A new, independent implementation, written from scratch. Its dictionary was likewise rebuilt from public sources only.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section aria-labelledby="s5">
+        <div class="sec-head"><span class="sec-num">5</span><h2 id="s5">What this means for the dictionary <span class="jp">— 辞書の形</span></h2></div>
+        <p>
+          Because there is no conversion engine, the dictionary is not a conversion dictionary.
+          For each kanji it records only two things — its fixed cell, and the set of readings
+          that can reach it. Readings function as <em>addresses</em> of fixed cells, not as source
+          text for conversion.
+        </p>
+
+        <div class="dict-entry" aria-label="Example of a dictionary entry, schematic">
+          <div class="big-kanji serif">楼</div>
+          <dl>
+            <dt>Fixed cell</dt>
+            <dd>One (face, key) pair — the face selected by the reading, and one key on it. It never moves.</dd>
+            <dt>Readings</dt>
+            <dd>ろう — each reading is an address that reaches this cell. Pressing the key on the ろう face enters 楼 at once.</dd>
+          </dl>
+          <p class="not-recorded">
+            <b>Not recorded:</b> <s>glosses</s>, <s>example sentences</s>, <s>collocations</s>, <s>word entries</s> —
+            the dictionary contains none of these.
+          </p>
+        </div>
+
+        <p>
+          This is why, in building the dictionary, the EDRDG files are used only in the following
+          three ways — as described in the accompanying letter:
+        </p>
+        <div class="edrdg">
+          <div class="row">
+            <div class="file">KANJIDIC2<span class="org">EDRDG file</span></div>
+            <div class="role">Used to <b>attest readings</b> — to confirm that a reading recorded for a kanji is a real one.</div>
+          </div>
+          <div class="row">
+            <div class="file">JMdict<span class="org">EDRDG file</span></div>
+            <div class="role">Used to <b>harvest additional attested readings</b>, by segmenting word entries down to their kanji.</div>
+          </div>
+          <div class="row">
+            <div class="file">JMnedict<span class="org">EDRDG file</span></div>
+            <div class="role">The <b>source of name readings</b> (名乗り).</div>
+          </div>
+        </div>
+        <p>
+          Nothing else is taken from these files: what reaches the user is a table of kanji, their
+          fixed cells, and the readings that address them.
+        </p>
+
+        <div class="update-note">
+          <h3>Once in use, a dictionary of this kind does not change <span class="jp">— 使い始めたら、読みも配置も変えられない</span></h3>
+          <p>
+            This follows from how the method is used in practice. A fixed cell is not just data:
+            it is something the user's fingers learn. Once a user has begun using a dictionary in
+            earnest, later changes — to the readings that reach a kanji, or to where a kanji sits —
+            are, in practice, almost never accepted. To relearn addresses is to undo the very
+            fluency the method exists to provide.
+          </p>
+          <p>
+            For a user of this method, switching to a different dictionary is like being handed
+            the same car with the controls rearranged wholesale: the brake, the accelerator, the
+            clutch and the gear positions all moved. The car is the same and the road is the
+            same, but every practised movement now reaches for a control that is no longer
+            there — or, worse, finds the wrong one. A changed dictionary is therefore not
+            experienced as an update to the instrument in hand; it is experienced as a
+            different instrument altogether.
+          </p>
+          <p>
+            New material can therefore be reflected <strong>when a dictionary is newly built</strong>:
+            at that stage the latest EDRDG files can be taken in, and readings attested, added, or
+            corrected, with the result then fixed as that dictionary. What cannot realistically be
+            expected is the reverse — that users already working with such a dictionary will
+            periodically rewrite it using the EDRDG files, adopting changed readings and placements
+            again and again. For an input method of this kind, updates belong at the point of
+            construction, not as recurring revisions to a dictionary already in use.
+          </p>
+        </div>
+
+        <div class="update-note">
+          <h3>Our first question: may a dictionary in use simply remain un-updated? <span class="jp">— まず伺う：更新なしでよいか</span></h3>
+          <p>
+            We put this question first — before any arrangement for updating is discussed at
+            all. Given how the method is actually used, as set out above, we ask whether a
+            dictionary, once it has been taken into use, may simply stay as it is: whether we
+            are really expected to keep following the latest EDRDG files indefinitely, and to
+            keep regenerating the dictionary from them. Or would it be enough for each edition
+            to identify, on its face, which versions of the source files it was built from,
+            and the dates on which those files were obtained?
+          </p>
+          <p>
+            We ask this plainly, because for an input method of this kind the second
+            arrangement is the one that fits. The identification tells any reader exactly
+            which state of the source files an edition rests on; nothing is hidden, and
+            nothing in use is disturbed. A dictionary whose addresses are learned by hand is
+            not unfinished merely because it is not continually rebuilt — it is finished in
+            the only sense its users can rely on. Is that not acceptable? We believe it is,
+            and we ask first for confirmation that it is.
+          </p>
+        </div>
+
+        <div class="update-note">
+          <h3>If some updating is nevertheless required — and what it would bring with it <span class="jp">— それでも更新というのなら</span></h3>
+          <p>
+            If, notwithstanding the above, some continuing response to updates of the EDRDG
+            files is expected of us, then measures of the following kind could be considered.
+            New material can be reflected when a dictionary is newly built: at the point of
+            construction, the latest files are taken in, readings attested, added, or
+            corrected, and the result is then fixed as a new edition. Each edition identifies
+            the versions and acquisition dates of the source files it was built from, so that
+            any copy found online can be placed in the sequence.
+          </p>
+          <p>
+            But this path has consequences, and they should be faced before it is chosen.
+            Each new build is a distinct, differently dated edition — and editions do not
+            replace one another in the hands of their users. A person who has learned one
+            edition keeps using it when a later edition appears, because switching would mean
+            relearning addresses. So a succession of differently dated editions of the
+            dictionary would come to coexist in public, in growing numbers: earlier editions
+            still in use alongside the newest one, rather than a single file silently updated
+            in place. That accumulation is not a separate distribution practice; it is the
+            direct corollary of updating a dictionary of this kind at all.
+          </p>
+          <p>
+            It would also fall to us to keep several of those editions ourselves. We do not
+            propose to keep every edition ever built — but some earlier editions would have
+            to remain officially available online, alongside the current edition, in the
+            project's own official place of publication. The reason is the same stability
+            described above: an earlier edition, even after it has been superseded for new
+            users, remains the dictionary its existing users have learned by hand, and they
+            must be able to retrieve the exact edition they use — for a new machine, a
+            reinstall, or reference — instead of being forced onto a newer edition whose
+            addresses they have not learned. Each such retained edition would continue to
+            identify the versions and acquisition dates of its source files, and would be
+            clearly marked as an earlier edition, with the current edition indicated as such.
+            We ask whether that, too, is acceptable.
+          </p>
+          <p>
+            Weighed together, these consequences are why we return to our first question. A
+            growing succession of coexisting editions, several of which we would have to
+            maintain indefinitely, is a heavy arrangement to build around a dictionary whose
+            whole point is that it does not change. Would it not be better — simpler for
+            users, and, we suggest, better all round — for a dictionary in use simply not to
+            be updated? That is the question we ask first, and the one we hope can be
+            answered yes.
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          <b>About this note.</b> This page is the enclosure referred to in the accompanying letter to EDRDG:
+          a self-contained explanation of the multi-stage shift input method, with a small working
+          demonstration of two faces (the readings ふう and かぜ) showing one kanji, 風, at the same
+          position on both. The demonstration faces are schematic, drawn for illustration.
+        </p>
+        <p>Utakaze 詩風 — a multi-stage shift input method for macOS. The multi-stage shift method was developed by Masafumi Togashi (冨樫雅文) for Kaze 風; Utakaze is an independent implementation descended from it.</p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ----- Face demo: two readings, one fixed position for 風 ----- */
+        // Schematic layouts for illustration, grounded in the real dictionary:
+        // 風 sits at face 1, key F — its actual cell — and both of its readings
+        // (ふう and かぜ) reach it there. The ふう neighbours 楓 (key D) and
+        // 封 (key U) are likewise shown at their real keys. The かぜ face is
+        // nearly empty, as it is in the dictionary: かぜ is a reading that
+        // belongs to 風 nearly alone.
+        var FACES = {
+          fuu: {
+            kana: "ふう", romaji: "fuu",
+            rows: [
+              [ { k: "q" }, { k: "w" }, { k: "e" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u", kanji: "封" } ],
+              [ { k: "a" }, { k: "s" }, { k: "d", kanji: "楓" }, { k: "f", kanji: "風" }, { k: "g" }, { k: "h" } ],
+              [ { k: "z" }, { k: "x" }, { k: "c" }, { k: "v" }, { k: "b" }, { k: "n" }, { k: "m" } ]
+            ],
+            note: "<b>風 — key F, on both faces.</b> On the ふう face it sits among 楓・封; on the かぜ face the neighbours fall away almost entirely — yet 風 itself has not moved. The position belongs to the kanji, not to the reading."
+          },
+          kaze: {
+            kana: "かぜ", romaji: "kaze",
+            rows: [
+              [ { k: "q" }, { k: "w" }, { k: "e" }, { k: "r" }, { k: "t" }, { k: "y" }, { k: "u" } ],
+              [ { k: "a" }, { k: "s" }, { k: "d" }, { k: "f", kanji: "風" }, { k: "g" }, { k: "h" } ],
+              [ { k: "z" }, { k: "x" }, { k: "c" }, { k: "v" }, { k: "b" }, { k: "n" }, { k: "m" } ]
+            ],
+            note: "<b>風 — still key F.</b> The reading is now かぜ, a reading that belongs to 風 nearly alone, so the face around it is almost empty. Only 風 is in exactly the same place as on the ふう face: same row, same key F."
+          }
+        };
+        var currentReading = "fuu";
+
+        var faceEl = document.getElementById("face");
+        var strip = document.getElementById("outputStrip");
+        var placeholder = document.getElementById("outputPlaceholder");
+        var status = document.getElementById("demoStatus");
+        var entered = [];
+        var keyByLetter = {};
+
+        function renderFace(readingKey, pulseAnchor) {
+          var face = FACES[readingKey];
+          currentReading = readingKey;
+          keyByLetter = {};
+          faceEl.innerHTML = "";
+          faceEl.setAttribute("aria-label", "Keyboard-shaped face for the reading " + face.romaji);
+          document.getElementById("readingKana").textContent = face.kana;
+          document.getElementById("readingRomaji").textContent = face.romaji;
+          document.getElementById("readingFaceLabel").textContent = "the " + face.kana + " face opens";
+          document.getElementById("anchorNote").innerHTML = face.note;
+          document.querySelectorAll(".reading-switch button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-reading") === readingKey ? "true" : "false");
+          });
+          var candRow = document.getElementById("candRow");
+          if (candRow) {
+            candRow.innerHTML = "";
+            var kanjis = [];
+            face.rows.forEach(function (row) { row.forEach(function (c) { if (c.kanji) kanjis.push(c.kanji); }); });
+            kanjis.forEach(function (kj) {
+              var s = document.createElement("span");
+              s.className = "cand"; s.textContent = kj;
+              candRow.appendChild(s);
+            });
+            var none = document.createElement("span");
+            none.className = "cand-none";
+            none.textContent = "← Utakaze shows none of this. There is nothing to choose.";
+            candRow.appendChild(none);
+          }
+          face.rows.forEach(function (row, ri) {
+            var rowEl = document.createElement("div");
+            rowEl.className = "face-row" + (ri === 1 ? " offset" : "");
+            row.forEach(function (cell) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              var letter = document.createElement("span");
+              letter.className = "letter";
+              letter.textContent = cell.k;
+              btn.appendChild(letter);
+              if (cell.kanji) {
+                var isAnchor = cell.kanji === "風";
+                btn.className = "key filled" + (isAnchor ? " anchor" : "");
+                btn.setAttribute("aria-label", "Key " + cell.k.toUpperCase() + " — enter " + cell.kanji + (isAnchor ? " (same position on both faces)" : ""));
+                var kEl = document.createElement("span");
+                kEl.className = "kanji";
+                kEl.textContent = cell.kanji;
+                btn.appendChild(kEl);
+                if (isAnchor) {
+                  var tag = document.createElement("span");
+                  tag.className = "same-tag";
+                  tag.textContent = "same key";
+                  btn.appendChild(tag);
+                  if (pulseAnchor) {
+                    btn.classList.add("pulse");
+                    setTimeout(function () { btn.classList.remove("pulse"); }, 1500);
+                  }
+                }
+                btn.addEventListener("click", function () { enterKanji(cell.kanji, btn); });
+                keyByLetter[cell.k] = { kanji: cell.kanji, el: btn };
+              } else {
+                btn.className = "key empty";
+                btn.disabled = true;
+                btn.setAttribute("aria-hidden", "true");
+                btn.tabIndex = -1;
+              }
+              rowEl.appendChild(btn);
+            });
+            faceEl.appendChild(rowEl);
+          });
+        }
+
+        document.querySelectorAll(".reading-switch button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var rk = btn.getAttribute("data-reading");
+            if (rk === currentReading) return;
+            renderFace(rk, true);
+            var face = FACES[rk];
+            status.innerHTML = rk === "kaze"
+              ? "<b>Now the かぜ face.</b> The neighbours have fallen away — かぜ is a reading that belongs to 風 nearly alone — but 風 is still on key F, in exactly the same position. Press F and 風 is entered, just as on the ふう face."
+              : "<b>Back to the ふう face.</b> 楓 and 封 are around it again — and 風 is still on key F, in exactly the same position.";
+          });
+        });
+
+        renderFace("fuu", false);
+
+        function renderOutput() {
+          strip.querySelectorAll(".entered").forEach(function (n) { n.remove(); });
+          var caret = strip.querySelector(".caret");
+          entered.forEach(function (ch) {
+            var s = document.createElement("span");
+            s.className = "entered";
+            s.textContent = ch;
+            strip.insertBefore(s, caret);
+          });
+          placeholder.style.display = entered.length ? "none" : "";
+        }
+
+        function enterKanji(kanji, el) {
+          entered.push(kanji);
+          renderOutput();
+          status.innerHTML = "<b>" + kanji + " entered.</b> Directly, in one key press — no candidate list appeared, and nothing had to be chosen.";
+          if (el) {
+            el.classList.add("pressed");
+            setTimeout(function () { el.classList.remove("pressed"); }, 180);
+          }
+        }
+
+        document.getElementById("backspaceBtn").addEventListener("click", function () {
+          entered.pop();
+          renderOutput();
+          status.textContent = entered.length ? "" : "Cleared. Press a highlighted key to enter a kanji.";
+        });
+        document.getElementById("clearBtn").addEventListener("click", function () {
+          entered = [];
+          renderOutput();
+          status.textContent = "Cleared. Press a highlighted key to enter a kanji.";
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+          var tag = (ev.target && ev.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          var hit = keyByLetter[(ev.key || "").toLowerCase()];
+          if (hit) {
+            ev.preventDefault();
+            enterKanji(hit.kanji, hit.el);
+            hit.el.focus({ preventScroll: true });
+          }
+        });
+
+        /* ----- Layer stack demo ----- */
+        var stack = document.getElementById("stack");
+        stack.querySelectorAll(".layer").forEach(function (layer, li) {
+          var cells = layer.querySelector(".cells");
+          for (var i = 0; i < 18; i++) {
+            var c = document.createElement("div");
+            c.className = "cell" + ((i + li * 3) % 4 !== 0 ? " has" : "");
+            cells.appendChild(c);
+          }
+        });
+        var captions = [
+          "Face 1: the first grid of cells for a reading. When a reading has more kanji than this grid holds, the rest live on the next face.",
+          "Face 2: reached by one shift-like stage. The same physical keys now address a second grid of fixed cells.",
+          "Face 3: a further shift stage, and a further grid. However many faces a reading needs, every kanji keeps exactly one fixed cell."
+        ];
+        var stageCaption = document.getElementById("stageCaption");
+        var stageBtns = Array.prototype.slice.call(document.querySelectorAll(".stage-btns button"));
+        stageBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var stage = btn.getAttribute("data-stage");
+            stack.setAttribute("data-active", stage);
+            stageBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            stack.querySelectorAll(".layer").forEach(function (layer) {
+              layer.classList.toggle("active-face", layer.getAttribute("data-layer") === stage);
+            });
+            stageCaption.textContent = captions[Number(stage)];
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
