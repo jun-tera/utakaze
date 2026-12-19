@@ -386,12 +386,12 @@ char	face	key	readings	note
 銀	1	k	ぎん,しろがね	tierA
 遠	1	f	えん,おん,とお,どお	tierA
 糸	1	y	いと,し	tierA
-歯	2	f	は,ハ,し,よわい,よわ,ば	tierA
+歯	2	j	は,ハ,し,よわい,よわ,ば	tierA
 柱	1	f	はしら,ちゅう,ばしら	tierA
 誤	1	h	ご,あやま	tierA
 管	1	;	くだ,かん	tierA
 減	1	l	げん,へ,べ	tierA
-思	2	j	し,おも,おもえら,おぼ	tierA
+思	1	w	し,おも,おもえら,おぼ	tierA
 短	1	f	たん,みじか	tierA
 弱	1	d	じゃく,ジャク,よわ,じゃっ	tierA
 観	1	e	かん,み,しめ	tierA
@@ -407,7 +407,7 @@ char	face	key	readings	note
 漢	1	i	かん	tierA
 負	1	;	ふ,ま,お,ぶ	tierA
 皆	1	h	みな,みんな,ミナ,かい	tierA
-旨	1	w	むね,し,うま	tierA
+旨	1	o	むね,し,うま	tierA
 額	1	d	ひたい,がく,びたい,ぬか	tierA
 探	1	j	たん,さぐ,さが	tierA
 似	2	d	じ,に,ひ	tierA
@@ -416,7 +416,7 @@ char	face	key	readings	note
 際	1	h	さい,きわ,ぎわ,ざい	tierA
 禁	1	j	きん	tierA
 答	1	l	こたえ,とう,こた,ごた,どう	tierA
-閉	1	o	へい,と,し,た	tierA
+閉	2	g	へい,と,し,た	tierA
 被	1	s	ひ,こうむ,おお,かぶ,ぴ	tierA
 増	1	l	ぞう,ま,ふ	tierA
 戻	1	k	れい,もど	tierA
@@ -445,7 +445,7 @@ char	face	key	readings	note
 曇	1	d	どん,くも,ぐも	tierA
 苫	1	s	せん,とま	tierB
 莉	1	f	り,らい,れい	tierB
-詞	2	g	し,ことば,じ	tierB
+詞	2	h	し,ことば,じ	tierB
 島	1	f	しま,とう,じま	tierB
 麻	1	a	あさ,アサ,ま,まあ	tierB
 彩	1	s	さい,いろど	tierB
@@ -461,7 +461,7 @@ char	face	key	readings	note
 愛	1	e	あい,アイ,いと,かな,め,お,まな	tierB
 美	1	l	び,み,うつく	tierB
 集	1	g	しゅう,あつ,つど,じゅう	tierB
-士	2	h	し,さむらい,じ,ざむらい	tierB
+士	1	c	し,さむらい,じ,ざむらい	tierB
 工	1	w	こう,く,ぐ	tierB
 統	1	e	とう,す	tierB
 既	2	k	き,すで	tierB
@@ -495,7 +495,7 @@ char	face	key	readings	note
 馬	1	r	うま,ウマ,ば,め,ま,ぼ,も	tierB
 結	1	k	けつ,けち,むす,ゆ,けっ,げつ	tierB
 称	1	t	しょう,たた,とな,あ,かな,はか,ほめ	tierB
-指	1	c	ゆび,ユビ,し,さ,ざ	tierB
+指	1	,	ゆび,ユビ,し,さ,ざ	tierB
 舞	1	e	ぶ,ま,まい	tierB
 夫	1	i	おっと,オット,ふ,ふう,ぶ,それ,ぷう	tierB
 秋	1	h	あき,しゅう,とき	tierB
@@ -504,7 +504,7 @@ char	face	key	readings	note
 扉	1	l	トビラ,とびら,ひ,ぴ	tierB
 税	1	d	ぜい,ゼイ	tierB
 緒	1	i	しょ,ちょ,お,いとぐち	tierB
-騎	2	j	き,ぎ	tierB
+騎	2	f	き,ぎ	tierB
 麗	1	h	れい,うるわ,うら	tierB
 敵	1	k	てき,テキ,かたき,あだ,かな,がたき	tierB
 馴	1	a	じゅん,しゅん,くん,な,したが	tierB
@@ -516,7 +516,7 @@ char	face	key	readings	note
 習	1	k	しゅう,じゅ,なら	tierB
 故	1	e	ゆえ,こ,ふる,もと	tierB
 過	1	c	か,す,あやま,よぎ,よ,が	tierB
-基	2	f	き,もと,もとい	tierB
+基	2	j	き,もと,もとい	tierB
 怪	1	l	かい,け,あや	tierB
 辞	2	k	じ,や,いな	tierB
 載	1	;	さい,の,ざい	tierB
@@ -542,7 +542,7 @@ char	face	key	readings	note
 欲	1	f	よく,ほっ,ほ,よっ	tierB
 横	1	j	よこ,おう	tierB
 兄	1	;	あに,アニ,けい,きょう	tierB
-染	1	,	せん,そ,し,じ,ぞ,ぜん	tierB
+染	2	s	せん,そ,し,じ,ぞ,ぜん	tierB
 片	1	h	かた,カタ,ヘン,へん,かた-	tierB
 格	2	g	かく,こう,きゃく,ごう,かっ	tierB
 御	1	r	ぎょ,ご,おん-,お-,み-	tierB
@@ -562,7 +562,7 @@ char	face	key	readings	note
 酷	1	j	こく,ひど	tierB
 押	2	k	おう,お,おさ	tierB
 参	1	l	さん,しん,まい,まい-,まじわる,みつ,ざん	tierB
-伺	2	s	し,うかが	tierC
+伺	2	l	し,うかが	tierC
 声	1	w	こえ,コエ,せい,しょう,こわ-,ごえ,じょう	tierB
 寸	1	d	すん,ずん	tierB
 申	1	s	しん,もう,さる	tierB
@@ -573,7 +573,7 @@ char	face	key	readings	note
 連	1	a	れん,レン,つら,つ,づ	tierB
 嘘	1	r	うそ,ウソ,きょ,こ,ふ	tierB
 呼	2	d	こ,よ	tierB
-師	2	l	し,いくさ	tierB
+師	1	v	し,いくさ	tierB
 在	1	e	ざい,あ	tierB
 然	1	r	ぜん,ねん,しか,さ,じか	tierB
 企	1	o	き,くわだ,たくら	tierB
@@ -582,7 +582,7 @@ char	face	key	readings	note
 仮	2	l	かり,か,け,かり-,が	tierB
 帝	1	h	みかど,てい	tierB
 計	1	i	けい,はか	tierB
-姉	1	v	あね,アネ,し,はは,ねえ	tierB
+姉	1	m	あね,アネ,し,はは,ねえ	tierB
 逆	1	k	ぎゃく,さか,ギャク,げき,ぎゃっ	tierB
 随	1	d	ずい,まにま,したが	tierB
 鳥	1	e	とり,ちょう,どり	tierB
@@ -610,7 +610,7 @@ char	face	key	readings	note
 陰	1	h	かげ,いん	tierB
 政	2	g	せい,しょう,まつりごと,まん	tierB
 義	1	k	ぎ	tierB
-支	1	m	し,ささ,つか,か,じ	tierB
+支	1	b	し,ささ,つか,か,じ	tierB
 搬	1	d	はん	tierB
 哀	1	g	あい,あわ,かな	tierB
 薬	1	g	くすり,ヤク,やく,ぐすり,やっ	tierB
@@ -628,9 +628,9 @@ char	face	key	readings	note
 階	1	i	かい,カイ,きざはし,がい	tierB
 優	1	a	ゆう,う,やさ,すぐ,まさ	tierB
 殺	1	i	さつ,さい,せつ,ころ,ごろ,そ,あや,さっ,せっ	tierB
-死	1	b	し,じ	tierB
+死	1	n	し,じ	tierB
 鴨	1	h	かも,おう,あひる,がも	tierB
-掛	1	b	かい,けい,か,が,かかり,がかり	tierB
+掛	1	m	かい,けい,か,が,かかり,がかり	tierB
 坊	1	d	ぼう,ぼっ	tierB
 倒	1	a	とう,たお,だお,さかさま,さかさ,さかしま	tierB
 失	1	e	しつ,うしな,う,しっ	tierB
@@ -642,7 +642,7 @@ char	face	key	readings	note
 広	2	s	こう,ひろ,びろ	tierB
 景	1	r	けい,げい	tierB
 妹	1	j	いもうと,イモウト,まい	tierB
-是	1	n	ぜ,し,これ,この,ここ	tierB
+是	1	q	ぜ,し,これ,この,ここ	tierB
 栞	1	r	しおり,かん	tierB
 折	1	y	おり,せつ,しゃく,お,せっ,じゃく	tierB
 貰	1	o	せい,しゃ,もら	tierB
@@ -686,7 +686,7 @@ char	face	key	readings	note
 瀬	1	k	せ,らい	tierB
 護	1	l	ご,まも	tierB
 軍	1	d	ぐん,グン,いくさ	tierB
-紫	1	q	ムラサキ,むらさき,し	tierB
+紫	1	p	ムラサキ,むらさき,し	tierB
 算	1	j	さん,そろ,ざん	tierB
 領	1	g	りょう,リョウ,えり	tierB
 態	1	;	たい,わざ,だい	tierB
@@ -728,7 +728,7 @@ char	face	key	readings	note
 兵	1	j	へい,つわもの,ひょう,びょう,ぴょう	tierB
 宏	1	m	こう,ひろ	tierB
 抱	1	g	ほう,だ,いだ,かか	tierB
-姿	1	p	すがた,し	tierB
+姿	1	x	すがた,し	tierB
 娘	1	t	むすめ,ムスメ,じょう,こ	tierB
 継	2	d	けい,つ,まま-	tierB
 録	2	f	ろく,しる,と	tierB
@@ -751,10 +751,10 @@ char	face	key	readings	note
 温	1	d	おん,あたた,ぬく	tierB
 案	1	j	あん,つくえ	tierB
 纏	1	s	てん,でん,まつ,まと,まと,まと,まと	tierW
-布	1	x	ぬの,ふ,ほ,し,きれ,ぎれ,ぶ	tierB
+布	1	.	ぬの,ふ,ほ,し,きれ,ぎれ,ぶ	tierB
 承	1	b	しょう,じょう,うけたまわ,う	tierB
 写	1	a	しゃ,じゃ,うつ,うつ-	tierB
-矢	1	.	や,し	tierB
+矢	2	a	や,し	tierB
 佳	1	.	か	tierB
 任	1	f	にん,まか	tierB
 求	1	a	きゅう,ぐ,もと,ぎゅう	tierB
@@ -765,12 +765,12 @@ char	face	key	readings	note
 肩	1	l	かた,カタ,けん,がた	tierB
 裁	1	y	さい,た,さば	tierB
 適	1	f	てき,かな	tierB
-吐	2	j	と,は,つ,ど	tierB
+吐	1	w	と,は,つ,ど	tierB
 並	1	;	なみ,へい,ほう,な,なら	tierB
-也	2	a	なり,や,え,か,また	tierB
+也	2	;	なり,や,え,か,また	tierB
 両	1	h	りょう,てる,ふたつ	tierB
 武	1	l	たけし,ぶ,む,たけ	tierB
-識	2	a	しき,し,しる	tierB
+識	2	;	しき,し,しる	tierB
 溺	2	k	でき,じょう,にょう,いばり,おぼ	tierB
 尽	1	e	じん,さん,つ,づ,ず,ことごと	tierB
 恋	1	g	こい,れん,こ	tierB
@@ -792,22 +792,22 @@ char	face	key	readings	note
 尾	2	j	お,び	tierB
 焼	1	n	しょう,や	tierB
 登	1	p	とう,と,どう,しょう,ちょう,のぼ,あ	tierB
-司	2	;	し,つかさど,つかさ,づかさ	tierB
+司	2	e	し,つかさど,つかさ,づかさ	tierB
 密	1	d	みつ,ひそ,みっ	tierB
 戴	1	i	たい,いただ	tierB
 那	1	e	な,だ,なに,なんぞ,いかん	tierB
 灯	1	u	ともしび,とう,ひ,ほ-,とも,あかり	tierB
 提	2	d	てい,ちょう,だい,さ	tierB
 危	1	b	き,あぶ,あや	tierB
-執	1	w	しつ,しゅう,と,しっ	tierB
+執	2	j	しつ,しゅう,と,しっ	tierB
 層	1	h	そう	tierB
 普	1	t	ふ,あまね,あまねし,ぶ	tierB
 陽	1	e	よう,ひ,び	tierB
 藤	2	d	ふじ,とう,どう	tierB
 冷	2	f	れい,つめ,ひ,さ,ざ,び	tierB
 根	1	h	ね,こん,ごん	tierB
-箇	2	;	か,こ,が	tierB
-戸	2	g	と,こ,ど	tierB
+箇	2	a	か,こ,が	tierB
+戸	1	o	と,こ,ど	tierB
 頷	1	t	がん,かん,うなず,あご	tierW
 旦	1	s	たん,だん,あき,あきら,ただし,あさ,あした	tierB
 寧	1	d	ねい,むし	tierB
@@ -815,7 +815,7 @@ char	face	key	readings	note
 伊	2	g	い,かれ	tierB
 扱	1	y	そう,きゅう,あつか,こ	tierB
 剣	1	e	つるぎ,ツルギ,けん	tierB
-侍	2	e	さむらい,じ,し,はべ,ざむらい	tierB
+侍	2	i	さむらい,じ,し,はべ,ざむらい	tierB
 袋	1	r	フクロ,ふくろ,たい,だい,ぶくろ	tierB
 与	1	r	よ,あた,あずか,くみ,ともに	tierB
 境	1	t	サカイ,さかい,きょう,けい,ざかい	tierB
@@ -864,11 +864,11 @@ char	face	key	readings	note
 妙	1	g	みょう,びょう,たえ	tierB
 研	1	c	けん,と,げん	tierB
 苑	1	s	その,ソノ,えん,おん,う	tierB
-至	2	i	し,いた,じ	tierB
+至	2	r	し,いた,じ	tierB
 攻	1	p	こう,せ,ぜ	tierB
 尋	1	s	じん,たず,ひろ	tierB
 検	1	i	けん,しら	tierB
-馳	1	w	ち,じ,は	tierB
+馳	1	o	ち,じ,は	tierB
 深	1	i	しん,ふか,ぶか,み-	tierB
 究	1	i	きゅう,く,きわ	tierB
 眼	1	;	め,がん,げん,まなこ	tierB
@@ -886,8 +886,8 @@ char	face	key	readings	note
 照	1	x	しょう,て,で	tierB
 奪	1	d	だつ,うば,だっ	tierB
 察	1	f	さつ,さっ	tierB
-資	2	r	し	tierB
-志	2	u	こころざし,し,シリング,こころざ	tierB
+資	2	u	し	tierB
+志	3	d	こころざし,し,シリング,こころざ	tierB
 谷	1	g	たに,こく,きわ,だに	tierB
 撃	1	u	げき,う	tierB
 混	2	j	こん,ま,こ	tierB
@@ -929,7 +929,7 @@ char	face	key	readings	note
 双	1	s	ふたつ,そう,ふた,たぐい,ならぶ	tierB
 挨	1	d	あい,ひら	tierB
 拶	1	d	さつ,せま	tierB
-試	3	d	し,こころ,ため	tierB
+試	3	k	し,こころ,ため	tierB
 兎	2	l	うさぎ,ウサギ,と,つ	tierB
 敗	1	s	はい,やぶ,ばい	tierB
 慢	1	f	まん	tierB
@@ -969,7 +969,7 @@ char	face	key	readings	note
 掻	2	u	そう,か	tierB
 快	1	y	かい,こころよ	tierB
 勧	1	w	かん,けん,すす	tierB
-只	3	k	ただ,し	tierB
+只	2	t	ただ,し	tierB
 像	1	g	ぞう,ゾウ	tierB
 龍	1	a	りゅう,りょう,ろう,たつ	tierB
 響	2	j	きょう,ひび	tierB
@@ -997,7 +997,7 @@ char	face	key	readings	note
 清	2	e	しん,せい,しょう,きよ	tierB
 蔵	1	u	くら,ぞう,そう,おさ,かく,ぐら	tierB
 験	1	u	けん,げん,あかし,しるし,ため,ためし,じるし	tierB
-路	1	o	ろ,る,じ,みち	tierB
+路	1	w	ろ,る,じ,みち	tierB
 労	1	;	ろう,いたわ,いた,ねぎら,つか	tierB
 縁	1	g	えん,ふち,-ねん,ゆかり,よすが,へり,えにし,ぶち,べり	tierB
 波	1	f	なみ,は	tierB
@@ -1008,7 +1008,7 @@ char	face	key	readings	note
 繕	1	f	ぜん,つくろ	tierB
 宜	1	a	ぎ,よろ	tierB
 卵	1	d	タマゴ,たまご,らん	tierB
-弧	1	o	こ	tierB
+弧	2	g	こ	tierB
 採	1	b	さい,と	tierB
 慣	2	g	かん,な	tierB
 抵	1	a	てい	tierB
@@ -1039,7 +1039,7 @@ char	face	key	readings	note
 松	2	i	まつ,しょう	tierB
 煩	1	l	はん,ぼん,わずら,わずら,うるさ,うるさ	tierW
 壁	1	d	かべ,へき	tierB
-敷	2	t	ふ,し,じ	tierB
+敷	2	y	ふ,し,じ	tierB
 就	1	u	しゅう,じゅ,つ	tierB
 崩	1	a	ほう,くず	tierB
 賑	2	d	しん,にぎ,にぎ,にぎ,にぎ	tierW
@@ -1068,7 +1068,7 @@ char	face	key	readings	note
 勘	1	c	かん	tierB
 抑	1	j	よく,おさ	tierB
 奢	1	g	しゃ,おご,おご	tierW
-誑	2	g	きょう,たばか,たぶら,た	tierW
+誑	1	o	きょう,たばか,たぶら,た	tierW
 喋	1	w	ちょう,とう,しゃべ,ついば	tierB
 源	1	e	みなもと,げん	tierB
 専	1	r	せん,もっぱ	tierB
@@ -1078,7 +1078,7 @@ char	face	key	readings	note
 悟	1	a	ご,さと	tierB
 騙	1	e	へん,かた,だま	tierW
 怯	2	r	きょう,こう,ひる,おびえ,おじる,おび,おそ	tierB
-梟	1	o	ふくろう,きょう	tierB
+梟	2	g	ふくろう,きょう	tierB
 帯	2	g	おび,オビ,たい,お	tierB
 堂	1	g	どう,ドウ	tierB
 協	1	c	きょう	tierB
@@ -1104,7 +1104,7 @@ char	face	key	readings	note
 忘	1	l	ぼう,わす	tierB
 規	2	r	き,ぎ	tierB
 防	1	a	ぼう,ふせ	tierB
-刺	2	y	し,さ,さし,とげ,ざ,ざし	tierB
+刺	3	f	し,さ,さし,とげ,ざ,ざし	tierB
 氷	2	h	こおり,コオリ,ひょう,ひ,こお,ごおり	tierB
 唯	1	v	ただ,ユイ,ゆい,い	tierB
 寂	1	h	じゃく,せき,さび,さみ,じゃっ	tierB
@@ -1145,7 +1145,7 @@ char	face	key	readings	note
 恰	2	t	こう,かっ,ちょう,きょう,あたか	tierB
 宣	1	u	せん,のたま,ぜん	tierB
 救	1	e	きゅう,すく	tierB
-覗	3	f	し,のぞ,うかが	tierB
+覗	3	j	し,のぞ,うかが	tierB
 秀	2	d	しゅう,ひい	tierB
 津	2	k	つ,しん,づ	tierB
 紅	2	y	べに,くれない,こう,く,あか,ぐ	tierB
@@ -1170,7 +1170,7 @@ char	face	key	readings	note
 仁	1	l	じん,に,にん	tierB
 昂	3	f	こう,ごう,あ,たか	tierB
 駆	2	o	く,か,が,ぐ	tierB
-締	3	j	てい,し,じ	tierB
+締	1	z	てい,し,じ	tierB
 療	1	e	りょう	tierB
 綴	1	q	つづり,てい,てつ,てち,げつ,と,つづ,すみ	tierB
 些	2	g	さ,しゃ,ち,いささか	tierB
@@ -1180,12 +1180,12 @@ char	face	key	readings	note
 創	3	d	そう,しょう,つく,はじ,きず,けず	tierB
 昔	1	l	むかし,ムカシ,せき,しゃく,じゃく	tierB
 球	1	r	たま,きゅう,だま	tierB
-児	1	n	じ,に,げい,こ,っこ,ご	tierB
+児	1	m	じ,に,げい,こ,っこ,ご	tierB
 測	1	r	そく,はか,そっ	tierB
 皮	1	,	かわ,ひ,がわ,び	tierB
 激	1	f	げき,はげ	tierB
 吸	2	f	きゅう,す	tierB
-雇	1	m	こ,やと	tierB
+雇	1	b	こ,やと	tierB
 練	1	f	れん,ね	tierB
 漏	1	j	ろう,も	tierB
 薄	1	g	はく,うす,うす-,すすき,はっ	tierB
@@ -1196,7 +1196,7 @@ char	face	key	readings	note
 併	1	k	へい,あわ	tierB
 泊	1	x	はく,と	tierB
 坂	1	a	さか,サカ,はん,ざか	tierB
-史	1	z	し	tierB
+史	2	w	し	tierB
 虫	3	d	むし,ムシ,ちゅう,き	tierB
 梶	1	h	かじ,カジ,び,こずえ	tierB
 善	1	q	ぜん,よ,い,よし	tierB
@@ -1205,7 +1205,7 @@ char	face	key	readings	note
 憶	1	h	おく	tierB
 狽	2	d	けん,ばい,はい	tierW
 鉤	3	j	こう,く,かぎ,はり,ばり	tierB
-鏡	1	n	かがみ,カガミ,きょう,けい	tierB
+鏡	1	b	かがみ,カガミ,きょう,けい	tierB
 匂	1	d	にお	tierB
 建	2	h	けん,こん,た,だ	tierB
 傾	1	o	けい,かたむ,かたぶ,かた,かし	tierB
@@ -1232,12 +1232,12 @@ char	face	key	readings	note
 鈴	1	a	すず,れい,りん	tierB
 喚	1	,	かん,わめ	tierB
 涙	1	;	なみだ,ナミダ,るい,れい	tierB
-緊	2	w	きん,し	tierB
-此	2	o	し,これ,この,ここ	tierB
+緊	2	o	きん,し	tierB
+此	3	g	し,これ,この,ここ	tierB
 貼	1	y	てん,ちょう,は,つ,ば	tierB
 厚	1	z	あつ,こう,あか	tierB
 忍	1	j	にん,しの	tierB
-獅	3	g	し,しし	tierB
+獅	3	h	し,しし	tierB
 趣	1	u	おもむき,しゅ,おもむ	tierB
 遥	2	k	よう,はる,ばる	tierB
 罹	1	a	り,ら,かか	tierB
@@ -1280,10 +1280,10 @@ char	face	key	readings	note
 棋	3	f	き,ご,ぎ	tierB
 脈	1	d	みゃく,すじ	tierB
 蔭	1	l	かげ,いん,おん	tierB
-亜	1	w	あ,つ	tierB
+亜	2	j	あ,つ	tierB
 夕	1	e	ゆう,せき	tierB
-嗜	3	h	し,たしな,この	tierB
-栄	1	o	えい,よう,さか,は,ば,え	tierB
+嗜	2	c	し,たしな,この	tierB
+栄	2	f	えい,よう,さか,は,ば,え	tierB
 陣	1	;	じん,ジン	tierB
 匠	1	z	たくみ,しょう	tierB
 寮	1	i	りょう	tierB
@@ -1295,7 +1295,7 @@ char	face	key	readings	note
 択	1	k	たく,えら	tierB
 慎	1	y	しん,つつし,つつ	tierB
 苛	3	l	か,いじ,さいな,いらだ,からい,こまかい,いら	tierB
-浴	2	j	よく,あ,よっ	tierB
+浴	1	w	よく,あ,よっ	tierB
 絆	1	i	きずな,はん,ほだ,つな,ばん	tierB
 恵	2	g	めぐみ,けい,え,めぐ	tierB
 釣	1	o	ちょう,つ,づ	tierB
@@ -1316,17 +1316,17 @@ char	face	key	readings	note
 訊	3	j	じん,しゅん,しん,き,と,たず	tierW
 叩	1	/	こう,たた,はた,すぎ,だた	tierB
 慕	1	d	ぼ,した	tierB
-懐	2	h	ふところ,かい,え,なつ,なず,いだ,おも,ぶところ	tierB
+懐	1	o	ふところ,かい,え,なつ,なず,いだ,おも,ぶところ	tierB
 宅	1	j	たく,たっ	tierB
-裂	2	l	れつ,さ,ぎ,ざ,れっ	tierB
+裂	1	c	れつ,さ,ぎ,ざ,れっ	tierB
 迫	1	f	はく,せま	tierB
 炎	1	;	ほのお,えん	tierB
 牛	1	d	うし,ぎゅう	tierB
 剤	1	b	ざい,ザイ,すい,せい,かる,けず	tierB
-胡	1	q	う,こ,ご,なんぞ	tierB
-贄	2	c	し,にえ	tierB
+胡	1	n	う,こ,ご,なんぞ	tierB
+贄	2	,	し,にえ	tierB
 謳	1	y	おう,う,うた	tierB
-潰	1	c	かい,え,つぶ,つぶ,つい	tierW
+潰	2	h	かい,え,つぶ,つぶ,つい	tierW
 瞑	1	s	めい,べん,みょう,みん,めん,めい,つぶ,つむ,くら	tierW
 蝿	1	y	よう,はえ,はい,ばえ	tierW
 躱	1	w	た,かわ	tierW
@@ -1335,7 +1335,7 @@ char	face	key	readings	note
 僅	1	i	きん,ごん,わず	tierB
 撥	1	e	はつ,ばち,は,おさ,ぱつ	tierB
 揶	1	a	や,からか	tierB
-揄	2	f	よう,ゆう,ゆ	tierB
+揄	1	w	よう,ゆう,ゆ	tierB
 隙	1	w	すき,げき,きゃく,けき,す,ひま	tierB
 沸	1	a	ふつ,わ,ふっ	tierB
 閣	1	h	かく,かっ	tierB
@@ -1345,9 +1345,9 @@ char	face	key	readings	note
 診	1	w	しん,み	tierB
 魂	1	l	たましい,こん,たま,ごん,だましい,だま	tierB
 菜	1	w	さい,な,ざい	tierB
-肥	1	b	こえ,ひ,こ,ふと,ごえ,ぴ	tierB
+肥	1	q	こえ,ひ,こ,ふと,ごえ,ぴ	tierB
 祢	1	g	ね,でい,ない	tierW
-晒	2	,	さい,し,さら,さらし,ざら,ざらし	tierW
+晒	3	s	さい,し,さら,さらし,ざら,ざらし	tierW
 錫	1	i	せき,しゃく,すず,たま	tierW
 忠	1	g	ちゅう	tierB
 玄	2	k	くろ,げん	tierB
@@ -1360,7 +1360,7 @@ char	face	key	readings	note
 雀	1	s	すずめ,じゃく,じゃん,さく,しゃく,ざく	tierB
 淀	1	e	てん,でん,よど	tierB
 伴	1	r	はん,ばん,ともな,ぱん	tierB
-砂	1	,	すな,さ,しゃ,じゃ,ずな,ざ	tierB
+砂	2	s	すな,さ,しゃ,じゃ,ずな,ざ	tierB
 康	2	w	こう	tierB
 勇	1	;	いさむ,ゆう,いさ	tierB
 垂	1	c	すい,た,なんなんと,だ	tierB
@@ -1375,7 +1375,7 @@ char	face	key	readings	note
 伏	1	,	ふく,ふ,ぶ,ぶく	tierB
 潜	2	f	せん,ひそ,もぐ,かく,くぐ	tierB
 曰	1	k	えつ,いわ,のたま,のたま,ここに	tierW
-舐	3	s	し,ねぶ,な	tierW
+舐	3	l	し,ねぶ,な	tierW
 跪	1	/	き,ひざまず	tierW
 浅	1	y	せん,あさ	tierB
 繰	2	h	そう,く,ぐ	tierB
@@ -1385,7 +1385,7 @@ char	face	key	readings	note
 穏	1	h	おん,おだ	tierB
 眉	1	u	マユ,まゆ,び,み	tierB
 霞	2	m	かすみ,か,げ,かす,がすみ	tierB
-詩	3	l	し,うた	tierB
+詩	2	f	し,うた	tierB
 廃	1	d	ハイ,はい,すた	tierB
 駒	1	r	こま,く,ごま	tierB
 戯	1	t	ぎ,げ,たわむ,ざ,じゃ	tierB
@@ -1403,7 +1403,7 @@ char	face	key	readings	note
 拐	1	w	かい	tierB
 躾	1	k	しつ,しつけ	tierB
 桜	2	j	さくら,サクラ,おう,よう,ざくら	tierB
-暁	1	b	あかつき,ぎょう,きょう,さと	tierB
+暁	1	n	あかつき,ぎょう,きょう,さと	tierB
 琳	1	f	りん	tierB
 刃	2	w	やいば,じん,にん,は,き,ば,ぱ	tierB
 孤	1	p	こ	tierB
@@ -1421,7 +1421,7 @@ char	face	key	readings	note
 嘉	2	b	か,よみ,よい	tierB
 枯	2	n	こ,か,が	tierB
 溶	2	e	よう,と	tierB
-烏	1	n	からす,う,お,いずくんぞ,なんぞ,がらす	tierB
+烏	1	p	からす,う,お,いずくんぞ,なんぞ,がらす	tierB
 慮	1	k	りょ,おもんぱく,おもんぱか	tierB
 帳	2	k	ちょう,チョウ,とばり	tierB
 敏	1	d	びん,さとい	tierB
@@ -1471,11 +1471,11 @@ char	face	key	readings	note
 純	1	g	じゅん	tierB
 云	2	e	うん,い,ここに	tierB
 痴	2	n	ち,し,おろか	tierB
-餌	2	s	えさ,じ,に,え,えば,もち	tierB
+餌	2	l	えさ,じ,に,え,えば,もち	tierB
 拒	1	e	きょ,ご,こば	tierB
 蘇	1	o	そ,す,よみがえ	tierB
 寒	1	b	かん,さむ,ざむ	tierB
-戒	1	o	かい,いまし	tierB
+戒	2	g	かい,いまし	tierB
 玩	1	l	がん,もちあそ,もてあそ	tierB
 虚	1	x	きょ,こ,むな,うつ,うろ	tierB
 愚	1	f	ぐ,おろ	tierB
@@ -1497,8 +1497,8 @@ char	face	key	readings	note
 標	1	h	ひょう,しるべ,しるし,じるし,ぴょう	tierB
 奏	1	,	そう,かな	tierB
 針	2	h	はり,しん,ばり,じん	tierB
-湧	1	w	ゆう,よう,ゆ,わ	tierB
-囚	2	j	しゅう,とら	tierB
+湧	2	h	ゆう,よう,ゆ,わ	tierB
+囚	1	w	しゅう,とら	tierB
 零	1	r	れい,ぜろ,こぼ	tierB
 庶	1	f	しょ	tierB
 遽	1	f	きょ,あわ,あわただ,すみやか,にわか	tierB
@@ -1506,7 +1506,7 @@ char	face	key	readings	note
 蓋	3	l	ふた,がい,かい,こう,けだ,おお,かさ,かこう,ぶた	tierB
 翠	1	j	みどり,すい,かわせみ	tierB
 鮮	2	j	せん,あざ	tierB
-須	2	l	す,しゅ,すべから,すべし,ひげ,まつ,もち,もと	tierB
+須	2	s	す,しゅ,すべから,すべし,ひげ,まつ,もち,もと	tierB
 凡	2	d	ぼん,はん,およ,おうよ,すべ	tierB
 還	1	n	かん,かえ	tierB
 隔	1	a	かく,へだ,かっ	tierB
@@ -1515,7 +1515,7 @@ char	face	key	readings	note
 鑑	1	q	かん,かんが,かがみ	tierB
 椅	2	u	い	tierB
 岡	2	m	おか,こう	tierB
-窓	1	v	マド,まど,そう,す,てんまど,けむだし	tierB
+窓	2	l	マド,まど,そう,す,てんまど,けむだし	tierB
 献	2	g	けん,こん,たてまつ,ごん	tierB
 盲	1	f	もう,めくら	tierB
 督	1	j	とく	tierB
@@ -1523,8 +1523,8 @@ char	face	key	readings	note
 鍋	2	x	なべ,ナベ,か	tierB
 狗	2	b	いぬ,く,こう,ぐ	tierB
 競	1	x	きょう,けい,きそ,せ,くら	tierB
-倉	2	l	くら,そう,ぐら	tierB
-釈	2	s	しゃく,せき,とく,す,ゆる,じゃく	tierB
+倉	1	v	くら,そう,ぐら	tierB
+釈	1	v	しゃく,せき,とく,す,ゆる,じゃく	tierB
 偵	1	u	てい	tierB
 恩	1	a	おん	tierB
 稼	2	.	か,かせ	tierB
@@ -1549,10 +1549,10 @@ char	face	key	readings	note
 鉢	1	k	はち,はつ,ばち,ぱち	tierB
 博	1	j	はく,ばく	tierB
 乳	2	d	ちち,にゅう,ち,ぢ	tierB
-腰	2	h	こし,よう,ごし	tierB
+腰	1	o	こし,よう,ごし	tierB
 荒	2	n	あら,こう,あ,すさ	tierB
 童	1	;	どう,わらべ	tierB
-誇	2	a	こ,ほこ	tierB
+誇	2	;	こ,ほこ	tierB
 剥	2	g	はく,ほく,へ,へず,む,は	tierB
 午	1	u	ご,うま	tierB
 蜜	1	k	みつ,びつ	tierB
@@ -1623,8 +1623,8 @@ char	face	key	readings	note
 璧	1	j	へき,たま	tierB
 儂	1	e	わし,ワシ,どう,のう,かれ	tierB
 又	1	i	また,ゆう,また-	tierB
-干	1	.	かん,ほ,ぼ,ひ	tierB
-灰	2	g	はい,かい,ばい,ぱい	tierB
+干	1	x	かん,ほ,ぼ,ひ	tierB
+灰	1	c	はい,かい,ばい,ぱい	tierB
 挿	1	q	そう,さ,はさ,ぞう	tierB
 姜	2	.	きょう,が,こう	tierB
 州	1	q	しゅう,す,ず	tierB
@@ -1642,16 +1642,16 @@ char	face	key	readings	note
 浄	1	p	じょう,せい,きよ	tierB
 諦	1	y	てい,たい,あきら,つまびらか,まこと,だい	tierC
 弾	2	l	だん,たま,たん,ひ,はず,はじ,ただ,だま	tierB
-鹸	1	x	けん,かん,せん,あ	tierB
+鹸	1	.	けん,かん,せん,あ	tierB
 悍	2	a	かん,たけし,あらし	tierB
 騰	1	m	とう,あが,のぼ	tierB
 倹	1	,	けん,つま,つづまやか	tierW
 域	1	k	いき	tierB
 廉	1	j	れん	tierB
 肘	1	s	ひじ,ちゅう	tierB
-嗚	1	p	う,お,ああ	tierB
+嗚	1	x	う,お,ああ	tierB
 裔	1	s	えい,すそ,すえ	tierB
-裟	2	s	さ,しゃ	tierB
+裟	2	l	さ,しゃ	tierB
 袈	3	i	け,か,げ	tierB
 菫	1	r	すみれ,きん	tierB
 乾	2	;	かん,けん,かわ,ほ,ひ,いぬい,がわ,び	tierB
@@ -1740,7 +1740,7 @@ char	face	key	readings	note
 績	1	u	せき	tierB
 畳	2	h	たたみ,じょう,ちょう,たた,かさ,だたみ	tierB
 旭	1	f	アサヒ,あさひ,きょく	tierB
-憑	1	b	ひょう,つ,つか,よ,たの,ぴょう	tierB
+憑	1	m	ひょう,つ,つか,よ,たの,ぴょう	tierB
 泥	1	d	どろ,でい,ない,で,に,なず	tierB
 猛	1	j	もう	tierB
 潔	1	j	けつ,いさぎよ,けっ	tierB
@@ -1793,12 +1793,12 @@ char	face	key	readings	note
 猿	2	k	さる,えん,ざる	tierB
 軟	1	d	なん,やわ	tierB
 棟	2	a	むね,とう,むな-	tierB
-傭	1	b	よう,ちょう,やと,あた,ひと	tierB
+傭	1	n	よう,ちょう,やと,あた,ひと	tierB
 姐	1	y	あね,そ,しゃ,ねえさん	tierB
 后	4	k	きさき,こう,ご,ごう	tierB
 且	3	u	しょ,そ,しょう,か	tierW
 撒	1	t	さん,さつ,ま	tierW
-穿	2	s	せん,うが,は	tierW
+穿	1	,	せん,うが,は	tierW
 堆	2	d	たい,つい,うずたか	tierW
 吃	1	f	きつ,ども	tierW
 穢	1	u	あい,え,わい,けが,けが,けが	tierW
@@ -1812,7 +1812,7 @@ char	face	key	readings	note
 宴	1	t	えん,うたげ	tierB
 捧	2	h	ほう,ささ	tierB
 焚	1	b	ふん,ほん,はん,た,や,やきがり	tierB
-痺	1	n	ひ,しび	tierB
+痺	1	b	ひ,しび	tierB
 姻	1	;	いん	tierB
 盥	2	r	たらい,かん,そそ,だらい	tierB
 昇	2	x	のぼる,しょう,のぼ	tierB
@@ -1838,7 +1838,7 @@ char	face	key	readings	note
 益	1	y	えき,やく,ま	tierB
 塵	1	u	ちり,ちん,じん,ごみ	tierB
 讐	2	s	しゅう,あだ,むく,あ	tierB
-詣	1	m	けい,げい,まい,いた,もう	tierB
+詣	1	n	けい,げい,まい,いた,もう	tierB
 叛	2	j	はん,ほん,そむ	tierB
 朗	1	e	ろう,ほが,あき	tierB
 盾	1	s	たて,じゅん,だて	tierB
@@ -1852,7 +1852,7 @@ char	face	key	readings	note
 侮	1	r	ぶ,あなど,あなず	tierW
 錬	1	s	れん,ね	tierB
 遡	2	j	そ,さく,さかのぼ	tierW
-靡	1	p	ひ,び,み,なび,ない,わ	tierW
+靡	1	n	ひ,び,み,なび,ない,わ	tierW
 沁	3	u	しん,し	tierW
 噤	2	d	きん,つぐ	tierW
 諍	2	.	そう,しょう,いさか,あらそ,いさ,うった	tierW
@@ -1886,17 +1886,17 @@ char	face	key	readings	note
 醤	3	;	しょう,ひしお,じゃん,びしお	tierB
 肝	3	k	きも,かん,ぎも	tierB
 壱	1	g	いち,いつ,ひとつ	tierB
-欧	1	,	おう,うた,は	tierB
+欧	1	b	おう,うた,は	tierB
 淡	2	k	たん,あわ	tierB
 唐	2	;	とう,から,がら	tierB
 掃	2	e	そう,しゅ,は	tierB
-這	2	l	しゃ,げん,は,むか,この,ば	tierB
-衆	1	v	しゅう,しゅ,おお,じゅ	tierB
+這	1	n	しゃ,げん,は,むか,この,ば	tierB
+衆	2	l	しゅう,しゅ,おお,じゅ	tierB
 艦	2	t	かん	tierB
 譜	1	n	ふ	tierB
 践	1	q	せん,ふ	tierB
 麺	1	f	めん,メン,べん,むぎこ	tierB
-矜	2	;	きん,きょう,けい,あわ,つつし,ほこ	tierB
+矜	2	e	きん,きょう,けい,あわ,つつし,ほこ	tierB
 舌	1	k	シタ,した,ぜつ,じた,ぜっ	tierB
 覆	1	a	ふく,おお,くつがえ	tierB
 仔	4	d	こ,し,た,じ	tierB
@@ -1953,12 +1953,12 @@ char	face	key	readings	note
 淫	1	e	いん,ひた,ほしいまま,みだ,みだり	tierB
 壮	2	r	そう,さかん	tierW
 陶	2	u	とう,すえ	tierB
-牡	1	x	ぼ,ぼう,おす,お-,おん-	tierB
+牡	1	n	ぼ,ぼう,おす,お-,おん-	tierB
 拵	1	h	そん,こしら,ごしら	tierW
 捲	1	n	けん,ま,ま,まく,めく,まく	tierW
 檀	1	y	だん,たん,まゆみ	tierB
 縋	1	f	つい,すが	tierW
-譬	1	q	ひ,たと,たと	tierW
+譬	1	p	ひ,たと,たと	tierW
 齎	3	t	せい,さい,し,もたら,もた	tierW
 蒜	1	r	さん,にんにく,ひる,のびる	tierW
 凝	2	y	ぎょう,こ,こご	tierB
@@ -1974,14 +1974,14 @@ char	face	key	readings	note
 摺	4	k	しょう,しゅう,ろう,す,ひだ	tierB
 昆	1	e	こん	tierB
 薦	1	c	せん,すす	tierB
-蔦	1	n	ツタ,つた,ちょう	tierB
+蔦	1	b	ツタ,つた,ちょう	tierB
 卓	1	s	たく,たっ	tierB
 蒸	2	r	じょう,せい,む	tierB
 蓄	1	h	ちく,たくわ	tierB
 檻	2	y	おり,かん,おばしま,てすり	tierB
 徹	1	f	てつ,てっ	tierB
-渋	2	l	じゅう,しゅう,しぶ	tierB
-擬	2	f	ぎ,まが,もど	override
+渋	1	v	じゅう,しゅう,しぶ	tierB
+擬	2	k	ぎ,まが,もど	override
 鶴	2	j	つる,かく,づる	tierB
 姓	3	y	せい,しょう	tierB
 蘭	1	j	らん,ら	tierB
@@ -2001,7 +2001,7 @@ char	face	key	readings	note
 胃	2	o	い	tierB
 椿	1	f	つばき,ちん,ちゅん	tierB
 顕	1	p	けん,あきらか,あらわ,げん	tierB
-脅	2	e	きょう,おびや,おど,おど	tierW
+脅	2	;	きょう,おびや,おど,おど	tierW
 紳	2	l	しん	tierW
 秩	1	d	ちつ	tierW
 猟	4	f	りょう,かり,か	tierB
@@ -2021,7 +2021,7 @@ char	face	key	readings	note
 艶	2	f	つや,えん,なま,あで,づや	tierB
 遮	1	i	しゃ,さえぎ	tierB
 侶	1	j	りょ,ろ,とも	tierB
-董	2	t	とう,ただ	tierB
+董	3	k	とう,ただ	tierB
 缶	1	z	かん,カン,かま,がま	tierB
 菖	4	j	しょう	tierB
 皺	1	m	しわ,しゅう,すう,しぼ,じわ	tierB
@@ -2031,7 +2031,7 @@ char	face	key	readings	note
 鼬	1	y	ゆう,ゆ,いたち	tierB
 潮	1	q	うしお,しお,ちょう,じお	tierB
 暢	1	x	ちょう,のび	tierB
-翡	1	x	ひ	tierB
+翡	1	.	ひ	tierB
 邏	1	s	ら,めぐ	tierB
 孔	4	j	アナ,あな,こう,く	tierB
 芥	2	s	かい,け,からし,ごみ,あくた,がらし	tierB
@@ -2051,15 +2051,15 @@ char	face	key	readings	note
 柳	1	h	やなぎ,りゅう	tierB
 賃	1	j	ちん	tierB
 篠	2	/	ぞう,しょう,しの,ささ,すず	tierB
-孕	1	n	よう,はら	tierC
+孕	1	b	よう,はら	tierC
 堀	1	k	ほり,くつ,ぼり	tierB
 暦	1	k	こよみ,れき,りゃく,ごよみ	tierB
 鈎	2	/	かぎ,こう,く	tierB
 簿	1	s	ぼ	tierB
-嶋	3	k	しま,とう,じま	tierB
-邑	2	h	むら,ゆう	tierB
+嶋	2	t	しま,とう,じま	tierB
+邑	2	f	むら,ゆう	tierB
 丼	3	w	どんぶり,ドンブリ,とん,たん,しょう,せい,どん	tierB
-堅	1	.	けん,かた,がた	tierB
+堅	1	x	けん,かた,がた	tierB
 巧	3	w	たくみ,こう,たく,うま,ごう	tierB
 珠	2	j	たま,しゅ,じゅ,だま	tierB
 促	1	j	そく,うなが	tierB
@@ -2093,7 +2093,7 @@ char	face	key	readings	note
 茸	1	v	じょう,にゅ,きのこ,たけ,しげ,だけ	tierB
 棗	2	t	なつめ,そう	tierB
 忸	1	e	じく,じゅう,はじ	tierB
-怩	1	c	じ	tierB
+怩	2	g	じ	tierB
 群	1	j	ぐん,む,むら	tierB
 衰	1	l	すい,おとろ	tierB
 粋	1	a	いき,すい	tierB
@@ -2109,13 +2109,13 @@ char	face	key	readings	note
 梨	1	e	なし,り	tierB
 塞	1	c	そく,さい,ふさ,とりで,み	tierB
 槍	4	h	やり,そう,しょう	tierB
-播	1	q	は,ばん,はん,ま,ぱん	tierB
+播	2	s	は,ばん,はん,ま,ぱん	tierB
 珈	2	z	か,かみかざり	tierB
 琲	1	e	はい,つらぬく	tierB
 郊	4	h	こう	tierB
 債	1	,	さい	tierB
 馘	1	o	かく,きょく,くびき,みみき	tierB
-吾	1	.	ご,われ,わが-,あ-	tierB
+吾	1	x	ご,われ,わが-,あ-	tierB
 礎	2	g	いしずえ,そ	tierB
 惰	1	l	だ	tierB
 湘	3	c	しょう	tierB
@@ -2153,7 +2153,7 @@ char	face	key	readings	note
 嵐	1	g	あらし,らん	tierB
 曾	4	g	そう,そ,ぞう,かつ,か,すなわち,ぞ	tierB
 濡	1	s	じゅ,にゅ,ぬれ,ぬら,ぬ,うるお	tierB
-把	1	b	は,わ	tierB
+把	1	p	は,わ	tierB
 衡	4	s	こう	tierB
 挫	1	n	ざ,さ,くじ	tierB
 某	2	g	なにがし,それがし,ボウ,ぼう	tierB
@@ -2184,7 +2184,7 @@ char	face	key	readings	note
 呉	1	y	くれ,ご,く	tierB
 葬	3	f	そう,ほうむ	tierB
 柏	1	l	はく,かしわ,ひゃく,びゃく,がしわ,ぱく	tierB
-巴	1	n	ともえ,は,うずまき,どもえ,ば	tierB
+巴	2	l	ともえ,は,うずまき,どもえ,ば	tierB
 訂	1	w	てい,ただ	tierB
 叡	1	l	えい,あき	tierB
 腿	1	o	たい,もも	tierB
@@ -2204,13 +2204,13 @@ char	face	key	readings	note
 膨	2	h	ぼう,ふく,ぶく	tierB
 蝶	2	a	ちょう,チョウ	tierB
 濯	1	l	たく,すす,ゆす,だく	tierB
-峙	2	l	じ,そばだ	tierB
+峙	1	,	じ,そばだ	tierB
 蹟	1	t	せき,しゃく,あと	tierB
 舟	1	x	ふね,しゅう,ふな-,ぶね	tierB
 塗	2	t	と,ぬ,ぬ,まみ	tierC
 牢	1	r	ろう,かた,ひとや	tierB
 揉	1	i	じゅう,も,も	tierC
-廻	1	m	かい,え,まわ,もとお,めぐ	tierB
+廻	1	b	かい,え,まわ,もとお,めぐ	tierB
 俊	1	g	しゅん	tierB
 巾	1	y	きん,ふく,おお,ちきり,きれ,ぎん	tierB
 厨	1	.	しゅう,ず,ちゅ,ちゅう,くりや	tierB
@@ -2233,7 +2233,7 @@ char	face	key	readings	note
 杞	2	p	こ,き	tierW
 睥	1	y	へい,ながしめ,み	tierW
 咥	3	c	てつ,き,か,くわ	tierW
-阪	2	g	はん,さか,ざか	tierB
+阪	1	o	はん,さか,ざか	tierB
 弘	3	v	こう,ぐ,ひろ	tierB
 貝	1	v	かい,カイ,ばい,がい	tierB
 醒	3	d	せい,さ,ざ	tierB
@@ -2252,10 +2252,10 @@ char	face	key	readings	note
 瑕	3	,	か,あら,きず,なんぞ	tierB
 刹	1	s	せち,せつ,さつ	tierB
 瞼	2	r	まぶた,けん	tierB
-腑	1	.	ふ,はらわた	tierB
+腑	1	x	ふ,はらわた	tierB
 呵	4	s	か,しか,わら	tierB
 轍	1	j	わだち,てつ,わだちい,てっ	tierB
-殲	1	.	せん,つく,ほろぼ	tierB
+殲	1	x	せん,つく,ほろぼ	tierB
 琥	3	s	こ	tierB
 珀	1	a	はく	tierB
 擅	2	a	せん,ほしいまま	tierB
@@ -2304,7 +2304,7 @@ char	face	key	readings	note
 槻	3	;	き,つき	tierB
 飽	1	n	ほう,あ,あ,あ	tierC
 菩	1	a	ぼ	tierB
-藩	1	o	はん,ぱん	tierB
+藩	2	g	はん,ぱん	tierB
 琴	2	f	こと,きん,ごん,ごと	tierB
 尉	2	c	い,じょう	tierB
 膚	2	;	ふ,はだ	tierB
@@ -2359,16 +2359,16 @@ char	face	key	readings	note
 斥	2	j	せき,しりぞ	tierB
 喩	1	e	ゆ,たと,さと	tierB
 賽	1	n	さい	tierB
-誼	2	k	よしみ,ぎ,よい	tierB
+誼	1	y	よしみ,ぎ,よい	tierB
 澹	2	u	たん,せん,あわ	tierB
-柘	1	b	しゃ,じゃく,そ,つげ,やまぐわ	tierB
+柘	1	,	しゃ,じゃく,そ,つげ,やまぐわ	tierB
 襤	1	l	らん,ぼろ	tierB
 褸	2	d	ろ,る,ろう,いと	tierB
 亻	1	d		tierB
 磨	2	a	ま,みが,す	tierB
 傘	2	k	かさ,カサ,さん,がさ	tierB
 塾	1	d	じゅく	tierB
-欺	1	y	ぎ,あざむ	tierB
+欺	2	j	ぎ,あざむ	tierB
 粛	1	g	しゅく,すく,つつし	tierB
 朴	1	b	ぼく,ほう,ほお,えのき	tierB
 藻	2	w	そう,も	tierB
@@ -2445,7 +2445,7 @@ char	face	key	readings	note
 戌	1	f	じゅつ,いぬ	tierW
 頰	3	f	きょう,ほお,ほほ,ぼお	tierW
 嘯	3	.	しょう,しつ,うそぶ	tierW
-幀	1	z	てい,ちょう,とう	tierW
+幀	1	/	てい,ちょう,とう	tierW
 窄	1	;	さく,すぼ,つぼ,せま	tierW
 雹	1	;	はく,ひょく,ぼく,ひょう	tierW
 嚆	5	d	こう,さけ	tierW
@@ -2466,7 +2466,7 @@ char	face	key	readings	note
 虜	1	h	とりこ,りょ,ろ,とりく	tierB
 庸	1	p	よう	tierB
 薪	1	b	まき,しん,たきぎ	tierB
-鵜	1	x	てい,だい,う	tierB
+鵜	1	.	てい,だい,う	tierB
 憾	2	c	かん,うら	tierB
 茜	2	i	あかね,せん	tierB
 謁	1	f	えつ,えっ	tierB
@@ -2489,7 +2489,7 @@ char	face	key	readings	note
 蜴	1	g	えき	tierB
 宦	2	,	かん,つかさ	tierB
 烙	1	,	らく,かく,や	tierB
-蒡	1	.	ぼう,ほう	tierB
+蒡	1	x	ぼう,ほう	tierB
 馗	4	d	き	tierB
 茂	1	s	も,しげ	tierB
 駿	1	s	しゅん,すん,すぐ	tierB
@@ -2511,7 +2511,7 @@ char	face	key	readings	note
 韓	3	l	かん,から,いげた	tierB
 彫	3	j	ちょう,ほ,ぼ	tierB
 磐	2	h	ばん,はん,いわ	tierB
-搭	1	/	とう	tierB
+搭	1	z	とう	tierB
 樫	1	d	かし,がし	tierB
 酢	2	u	す,さく,ず	tierB
 賠	1	e	ばい	tierB
@@ -2523,7 +2523,7 @@ char	face	key	readings	note
 餃	3	z	ぎょう,きょう,こう	tierB
 鰻	1	u	うなぎ,まん,ばん	tierB
 楷	2	;	かい	tierB
-蜂	1	x	はち,ほう,ばち	tierB
+蜂	1	.	はち,ほう,ばち	tierB
 晃	3	/	こう,あきらか	tierB
 滝	3	h	たき,ろう,そう,だき	tierB
 謙	3	d	けん,へりくだ	tierB
@@ -2614,7 +2614,7 @@ char	face	key	readings	note
 蝎	1	k	かつ,さそり,すくもむし	tierW
 昱	1	j	いく,あき	tierW
 朏	2	r	ひ,はい	tierW
-殖	2	y	しょく,ふ	tierB
+殖	2	t	しょく,ふ	tierB
 崖	1	w	がけ,がい,げ,ぎ,きし,はて	tierB
 錦	1	o	にしき,きん	tierB
 刈	4	a	がい,かい,か	tierB
@@ -2654,7 +2654,7 @@ char	face	key	readings	note
 悧	1	r	り	tierB
 浚	1	e	しゅん,さら	tierB
 徊	2	r	かい,くわい,え,さまよ	tierB
-梃	1	/	ちょう,てい,てこ,つえ	tierB
+梃	2	w	ちょう,てい,てこ,つえ	tierB
 徘	1	r	はい,さまよ	tierB
 朕	1	g	ちん	tierB
 紬	1	u	つむぎ,ちゅう,つむ	tierB
@@ -2675,7 +2675,7 @@ char	face	key	readings	note
 峡	5	l	きょう,こう,はざま	tierB
 墳	1	l	ふん	tierB
 髄	1	k	ずい	tierB
-餓	1	m	が,う	tierB
+餓	1	q	が,う	tierB
 諏	2	v	しゅ,す,そう,はか	tierB
 梯	1	v	てい,たい,はしご	tierB
 瀧	2	m	たき,ろう,そう	tierB
@@ -2707,8 +2707,8 @@ char	face	key	readings	note
 濾	2	x	ろ,りょ,こ	tierB
 鏝	1	h	こて,まん,ごて	tierB
 椛	1	d	かば,もみじ	tierB
-諜	2	w	ちょう,うかが,しめ	tierB
-慶	2	e	けい,よろこ	tierB
+諜	1	z	ちょう,うかが,しめ	tierB
+慶	2	;	けい,よろこ	tierB
 肺	1	u	はい	tierB
 汝	4	i	なんじ,じょ,なれ,い,うぬ,いまし,し,しゃ,な,なむち,まし,みまし	tierB
 註	1	y	ちゅう	tierB
@@ -2727,7 +2727,7 @@ char	face	key	readings	note
 尼	1	k	あま,に	tierB
 謡	1	.	よう,うた	tierB
 亮	1	,	りょう,あきらか	tierB
-祐	1	.	ゆう,う,たす	tierB
+祐	2	a	ゆう,う,たす	tierB
 碁	2	d	ご	tierB
 圓	1	,	えん,まる,まど,まろ	tierB
 堺	3	d	さかい,かい	tierB
@@ -2740,7 +2740,7 @@ char	face	key	readings	note
 奎	3	o	けい,き	tierB
 笈	1	,	きゅう,おい	tierB
 輓	2	y	ばん,おそ,ひ	tierB
-禿	1	p	とく,ちび,かむろ,は,はげ	tierC
+禿	1	q	とく,ちび,かむろ,は,はげ	tierC
 靄	1	a	あい,もや	tierC
 址	4	r	し,あと	tierB
 捺	2	i	なつ,だつ,さ,お	tierB
@@ -2755,7 +2755,7 @@ char	face	key	readings	note
 於	2	r	お,よ,おい,お,ああ,より	tierW
 篇	1	u	へん,ぺん	tierW
 燈	2	v	とう,ひ,ほ-,ともしび,とも,あかり	tierW
-藝	2	a	げい,うん,う,のり,わざ	tierW
+藝	2	i	げい,うん,う,のり,わざ	tierW
 弦	1	w	げん,つる,づる	tierW
 禅	3	f	ぜん,せん,しずか,ゆず	tierW
 渓	2	u	けい,たに,たにがわ	tierW
@@ -2855,7 +2855,7 @@ char	face	key	readings	note
 阡	3	g	せん	tierW
 捞	1	d		tierW
 傌	1	d		tierW
-幡	2	s	まん,はん,ばん,ほん,はた,ばた	tierB
+幡	2	l	まん,はん,ばん,ほん,はた,ばた	tierB
 噴	1	z	ふん,ふ	tierB
 牲	1	z	せい	tierB
 犠	3	,	ぎ,き,いけにえ	tierB
@@ -2874,7 +2874,7 @@ char	face	key	readings	note
 胎	1	m	たい	tierB
 牽	3	j	けん,ひ	tierB
 漆	1	l	しつ,うるし,しっ	tierB
-畔	2	l	あぜ,はん,くろ,ほとり	tierB
+畔	1	m	あぜ,はん,くろ,ほとり	tierB
 累	1	k	るい	tierB
 酌	1	q	しゃく,く,じゃく	tierB
 袂	1	s	たもと,べい,けつ,たまと	tierB
@@ -2890,10 +2890,10 @@ char	face	key	readings	note
 魁	2	t	さきがけ,かい,かしら	tierB
 梗	5	r	こう,きょう,ふさぐ,やまにれ,おおむね	tierB
 娯	2	j	ご	tierB
-租	2	s	そ	tierB
+租	2	l	そ	tierB
 竣	1	y	どう,しゅん,わらわ,わらべ,おわ	tierB
 挽	1	z	ばん,ひ,び	tierB
-牟	1	n	ぼう,む	tierB
+牟	1	p	ぼう,む	tierB
 汎	2	y	はん,ぶ,ふう,ほう,ほん,ただよ,ひろ	tierB
 綻	2	s	たん,ほころ	tierB
 旺	1	i	おう,さかん	tierB
@@ -2908,7 +2908,7 @@ char	face	key	readings	note
 坦	1	b	たん,たいら	tierB
 梵	1	j	ぼん,ふう	tierB
 鮫	5	u	サメ,こう,さめ,みずち,ざめ	tierB
-鉾	1	p	ぼう,む,ほこ,ぼこ	tierB
+鉾	1	.	ぼう,む,ほこ,ぼこ	tierB
 冨	2	o	ふ,ふう,と,とみ	tierB
 填	2	a	てん,ちん,は,うず,しず,ふさ	tierB
 冑	2	j	ちゅう,かぶと,よろい	tierB
@@ -2944,7 +2944,7 @@ char	face	key	readings	note
 砺	2	j	れい,あらと,みが	tierB
 肛	5	t	こう	tierB
 腱	1	z	けん,きん	tierB
-紆	2	e	う,まが,めぐ	tierB
+紆	1	m	う,まが,めぐ	tierB
 乖	2	y	かい,そむ,もとる	tierB
 齬	1	w	ご	tierB
 齟	2	e	そ,さ,しょ,かむ	tierB
@@ -2955,7 +2955,7 @@ char	face	key	readings	note
 鎹	1	d	かすがい	tierB
 凹	1	r	おう,くぼ,へこ,ぼこ	tierB
 屡	1	d	る,しばしば	tierB
-疋	2	l	ひき,しょ,そ,ひつ,あし	tierB
+疋	1	v	ひき,しょ,そ,ひつ,あし	tierB
 煤	1	u	すす,ばい,まい	tierB
 托	1	i	たく,たの	tierB
 錆	4	w	さび,しょう,せい,くわ	tierB
@@ -3026,13 +3026,13 @@ char	face	key	readings	note
 猯	1	x	まみ,たん,いのしし	tierB
 鵂	1	p	きゅう,く,みみずく	tierB
 倀	2	x	ちょう,とう,じょう,くる,たお	tierB
-蹯	1	m	あしのうら,はん,ぼん,ふん	tierB
+蹯	1	q	あしのうら,はん,ぼん,ふん	tierB
 确	1	b	かく	tierB
 鶹	1	;	りゅう,る,みみずく	tierB
 踣	3	j	ほく,ほう,はい,たお	tierB
 膜	1	k	まく,マク	tierB
 櫻	2	u	さくら,おう,よう,ざくら	tierB
-唄	2	f	うた,ばい	tierB
+唄	2	j	うた,ばい	tierB
 艇	2	s	てい	tierB
 芽	1	u	め,が	tierB
 萬	1	t	まん,ばん,よろず	tierB
@@ -3058,7 +3058,7 @@ char	face	key	readings	note
 鯉	1	y	こい,り,ごい	tierB
 胝	2	f	ち,あかぎれ	tierB
 酵	5	w	こう	tierB
-豫	1	n	よ,しゃ,あらかじ	tierB
+豫	1	b	よ,しゃ,あらかじ	tierB
 肴	5	o	さかな,こう,ざかな	tierB
 壽	3	k	ことぶき,じゅ,す,しゅう,ことぶ,ことほ	tierB
 癇	3	r	かん,ひきつけ	tierB
@@ -3101,7 +3101,7 @@ char	face	key	readings	note
 碑	3	s	ひ,いしぶみ	tierG
 而	2	;	じ,に,しこ,しか,しか,しか,すなわち,なんじ,しかるに	tierG
 丞	4	c	じょう,しょう,すく,たす	tierG
-爾	2	r	じ,に,なんじ,しかり,その,のみ,おれ,しか	tierG
+爾	2	e	じ,に,なんじ,しかり,その,のみ,おれ,しか	tierG
 傳	2	f	てん,でん,つた,つた,つた,つて,づて	tierG
 楊	3	k	よう,やなぎ	tierG
 頸	3	j	けい,くび	tierG
@@ -3121,7 +3121,7 @@ char	face	key	readings	note
 盃	1	o	はい,さかずき,ばい	tierG
 鐵	1	a	てつ,くろがね,てっ	tierG
 餘	1	v	よ,あま,あま,あま	tierG
-輿	1	m	よ,かご,こし,ごし	tierG
+輿	1	n	よ,かご,こし,ごし	tierG
 剖	2	r	ぼう	tierG
 栃	1	d	とち	tierG
 臆	1	s	おく,よく,むね,おくする	tierG
@@ -3132,7 +3132,7 @@ char	face	key	readings	note
 樣	5	l	よう,しょう,さま,ざま	tierG
 牝	1	i	ひん,めす,め-,めん	tierG
 梢	4	v	しょう,こずえ,くすのき	tierG
-賣	2	i	ばい,う,う	tierG
+賣	2	e	ばい,う,う	tierG
 琉	1	i	りゅう,る	tierG
 纂	2	j	さん,あつ	tierG
 臼	1	v	きゅう,ぐ,うす,うすづ	tierG
@@ -3223,7 +3223,7 @@ char	face	key	readings	note
 濠	6	l	ごう,こう,ほり,ぼり	tierG
 鸞	1	i	らん	tierG
 箕	4	a	き,み	tierG
-杵	1	v	しょ,そ,きね	tierG
+杵	1	m	しょ,そ,きね	tierG
 脛	1	z	けい,すね,はぎ,ずね	tierG
 允	3	d	いん,じょう,まこと,ゆるす	tierG
 濤	3	e	とう,なみ	tierG
@@ -3269,7 +3269,7 @@ char	face	key	readings	note
 峨	1	r	が,けわ	tierG
 閤	5	n	こう,くぐりど	tierG
 鋸	3	y	きょ,こ,のこ,のこぎり	tierG
-緻	1	o	ち,こまか	tierG
+緻	1	w	ち,こまか	tierG
 廠	5	e	しょう	tierG
 礫	1	f	れき,つぶて,こいし	tierG
 諒	1	m	りょう,あきら,まことに	tierG
@@ -3338,13 +3338,13 @@ char	face	key	readings	note
 亙	5	.	こう,かん,わた,もと	tierG
 巖	2	d	がん,いわ,いわお,けわ	tierG
 紘	6	a	こう,おおづな,つな,つなぐ	tierG
-磔	3	f	たく,ちゃく,さ,はりつけ,ひらく,たっ,ばりつけ	tierG
+磔	2	y	たく,ちゃく,さ,はりつけ,ひらく,たっ,ばりつけ	tierG
 彈	2	b	だん,たん,ひ,はず,たま,はじ,はじ,ただ,だま	tierG
 咸	2	z	かん,げん	tierG
 閏	1	y	じゅん,うるう	tierG
 諮	5	h	し,はか	tierG
 儒	1	l	じゅ	tierG
-碩	2	l	せき,おお	tierG
+碩	2	s	せき,おお	tierG
 顯	2	c	けん,あきらか,あらわ,げん	tierG
 槙	3	k	てん,しん,まき,こずえ	tierG
 椋	1	q	りょう,むく	tierG
@@ -3357,7 +3357,7 @@ char	face	key	readings	note
 奄	2	e	えん,おお,たちまち	tierG
 匁	1	f	もんめ,め	tierG
 玖	2	i	きゅう,く	tierG
-疏	1	m	そ,しょ,あら,うと,うと,とお,とお,まばら	tierG
+疏	1	b	そ,しょ,あら,うと,うと,とお,とお,まばら	tierG
 漑	3	g	がい,かい,そそ	tierG
 殷	2	f	いん,あん,さかん	tierG
 榜	3	g	ぼう,ほう,かじ,たてふだ,ふだ	tierG
@@ -3376,7 +3376,7 @@ char	face	key	readings	note
 樅	5	i	しょう,もみ	tierG
 瑛	1	;	えい	tierG
 觀	2	/	かん,み,しめ	tierG
-邁	2	h	まい,ばい,ゆ	tierG
+邁	2	f	まい,ばい,ゆ	tierG
 乍	1	/	さ,さく,なが,たちま	tierG
 巌	2	k	がん,いわ,いわお,けわ	tierG
 籤	2	b	せん,くじ,かずとり	tierG
@@ -3428,7 +3428,7 @@ char	face	key	readings	note
 屏	1	t	へい,びょう,おお,しりぞ,びょう,ぺい	tierG
 邱	1	x	きゅう,おか	tierG
 鞆	1	f	とも	tierG
-悌	1	.	てい,だい	tierG
+悌	1	x	てい,だい	tierG
 疆	2	n	きょう,さかい	tierG
 邨	1	;	そん,むら	tierG
 劾	1	;	がい	tierG
@@ -3511,13 +3511,13 @@ char	face	key	readings	note
 廈	5	l	か,さ,いえ	tierG
 閘	7	j	こう,ひのくち	tierG
 厦	4	v	か,さ,いえ	tierG
-鈞	1	n	きん,ひと	tierG
+鈞	1	b	きん,ひと	tierG
 昊	5	z	こう,そら	tierG
 昶	2	v	ちょう	tierG
 妍	2	m	けん,うつく	tierG
 赳	1	.	きゅう	tierG
 彊	2	x	きょう,ごう,つよ	tierG
-拔	2	h	ばつ,はい,ぬ,ぬ,ぬ,ぬ,ばっ	tierG
+拔	2	g	ばつ,はい,ぬ,ぬ,ぬ,ぬ,ばっ	tierG
 兜	3	t	とう,と,かぶと	tierG
 恪	1	n	かく,つつし	tierG
 蛯	1	k	えび,うば	tierG
@@ -3559,7 +3559,7 @@ char	face	key	readings	note
 繩	1	z	じょう,なわ,ただ	tierG
 諧	3	h	かい,かな,やわ	tierG
 愈	1	i	ゆ,いよいよ,まさ	tierG
-齋	2	e	さい,つつし,とき,ものいみ	tierG
+齋	2	;	さい,つつし,とき,ものいみ	tierG
 饒	2	w	じょう,にょう,ゆたか	tierG
 畢	1	l	ひつ,おわ,あみ,おわ,ことごとく,ひっ	tierG
 驗	2	q	けん,げん,あかし,しるし,ため,ためし	tierG
@@ -3665,7 +3665,7 @@ char	face	key	readings	note
 區	6	w	く,おう,こう	tierG
 刎	3	j	ふん,は,くびは	tierG
 壜	2	e	どん,たん,びん	tierG
-蓑	3	s	さ,さい,みの	tierG
+蓑	2	,	さ,さい,みの	tierG
 筏	1	i	ばつ,はつ,ぼち,いかだ	tierG
 諷	1	k	ふう,そら	tierG
 淨	2	m	じょう,せい,きよ,きよ	tierG
@@ -3693,7 +3693,7 @@ char	face	key	readings	note
 收	1	/	しゅう,おさ,おさ	tierG
 俠	3	;	きょう,きゃん,おとこだて	tierG
 于	1	z	う,く,ここに,ああ,おいて,に,より,を	tierG
-諺	1	v	げん,ことわざ	tierG
+諺	2	l	げん,ことわざ	tierG
 蟇	1	w	ば,ま,ひき	tierG
 瓌	2	.	かい,たま,めずら	tierG
 瞥	1	k	べつ,へつ,べっ	tierG
@@ -3701,7 +3701,7 @@ char	face	key	readings	note
 鼎	1	p	てい,かなえ	tierG
 嶮	2	p	けん,けわ	tierG
 隋	3	k	ずい,すい,た,だ	tierG
-倅	2	;	さい,そつ,そち,せがれ	tierG
+倅	2	e	さい,そつ,そち,せがれ	tierG
 燮	6	h	しょう	tierG
 襄	5	c	じょう,しょう,はら	tierG
 沒	1	;	ぼつ,もつ,おぼ,しず,ない,ぼっ,もっ	tierG
@@ -3770,7 +3770,7 @@ char	face	key	readings	note
 蜻	2	q	せい	tierG
 飡	1	,	さん,そん,の,くら	tierG
 郯	2	r	たん	tierG
-勱	2	j	ばい,め,つと	tierG
+勱	2	g	ばい,め,つと	tierG
 曠	6	c	こう,あきらか,むな	tierG
 华	1	d		tierG
 琛	2	o	ちん,しん,たから	tierG
@@ -3797,7 +3797,7 @@ char	face	key	readings	note
 爐	1	t	ろ,いろり	tierG
 亰	3	e	きょう,けい,きん,みやこ	tierG
 长	1	d		tierG
-哱	1	c	ほつ,ほち,はい,へ,こえ,みだれる	tierG
+哱	1	,	ほつ,ほち,はい,へ,こえ,みだれる	tierG
 滇	3	g	てん,しん	tierG
 刘	2	k	りゅう,る,ころ	tierG
 杂	1	d		tierG
@@ -3922,7 +3922,7 @@ char	face	key	readings	note
 裵	3	r	はい,ひ,べ,たちもとお	tierG
 视	1	d		tierG
 战	1	d		tierG
-鑫	1	b	きん,こん,くん,きょく	tierG
+鑫	1	n	きん,こん,くん,きょく	tierG
 摔	1	d	しゅつ,しゅち	tierG
 亚	1	d		tierG
 醬	5	m	しょう,ひしお	tierG
@@ -3944,7 +3944,7 @@ char	face	key	readings	note
 马	1	d		tierG
 暐	2	z	い,ひざし	tierG
 珖	6	q	こ,こう,たま	tierG
-洱	2	y	じ,に	tierG
+洱	2	t	じ,に	tierG
 圣	2	p	こつ,くつ,こち,せい,たがや	tierG
 传	1	d		tierG
 詡	3	f	く,ほこ	tierG
@@ -3966,7 +3966,7 @@ char	face	key	readings	note
 沘	3	u	ひ	tierG
 囍	1	d		tierG
 埤	4	d	ひ,へい,ます,あたえ,たす,ひくいひめがき	tierG
-玟	1	,	びん,みん,ばい,まい,ぶん,もん	tierG
+玟	2	h	びん,みん,ばい,まい,ぶん,もん	tierG
 彠	1	.	わく,かく,きゃく,やく,はか,ものさし,のり	tierG
 馆	1	d		tierG
 杨	1	d		tierG
@@ -4039,7 +4039,7 @@ char	face	key	readings	note
 夭	5	u	よう,おう,か,わか,わかじに,わざわい	tierG
 黍	1	y	しょ,きび	tierG
 跛	3	t	は,ひ,びっこ,ちんば	tierG
-廢	1	,	はい,すた,すた	tierG
+廢	2	h	はい,すた,すた	tierG
 蛭	1	;	しつ,ちつ,ひる,びる	tierG
 腋	1	,	えき,せき,わき	tierG
 馭	1	k	ぎょ	tierG
@@ -4081,11 +4081,11 @@ char	face	key	readings	note
 籾	1	d	もみ	tierG
 穗	1	y	すい,ほ,ぼ	tierG
 喇	1	l	らつ,ら,らっ	tierG
-晰	1	v	しゃく,せき,あきらか	tierG
+晰	2	l	しゃく,せき,あきらか	tierG
 樵	6	a	しょう,きこ,こ,きこり	tierG
 佗	4	g	た,い,わび,わび,ほか,わ	tierG
 繻	2	h	しゅ,うすぎぬ	tierG
-隧	1	w	すい,つい,みち,ずい	tierG
+隧	2	g	すい,つい,みち,ずい	tierG
 笊	4	l	そう,ざる,す	tierG
 雞	2	q	けい,にわとり,とり	tierG
 讓	2	b	じょう,ゆず	tierG
@@ -4113,7 +4113,7 @@ char	face	key	readings	note
 泪	2	h	るい,れい,なみだ	tierG
 逅	7	e	こう,あ,まみ	tierG
 蚤	3	b	そう,のみ,はやい	tierG
-捩	1	c	れい,れつ,よじ,ね,ねじ,もじ	tierG
+捩	1	,	れい,れつ,よじ,ね,ねじ,もじ	tierG
 坡	2	z	は,ひ,つつ	tierG
 辟	2	/	へき,ひ,きみ,ひら,め	tierG
 牒	2	n	ちょう,じょう,ふだ	tierG
@@ -4150,7 +4150,7 @@ char	face	key	readings	note
 凋	2	q	ちょう,しぼ	tierG
 槃	2	r	はん,たら,ばん	tierG
 玻	3	h	は	tierG
-澪	1	,	れい,みお	tierG
+澪	1	c	れい,みお	tierG
 臀	1	h	でん,とん,しり	tierG
 叭	2	d	はつ	tierG
 懿	4	h	い,よい	tierG
@@ -4222,7 +4222,7 @@ char	face	key	readings	note
 焙	4	f	ほう,はい,ほう,あぶ,ばい	tierG
 髴	1	h	ふつ	tierG
 獰	2	f	どう,ねい,わる	tierG
-阮	1	m	げん	tierG
+阮	1	v	げん	tierG
 謨	2	j	ぼ,も,はか	tierG
 髣	3	y	ほう	tierG
 驟	3	h	しゅう,にわか,はせ	tierG
@@ -4274,7 +4274,7 @@ char	face	key	readings	note
 鑛	7	y	こう,あらがね	tierG
 誡	4	d	かい,いまし	tierG
 飩	1	s	どん,とん	tierG
-俎	2	u	そ,しょ,いた,まないた	tierG
+俎	2	i	そ,しょ,いた,まないた	tierG
 咒	2	m	じゅ,しゅ,しゅう,まじな,のろ,まじない,のろ	tierG
 薊	5	u	けい,き,かい,け,あざみ,さく,とげ	tierG
 篁	8	f	こう,たかむら	tierG
@@ -4298,9 +4298,9 @@ char	face	key	readings	note
 衙	2	s	が,ぎょ,ご	tierG
 哈	4	;	ごう,は,そう	tierG
 箏	7	k	そう,しょう,こと,ごと	tierG
-燧	2	g	すい,ひうち,ひきり,のろし	tierG
+燧	1	w	すい,ひうち,ひきり,のろし	tierG
 燼	2	f	じん,もえのこり	tierG
-鹵	1	w	ろ,しお,しおち,たて	tierG
+鹵	1	o	ろ,しお,しおち,たて	tierG
 逡	2	f	しゅん,しりぞ	tierG
 詈	1	,	り,ののし	tierG
 鐙	4	i	とう,あぶみ,たかつき,ひともし	tierG
@@ -4323,7 +4323,7 @@ char	face	key	readings	note
 筥	1	l	きょ	tierG
 閔	1	r	びん,みん,あわ,うれ	tierG
 墺	2	h	おう,いく,きし	tierG
-艤	1	c	ぎ,ふなよそおい	tierG
+艤	2	l	ぎ,ふなよそおい	tierG
 憊	1	v	はい,へい,つか	tierG
 閂	4	h	さん,せん,かんぬき	tierG
 蹠	1	b	せき,あしうら,あしのうら	tierG
@@ -4332,7 +4332,7 @@ char	face	key	readings	note
 犢	1	u	とく,こうし	tierG
 癸	5	r	き,みずのと	tierG
 貂	2	p	ちょう,てん	tierG
-岨	3	k	そ,しょ,いしやま,そば	tierG
+岨	2	u	そ,しょ,いしやま,そば	tierG
 饌	3	c	せん,さん,そな	tierG
 酊	2	b	てい,よう	tierG
 劈	2	k	へき,ひゃく,つんざ,さく	tierG
@@ -4412,7 +4412,7 @@ char	face	key	readings	note
 嚮	8	g	こう,きょう,さきに,むか	tierG
 俚	1	m	り,いや	tierG
 詢	2	g	じゅん,しゅん,はか,まこと	tierG
-沮	2	i	そ,しょ,はば	tierG
+沮	3	k	そ,しょ,はば	tierG
 瞋	3	m	しん,い,いか,じん	tierG
 咏	3	d	えい,よ,うた	tierG
 瓏	1	m	ろう	tierG
@@ -4450,12 +4450,12 @@ char	face	key	readings	note
 箆	1	m	へい,はい,へら,の,くし,べら	tierG
 糜	1	i	び,ただ	tierG
 誨	4	k	かい,おし	tierG
-儼	1	n	げん,いかめ,おごそか	tierG
+儼	1	m	げん,いかめ,おごそか	tierG
 蜷	4	f	けん,にな	tierG
 徂	3	f	そ,ゆ	tierG
 岑	2	m	しん,ぎん,みね	tierG
 輜	5	r	し,こにだ,ほろぐるま,にぐるま	tierG
-鮓	2	,	さ,すし,ずし	tierG
+鮓	3	s	さ,すし,ずし	tierG
 祚	2	y	そ,くら,さいわ	tierG
 巍	1	v	ぎ,たか	tierG
 廖	3	k	りょう	tierG
@@ -4523,7 +4523,7 @@ char	face	key	readings	note
 馥	5	o	くく,ひょく,ふく,か,かお	tierG
 猷	2	p	ゆう,よう,はかりごと,はか	tierG
 菴	1	l	あん,いおり,いお	tierG
-鴦	1	m	おう	tierG
+鴦	1	,	おう	tierG
 繚	2	y	りょう,まと,めぐ	tierG
 尸	6	d	し,かたしろ	tierG
 轆	1	r	ろく,ころ	tierG
@@ -4605,7 +4605,7 @@ char	face	key	readings	note
 祗	6	j	し,つつし,まさに	tierG
 彧	1	h	いく,あや	tierG
 僊	3	n	せん	tierG
-歆	2	o	きん,こん,う	tierG
+歆	2	w	きん,こん,う	tierG
 艙	4	o	そう	tierG
 檸	2	j	ねい,どう	tierG
 瞽	3	,	こ,めし	tierG
@@ -4622,7 +4622,7 @@ char	face	key	readings	note
 覲	2	a	きん,まみ	tierG
 鄲	1	z	たん	tierG
 晟	4	d	せい,じょう,あきらか	tierG
-礒	1	n	ぎ,が,いそ,いわお	tierG
+礒	1	b	ぎ,が,いそ,いわお	tierG
 澗	4	o	かん,けん,たに,たにみず	tierG
 槓	7	v	こう,てこ	tierG
 帚	5	g	そう,しゅう,ほうき,ぼうき	tierG
@@ -4642,7 +4642,7 @@ char	face	key	readings	note
 兌	3	j	だ,えい,えつ,たい,よろこ	tierG
 份	1	y	ひん,ふん,うるわ,あき	tierG
 娥	2	j	が,みめよ	tierG
-霆	2	w	てい,いかづち	tierG
+霆	3	j	てい,いかづち	tierG
 箴	2	n	しん,いまし,はり	tierG
 鎔	3	i	よう,と,と,いがた	tierG
 盒	7	b	こう,さら,ふたもの,ごう	tierG
@@ -4686,13 +4686,13 @@ char	face	key	readings	note
 樒	1	f	みつ,しきみ,じんこう	tierG
 蠕	1	i	ぜん,だ,ねん,じゅ,にゅ,うごめ	tierG
 粍	1	d	ミリ,ミリメートル	tierG
-鏖	1	b	おう,みなごろ	tierG
+鏖	1	m	おう,みなごろ	tierG
 瓣	1	o	べん,へん,わきま,わ,はなびら,あらそ	tierG
 艮	1	v	こん,ごん,うしとら	tierG
 徙	4	/	し,うつ,うつ	tierG
 牆	6	c	しょう,かき	tierG
 錣	3	g	てつ,てい,しころ	tierG
-瑩	2	f	えい	tierG
+瑩	2	j	えい	tierG
 杼	3	.	ちょ,しょ,ひ,どんぐり	tierG
 邀	4	d	よう,むか,もと	tierG
 驥	5	o	き	tierG
@@ -4741,14 +4741,14 @@ char	face	key	readings	note
 菁	6	m	せい,しょう	tierG
 賎	4	;	せん,ぜん,いや,いや,いや,しず,やす	tierG
 龔	3	,	きょう,く,よう,ゆ,そな	tierG
-睿	2	j	えい,あき	tierG
+睿	1	w	えい,あき	tierG
 椚	1	d	くぬぎ	tierG
 洽	7	p	こう,あまねし,うるお	tierG
-鈕	1	v	ちゅう,じゅう,ぼたん,つまみ	tierG
+鈕	2	l	ちゅう,じゅう,ぼたん,つまみ	tierG
 佶	1	h	きつ,きち	tierG
 纐	7	x	こう	tierG
 飫	3	y	よう,お,よ,あき	tierG
-萍	2	g	へい,ひょう,うきくさ	tierG
+萍	1	c	へい,ひょう,うきくさ	tierG
 訌	7	.	こう	tierG
 悛	4	e	しゅん,せん,あらた	tierG
 脉	1	f	みゃく,すじ	tierG
@@ -4756,9 +4756,9 @@ char	face	key	readings	note
 臈	1	p	ろう	tierG
 膺	4	j	よう,おう,むね	tierG
 鬆	6	b	しょう,そう,しゅ	tierG
-潁	1	w	えい	tierG
+潁	1	o	えい	tierG
 蘂	1	g	ずい,しべ	tierG
-紂	2	l	ちゅう,しりがい	tierG
+紂	1	v	ちゅう,しりがい	tierG
 冢	3	t	ちょう,つか,おお,づか	tierG
 踝	6	l	か,くるぶし	tierG
 拈	4	i	ねん,せん,でん,ひね	tierG
@@ -4838,11 +4838,11 @@ char	face	key	readings	note
 庾	1	o	ゆ,くら	tierG
 潼	3	/	どう,とう	tierG
 膂	2	l	りょ,ろ,せぼね	tierG
-靳	2	e	きん,こん,むながい	tierG
-翟	1	z	けき,じゃく,たく,たい,きじ	tierG
+靳	2	;	きん,こん,むながい	tierG
+翟	3	f	けき,じゃく,たく,たい,きじ	tierG
 胥	2	w	しょ,そ,あい,み,みな	tierG
 霓	1	g	げい,にじ	tierG
-塢	2	w	お,う	tierG
+塢	2	o	お,う	tierG
 敞	6	x	しょう,たか,ほが,ひろ	tierG
 筰	2	f	さく,しゃく	tierG
 琮	5	l	そう,す	tierG
@@ -4913,7 +4913,7 @@ char	face	key	readings	note
 毋	1	b	ぶ,む,はは,ぼ,ない,なか	tierG
 恂	2	s	じゅん,しゅん,まこと	tierG
 枋	3	c	ほう,へい,ほ	tierG
-晤	1	m	ご,あきらか	tierG
+晤	1	v	ご,あきらか	tierG
 螻	2	a	ろう,る,けら	tierG
 鉅	1	a	きょ,はがね	tierG
 瘻	2	;	る,ろう,せむし,かさ,できもの	tierG
@@ -4929,7 +4929,7 @@ char	face	key	readings	note
 羿	1	h	げい	tierG
 柞	1	y	さく,ははそ	tierG
 鄂	1	u	がく	tierG
-銖	2	s	しゅ	tierG
+銖	1	v	しゅ	tierG
 筠	1	o	いん,うん,たけ	tierG
 琺	4	s	ほう	tierG
 穰	4	k	じょう,わら,ゆたか	tierG
@@ -4962,11 +4962,11 @@ char	face	key	readings	note
 雒	1	s	らく,みみずく	tierG
 繡	2	.	しゅう,ぬいとり	tierG
 郛	2	z	ふ,くるわ	tierG
-玫	2	s	ばい,め,まい	tierG
+玫	1	,	ばい,め,まい	tierG
 筺	3	v	きょう,かたみ,かご,はこ,がたみ	tierG
-薀	1	m	うん,おん,たくわ,つ	tierG
+薀	1	b	うん,おん,たくわ,つ	tierG
 楞	2	b	りょう,ろう,かど	tierG
-溷	1	n	こん,かわや,けが,にご,みだ	tierG
+溷	1	b	こん,かわや,けが,にご,みだ	tierG
 嶝	5	s	とう,さかみち	tierG
 蒴	1	w	さく,そくず	tierG
 梛	1	x	だ,な,なぎ	tierG
@@ -5029,7 +5029,7 @@ char	face	key	readings	note
 卞	1	z	べん,へん,はん	tierG
 噶	1	c	かつ,かち	tierG
 楨	4	j	てい,ちょう,ねずみもち	tierG
-珥	1	z	じ,みみだま	tierG
+珥	3	j	じ,みみだま	tierG
 崧	3	;	しゅう,しゅ,すう,そばだ	tierG
 曷	1	,	かつ,なんぞ,いつ,いずくんぞ,なに	tierG
 匯	5	x	き,え,かい,わい,がい,めぐ	tierG
@@ -5086,7 +5086,7 @@ char	face	key	readings	note
 顓	4	w	せん,うやうや	tierG
 蟖	5	x	し,けむし	tierG
 禺	1	j	ぐ,ぐう,おながざる	tierG
-糒	1	n	び,はい,ほしい,ほしい	tierG
+糒	1	p	び,はい,ほしい,ほしい	tierG
 鋌	3	t	てい,じょう,じがね	tierG
 价	3	o	かい	tierG
 郗	6	;	ち,き,け	tierG
@@ -5113,7 +5113,7 @@ char	face	key	readings	note
 鏞	4	s	よう,ゆ,つりがね	tierG
 靚	8	k	せい,しょう	tierG
 燾	4	b	とう,ちゅう,じゅ,てらす	tierG
-顗	1	b	ぎ,げ,がい,うやうや	tierG
+顗	1	n	ぎ,げ,がい,うやうや	tierG
 唹	3	f	お	tierG
 諤	2	d	がく,わめ,あご	tierG
 晢	4	k	せい,せつ,あきらか	tierG
@@ -5140,7 +5140,7 @@ char	face	key	readings	note
 貊	2	j	はく,みゃく,えびす	tierG
 頊	1	r	きょく,こく,ぎょく,ただ	tierG
 儿	1	o	じん,にん,がい	tierG
-歹	3	f	がつ,がち,たい	tierG
+歹	1	z	がつ,がち,たい	tierG
 莅	2	i	り,れい,るい,のぞ,つ	tierG
 賴	1	t	らい,たのむ,たよる,たより	tierG
 蠟	2	e	ろう,みつろう,ろうそく	tierG
@@ -5177,7 +5177,7 @@ char	face	key	readings	note
 絋	8	v	こう	tierG
 閖	1	u	ゆり,ゆ,ゆ	tierG
 硤	8	m	こう,ぎょう	tierG
-孛	1	q	はい,ぶつ,ぼつ	tierG
+孛	1	n	はい,ぶつ,ぼつ	tierG
 垠	1	g	ぎん,ごん,きし,さか	tierG
 枹	3	v	ふ,ほう,ほ,ばち,もみじ,ならのき	tierG
 釗	6	z	しょう,きょう,そう,けず	tierG
@@ -5192,7 +5192,7 @@ char	face	key	readings	note
 勗	2	b	きょく,ぼう,つと	tierG
 惕	2	d	てき,ちゃく,つつし	tierG
 桒	4	q	そう,くわ	tierG
-廸	2	g	てき,みち,みちび,すす,いた	tierG
+廸	2	h	てき,みち,みちび,すす,いた	tierG
 亶	5	l	たん,せん,あつ,ほしいまま	tierG
 芷	6	i	し,くさ	tierG
 塼	5	s	せん,たん,かわら	tierG
@@ -5211,7 +5211,7 @@ char	face	key	readings	note
 陘	3	q	けい,きょう,たに	tierG
 摑	2	y	かく,つか,つか,つか	tierG
 俐	1	x	り,かしこ	tierG
-唔	1	v	ご	tierG
+唔	1	b	ご	tierG
 歷	1	d		tierG
 吧	2	q	は,へ	tierG
 鰾	1	o	ひょう,ふえ,うきぶくろ	tierG

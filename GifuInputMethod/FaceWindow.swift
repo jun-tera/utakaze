@@ -4,7 +4,7 @@ import Cocoa
 // 面の内容を、キャレット近くのパネルに3段×10キーの鍵盤として表示する。
 // 「覚えていなくても使える」という最優先原則の本体（SPEC 2.1／2.8）。
 // 表示遅延は UserDefaults の faceShowDelayMs（ミリ秒、既定0）で設定できる。
-//   例：defaults write org.utakaze.inputmethod.utakaze faceShowDelayMs -int 300
+//   例：defaults write com.juntera.inputmethod.gifu faceShowDelayMs -int 300
 // 面送り（表示中の面の差し替え）には遅延を付けず、即時に更新する。
 // v0.22：セルを 46pt から約80%の 37pt に縮小した（本人の指示）。
 // 大・中・小のサイズ切り替えオプションは将来の課題。
@@ -139,7 +139,10 @@ final class FaceWindow: NSObject {
         // 段差は実キーボード並み（A段は Q段より約0.25キー、Z段は約0.75キー
         // 右へ。1キーはセル37＋間隔4＝41pt）。左右の手の間の空きは正方と同じ
         let staggered = UserDefaults.standard.string(forKey: "panelLayout") != "square"
-        let rowOffsets: [CGFloat] = [0, 10, 31, 0]
+        // 段差表はキー順の段構成に合わせる。30キー版は [Q段, A段, Z段, 予備]。
+        // 40キー版（v0.34／詩風0.2）は [数字段, Q段, A段, Z段] になるため、
+        // 数字段は Q段と同位置を初期値とする（相対段差の具体値は実機で調整）
+        let rowOffsets: [CGFloat] = keyOrder.count > 30 ? [0, 0, 10, 31] : [0, 10, 31, 0]
 
         // キー順を段（10キーずつ）に分けて鍵盤を組む
         for rowStart in stride(from: 0, to: keyOrder.count, by: 10) {

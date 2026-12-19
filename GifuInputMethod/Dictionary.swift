@@ -17,12 +17,14 @@ struct ComponentFilter {
 // 同じ（読み, 面, キー）の重複は先勝ち（辞書 v5 は正規化読みで重複なしが前提）。
 //
 // 辞書ファイルの探索順：
-//   1. ~/Library/Application Support/Gifu/dictionary.tsv（差し替え用。置けば再ビルドなしで優先される）
-//   2. バンドル Resources/dictionary.tsv（同梱の正本）
+//   1. ~/Library/Application Support/Gifu/<辞書名>.tsv（差し替え用。置けば再ビルドなしで優先される）
+//   2. バンドル Resources/<辞書名>.tsv（同梱の正本）
+// 辞書名は通常 "dictionary"（30キー版）。40キー版（v0.34／詩風0.2）は
+// "dictionary-40" で、差し替え用も Gifu/dictionary-40.tsv を対で見る
 enum GifuDictionary {
 
-    static func load() -> [String: [(Int, String, String)]] {
-        for url in candidateURLs() {
+    static func load(dictionaryName: String = "dictionary") -> [String: [(Int, String, String)]] {
+        for url in candidateURLs(dictionaryName: dictionaryName) {
             if let text = try? String(contentsOf: url, encoding: .utf8) {
                 var dict = parse(text)
                 if !dict.isEmpty {
@@ -269,12 +271,12 @@ enum GifuDictionary {
         return urls
     }
 
-    static func candidateURLs() -> [URL] {
+    static func candidateURLs(dictionaryName: String = "dictionary") -> [URL] {
         var urls: [URL] = []
         if let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            urls.append(appSupport.appendingPathComponent("Gifu/dictionary.tsv"))
+            urls.append(appSupport.appendingPathComponent("Gifu/\(dictionaryName).tsv"))
         }
-        if let res = Bundle.main.url(forResource: "dictionary", withExtension: "tsv") {
+        if let res = Bundle.main.url(forResource: dictionaryName, withExtension: "tsv") {
             urls.append(res)
         }
         return urls
