@@ -133,6 +133,17 @@ pkill -f UtakazeInputMethod
 defaults write org.utakaze.inputmethod.utakaze kanaEngine -string shirabe
 ```
 
+### キー配置は2つあります
+
+* 30キー（最初の設定）：英字26キーと「;」「,」「.」「/」の30キーで面を構成します
+* 40キー：数字段の10キーも加えた40キーで面を構成します。読みが広がる面の数が減り、第1面に収まる字が増えます
+
+「40キー」に切り替えるときは、ターミナルで次のコマンドを実行します（「30キー」に戻すときは、末尾を 30 に変えます）。
+
+```
+defaults write org.utakaze.inputmethod.utakaze keyLayout -string 40
+```
+
 ### 鍵盤パネル（調のとき）
 
 「調」では、Q キーを押すたびに、画面の鍵盤パネル（キーの並びを示す表示）が表示／非表示に切り替わります。
