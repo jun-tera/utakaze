@@ -26,7 +26,7 @@ Muse の名は、ギリシャ神話の詩の女神ミューズ（Muses）に由�
 
 [INSTALL.md](INSTALL.md) の手順に沿って設置してください。Release に添付の zip をダウンロードし、ターミナルで4つのコマンドを実行します。
 
-動作を確認している環境は、Apple silicon 搭載の Mac、macOS 27.2.1 です。Intel Mac 向けのビルドはありません。それ以外の環境での動作は未確認です。
+動作には、Apple silicon 搭載の Mac と macOS 26.0 以降が必要です。動作を確認している環境は macOS 27.2.1 と 26.6.2 です。Intel Mac 向けのビルドはありません。
 
 ## 使い始め
 
