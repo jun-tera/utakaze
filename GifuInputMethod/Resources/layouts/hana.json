@@ -1,0 +1,472 @@
+{
+  "format": "utakaze.kana-layout",
+  "version": 1,
+  "id": "hana",
+  "name": "花配列",
+  "author": "冨樫雅文",
+  "description": "中指シフト方式仮名文字配列『花』。D・K を前置シフトキーとし、シフト側はクロスシフト（左手のキーは右中指 K、右手のキーは左中指 D）で打つ。",
+  "source": {
+    "title": "風2.30 鍵盤定義ファイル『花.wnd』（公式マニュアル付属）",
+    "note": "著作権は冨樫雅文氏に帰属（風2.30 使用説明書・著作権ページ）。同梱・配布は許可が前提（本メモ0節・未決事項1）"
+  },
+  "keyboard": {
+    "geometry": "custom",
+    "keys": [
+      {
+        "id": "JisYen",
+        "row": 0,
+        "col": 10,
+        "hand": "right",
+        "keyCode": null,
+        "ansi": null,
+        "jis": "￥"
+      },
+      {
+        "id": "Q",
+        "row": 1,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 12,
+        "ansi": "Q",
+        "jis": "Q"
+      },
+      {
+        "id": "W",
+        "row": 1,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 13,
+        "ansi": "W",
+        "jis": "W"
+      },
+      {
+        "id": "E",
+        "row": 1,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 14,
+        "ansi": "E",
+        "jis": "E"
+      },
+      {
+        "id": "R",
+        "row": 1,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 15,
+        "ansi": "R",
+        "jis": "R"
+      },
+      {
+        "id": "T",
+        "row": 1,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 17,
+        "ansi": "T",
+        "jis": "T"
+      },
+      {
+        "id": "Y",
+        "row": 1,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 16,
+        "ansi": "Y",
+        "jis": "Y"
+      },
+      {
+        "id": "U",
+        "row": 1,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 32,
+        "ansi": "U",
+        "jis": "U"
+      },
+      {
+        "id": "I",
+        "row": 1,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 34,
+        "ansi": "I",
+        "jis": "I"
+      },
+      {
+        "id": "O",
+        "row": 1,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 31,
+        "ansi": "O",
+        "jis": "O"
+      },
+      {
+        "id": "P",
+        "row": 1,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 35,
+        "ansi": "P",
+        "jis": "P"
+      },
+      {
+        "id": "BracketLeft",
+        "row": 1,
+        "col": 10,
+        "hand": "right",
+        "keyCode": 33,
+        "ansi": "[",
+        "jis": "@"
+      },
+      {
+        "id": "A",
+        "row": 2,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 0,
+        "ansi": "A",
+        "jis": "A"
+      },
+      {
+        "id": "S",
+        "row": 2,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 1,
+        "ansi": "S",
+        "jis": "S"
+      },
+      {
+        "id": "D",
+        "row": 2,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 2,
+        "ansi": "D",
+        "jis": "D"
+      },
+      {
+        "id": "F",
+        "row": 2,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 3,
+        "ansi": "F",
+        "jis": "F"
+      },
+      {
+        "id": "G",
+        "row": 2,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 5,
+        "ansi": "G",
+        "jis": "G"
+      },
+      {
+        "id": "H",
+        "row": 2,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 4,
+        "ansi": "H",
+        "jis": "H"
+      },
+      {
+        "id": "J",
+        "row": 2,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 38,
+        "ansi": "J",
+        "jis": "J"
+      },
+      {
+        "id": "K",
+        "row": 2,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 40,
+        "ansi": "K",
+        "jis": "K"
+      },
+      {
+        "id": "L",
+        "row": 2,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 37,
+        "ansi": "L",
+        "jis": "L"
+      },
+      {
+        "id": "Semicolon",
+        "row": 2,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 41,
+        "ansi": ";",
+        "jis": ";"
+      },
+      {
+        "id": "Quote",
+        "row": 2,
+        "col": 10,
+        "hand": "right",
+        "keyCode": 39,
+        "ansi": "'",
+        "jis": ":"
+      },
+      {
+        "id": "Z",
+        "row": 3,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 6,
+        "ansi": "Z",
+        "jis": "Z"
+      },
+      {
+        "id": "X",
+        "row": 3,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 7,
+        "ansi": "X",
+        "jis": "X"
+      },
+      {
+        "id": "C",
+        "row": 3,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 8,
+        "ansi": "C",
+        "jis": "C"
+      },
+      {
+        "id": "V",
+        "row": 3,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 9,
+        "ansi": "V",
+        "jis": "V"
+      },
+      {
+        "id": "B",
+        "row": 3,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 11,
+        "ansi": "B",
+        "jis": "B"
+      },
+      {
+        "id": "N",
+        "row": 3,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 45,
+        "ansi": "N",
+        "jis": "N"
+      },
+      {
+        "id": "M",
+        "row": 3,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 46,
+        "ansi": "M",
+        "jis": "M"
+      },
+      {
+        "id": "Comma",
+        "row": 3,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 43,
+        "ansi": ",",
+        "jis": ","
+      },
+      {
+        "id": "Period",
+        "row": 3,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 47,
+        "ansi": ".",
+        "jis": "."
+      },
+      {
+        "id": "Slash",
+        "row": 3,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 44,
+        "ansi": "/",
+        "jis": "/"
+      },
+      {
+        "id": "JisRo",
+        "row": 3,
+        "col": 10,
+        "hand": "right",
+        "keyCode": null,
+        "ansi": null,
+        "jis": "ろ"
+      }
+    ]
+  },
+  "engine": {
+    "type": "prefix-face",
+    "shiftFace": "shift",
+    "shiftKeys": [
+      "D",
+      "K"
+    ],
+    "shiftScope": "cross"
+  },
+  "faces": [
+    {
+      "id": "normal",
+      "name": "ノーマル面",
+      "access": {
+        "type": "direct"
+      }
+    },
+    {
+      "id": "shift",
+      "name": "シフト面",
+      "access": {
+        "type": "prefix",
+        "keys": [
+          "D",
+          "K"
+        ],
+        "scope": "cross"
+      }
+    }
+  ],
+  "assign": {
+    "normal": {
+      "JisYen": "エ",
+      "Q": "ョ",
+      "W": "テ",
+      "E": "ト",
+      "R": "コ",
+      "T": "ハ",
+      "Y": "ッ",
+      "U": "ク",
+      "I": "ウ",
+      "O": "ル",
+      "P": "ラ",
+      "BracketLeft": "ー",
+      "A": "ス",
+      "S": "カ",
+      "D": {
+        "action": "shift",
+        "to": "shift"
+      },
+      "F": "キ",
+      "G": "タ",
+      "H": "ン",
+      "J": "レ",
+      "K": {
+        "action": "shift",
+        "to": "shift"
+      },
+      "L": {
+        "action": "dakuten"
+      },
+      "Semicolon": "ロ",
+      "Quote": "リ",
+      "Z": "サ",
+      "X": "シ",
+      "C": "ナ",
+      "V": "ノ",
+      "B": "ニ",
+      "N": "イ",
+      "M": "ツ",
+      "Comma": "。",
+      "Period": "、",
+      "Slash": "メ",
+      "JisRo": "エ"
+    },
+    "shift": {
+      "Q": "ヒ",
+      "W": "ケ",
+      "E": "ェ",
+      "R": "ホ",
+      "T": "ヘ",
+      "Y": "ャ",
+      "U": "マ",
+      "I": "ソ",
+      "O": "モ",
+      "P": "ィ",
+      "BracketLeft": "「",
+      "A": "ァ",
+      "S": "ヨ",
+      "D": "ュ",
+      "F": "ヤ",
+      "G": {
+        "action": "handakuten"
+      },
+      "H": "・",
+      "J": "フ",
+      "K": "チ",
+      "L": "ム",
+      "Semicolon": "ォ",
+      "Quote": "」",
+      "Z": "ゥ",
+      "X": "セ",
+      "C": "ア",
+      "V": "ワ",
+      "B": "ユ",
+      "N": "ネ",
+      "M": "ミ",
+      "Comma": "ヲ",
+      "Period": "オ",
+      "Slash": "ヌ"
+    }
+  },
+  "display": {
+    "categories": {
+      "normal": {
+        "D": "shift",
+        "K": "shift",
+        "L": "function",
+        "Q": "small",
+        "Y": "small",
+        "Comma": "symbol",
+        "Period": "symbol"
+      },
+      "shift": {
+        "G": "function",
+        "E": "small",
+        "P": "small",
+        "A": "small",
+        "D": "small",
+        "Z": "small",
+        "Semicolon": "small",
+        "Y": "small",
+        "BracketLeft": "symbol",
+        "Quote": "symbol",
+        "H": "symbol"
+      }
+    },
+    "keys": {
+      "D": {
+        "sub": "シフトキー（左中指）"
+      },
+      "K": {
+        "sub": "シフトキー（右中指）"
+      },
+      "L": {
+        "sub": "濁点キー"
+      }
+    }
+  }
+}

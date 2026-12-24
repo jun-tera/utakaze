@@ -22,7 +22,9 @@ import Foundation
 //
 // 設計メモにあった ModelInstruction.openSpecial は、この口では
 // faceRequest（特殊鍵盤も1つの面として要求する）に吸収した。
-// playBeep は現行に実体がないため見送り（必要になったら足す）。
+// ビープの口（.beep）は、儘風モデルの「候補なしで面が開けない」
+// 経路のために追加した（第C段の差異2の解消。単体儘風の
+// tryOpenFaces の NSSound.beep() が参照実装）。
 
 /// モデルへ渡すキーの情報。文字は本体側で正規化済み
 /// （BS＝"\u{7F}"、Esc＝"\u{1B}"、Enter＝"\r"、それ以外は小文字化した文字）
@@ -46,6 +48,8 @@ enum ModelInstruction: Equatable {
     /// 合成キーイベントをアプリへ送る（DK の動作マス用。
     /// 文字の挿入では表せないため、指示として用意する）
     case postKeyEvent(keyCode: UInt16)
+    /// ビープを鳴らす（候補が無い読みで面を開けない時など）
+    case beep
 }
 
 /// 面の要求。本体はこれを読んで FaceWindow へ表示する
@@ -66,6 +70,11 @@ struct FaceRequest {
     /// 特殊鍵盤の種類（"dk" 等。本体の表示化粧＝DK テンキーのラベル
     /// 差し替えに使う。通常の面と調パネルでは nil）
     var specialKind: String?
+    /// セルの寸法ヒント（第C段 C4 で追加）。セルの一辺（pt）と
+    /// 横幅（pt、0＝一辺と同じ）。nil は標準（37pt）。
+    /// 儘風モデルの Abbrev 面が 46pt・横69pt で使う
+    var cellSize: Double? = nil
+    var cellWidth: Double? = nil
 }
 
 /// 本体がモデルへ提供するサービス（辞書・面の組み立て・記号表）。
@@ -96,6 +105,8 @@ protocol ModelServices: AnyObject {
 }
 
 protocol DeterminationModel: AnyObject {
+    /// 本体が提供するサービス（辞書・面の組み立て等）
+    var services: ModelServices? { get set }
     /// 未確定の表示文字列。本体が marked text にする。
     /// nil は「触らない」（確定の挿入で消えた直後など）
     var markedText: String? { get }
@@ -120,4 +131,12 @@ protocol DeterminationModel: AnyObject {
     func activate()
     /// 入力先が無効になった。後片付けの指示を返せる
     func deactivate() -> [ModelInstruction]
+    /// モデル固有リソースの再読み込み（任意要件。第C段 C6 で追加）。
+    /// 入力メニューの「my.rule を再読み込み」から呼ばれる。
+    /// 既定では何もしない
+    func reloadModelResources()
+}
+
+extension DeterminationModel {
+    func reloadModelResources() {}
 }

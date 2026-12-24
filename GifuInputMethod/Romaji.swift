@@ -14,7 +14,9 @@ import Foundation
 // （sonna→そんあ、sonnna→そんな、sona→そな、ba'jonnappu→バージョンアップ）。
 
 enum Romaji {
-    private static let table: [String: String] = [
+    // 儘風モデルの中核（MamakazeEngine）も基本表として参照する
+    // （第C段 C1。儘風側では l 始まりを除いて使う）
+    static let table: [String: String] = [
         "a": "あ", "i": "い", "u": "う", "e": "え", "o": "お",
         "ka": "か", "ki": "き", "ku": "く", "ke": "け", "ko": "こ",
         "sa": "さ", "si": "し", "shi": "し", "su": "す", "se": "せ", "so": "そ",

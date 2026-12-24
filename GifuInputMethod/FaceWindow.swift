@@ -38,15 +38,19 @@ final class FaceWindow: NSObject {
 
     /// 面を表示する。未表示なら遅延設定に従い、表示中なら即時に差し替える。
     /// cellStyles は調パネル専用の色分け分類（v0.30）。nil なら従来表示
+    /// cellSize はセルの一辺（標準＝37）。cellWidth はセルの横幅
+    /// （0＝cellSize と同じ）。儘風モデルの Abbrev 面が 46／69 で使う
+    /// （第C段 C4。儘風の FaceWindow と同じ引数の形）
     func show(reading: String, faceIndex: Int, totalFaces: Int,
               cells: [String], keyOrder: [Character], variants: Set<UInt32>, caretRect: NSRect,
-              cellStyles: [FaceCellStyle]? = nil) {
-        let signature = "\(reading)|\(faceIndex)"
+              cellStyles: [FaceCellStyle]? = nil,
+              cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
+        let signature = "\(reading)|\(faceIndex)|\(cellSize)|\(cellWidth)"
         currentSignature = signature
         if let panel = panel, panel.isVisible {
             update(panel: panel, reading: reading, faceIndex: faceIndex,
                    totalFaces: totalFaces, cells: cells, keyOrder: keyOrder, variants: variants,
-                   cellStyles: cellStyles)
+                   cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
             position(panel: panel, caretRect: caretRect)
             return
         }
@@ -54,7 +58,7 @@ final class FaceWindow: NSObject {
         if delayMs <= 0 {
             present(reading: reading, faceIndex: faceIndex, totalFaces: totalFaces,
                     cells: cells, keyOrder: keyOrder, variants: variants, caretRect: caretRect,
-                    cellStyles: cellStyles)
+                    cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
             return
         }
         pendingShow?.cancel()
@@ -62,7 +66,7 @@ final class FaceWindow: NSObject {
             guard let self = self, self.currentSignature == signature else { return }
             self.present(reading: reading, faceIndex: faceIndex, totalFaces: totalFaces,
                          cells: cells, keyOrder: keyOrder, variants: variants, caretRect: caretRect,
-                         cellStyles: cellStyles)
+                         cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
         }
         pendingShow = work
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: work)
@@ -77,12 +81,13 @@ final class FaceWindow: NSObject {
 
     private func present(reading: String, faceIndex: Int, totalFaces: Int,
                          cells: [String], keyOrder: [Character], variants: Set<UInt32>, caretRect: NSRect,
-                         cellStyles: [FaceCellStyle]? = nil) {
+                         cellStyles: [FaceCellStyle]? = nil,
+                         cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         update(panel: panel, reading: reading, faceIndex: faceIndex,
                totalFaces: totalFaces, cells: cells, keyOrder: keyOrder, variants: variants,
-               cellStyles: cellStyles)
+               cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
         position(panel: panel, caretRect: caretRect)
         panel.orderFrontRegardless()
     }
@@ -105,7 +110,8 @@ final class FaceWindow: NSObject {
 
     private func update(panel: NSPanel, reading: String, faceIndex: Int, totalFaces: Int,
                         cells: [String], keyOrder: [Character], variants: Set<UInt32>,
-                        cellStyles: [FaceCellStyle]? = nil) {
+                        cellStyles: [FaceCellStyle]? = nil,
+                        cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
@@ -161,7 +167,7 @@ final class FaceWindow: NSObject {
                 let style = cellStyles.flatMap { $0.indices.contains(pos) ? $0[pos] : nil }
                 row.addArrangedSubview(makeCell(key: keyOrder[pos], kanji: kanji,
                                                 isVariant: kanji.unicodeScalars.first.map { variants.contains($0.value) } ?? false,
-                                                style: style))
+                                                style: style, cellSize: cellSize, cellWidth: cellWidth))
                 if pos - rowStart == 4 {
                     // 左右の手の間に空き間を空ける（中央が分からず打ち間違える対策、v0.17）
                     let spacer = NSView()
@@ -260,7 +266,9 @@ final class FaceWindow: NSObject {
     }
 
     private func makeCell(key: Character, kanji: String, isVariant: Bool,
-                          style: FaceCellStyle? = nil) -> NSView {
+                          style: FaceCellStyle? = nil,
+                          cellSize: CGFloat = 37, cellWidth: CGFloat = 0) -> NSView {
+        let width = cellWidth > 0 ? cellWidth : cellSize
         let cell = NSView()
         cell.wantsLayer = true
         // 動的カラーの cgColor は IME プロセスでは正しく解決されないことが
@@ -273,9 +281,9 @@ final class FaceWindow: NSObject {
             cell.layer?.borderWidth = pal.dashed ? 0 : pal.borderWidth
             if pal.dashed {
                 // 拡張キーは破線の枠（Space の指定。CALayer の枠は破線に
-                // できないので、図形レイヤを重ねる。セルは 37pt 固定）
+                // できないので、図形レイヤを重ねる）
                 let shape = CAShapeLayer()
-                shape.path = CGPath(roundedRect: CGRect(x: 0.5, y: 0.5, width: 36, height: 36),
+                shape.path = CGPath(roundedRect: CGRect(x: 0.5, y: 0.5, width: width - 1, height: cellSize - 1),
                                     cornerWidth: 6, cornerHeight: 6, transform: nil)
                 shape.fillColor = NSColor.clear.cgColor
                 shape.strokeColor = pal.border.cgColor
@@ -300,8 +308,8 @@ final class FaceWindow: NSObject {
         cell.layer?.cornerRadius = 6
         cell.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            cell.widthAnchor.constraint(equalToConstant: 37),
-            cell.heightAnchor.constraint(equalToConstant: 37),
+            cell.widthAnchor.constraint(equalToConstant: width),
+            cell.heightAnchor.constraint(equalToConstant: cellSize),
         ])
 
         let keyLabel = NSTextField(labelWithString: String(key).uppercased())
@@ -315,12 +323,14 @@ final class FaceWindow: NSObject {
         ])
 
         if !kanji.isEmpty {
-            // 顔文字など長い文字列は、16pt で測った幅がセル内幅（33pt）を
-            // 超える分だけフォントを縮小する（v0.23）。下限は 7pt
+            // 顔文字など長い文字列は、16pt で測った幅がセル内幅
+            // （セル幅−4pt）を超える分だけフォントを縮小する
+            // （v0.23）。下限は 7pt
             var fontSize: CGFloat = 16
+            let innerWidth = width - 4
             let measured = (kanji as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 16)]).width
-            if measured > 33 {
-                fontSize = max(7, 16 * 33 / measured)
+            if measured > innerWidth {
+                fontSize = max(7, 16 * innerWidth / measured)
             }
             let textColor = pal?.text ?? .labelColor
             // 子音行ラベルの「行」の字は縦横50%相当に小さくする（スタック4）

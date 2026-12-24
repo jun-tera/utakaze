@@ -1,0 +1,6197 @@
+{
+  "format": "utakaze.kana-layout",
+  "version": 1,
+  "id": "tcode",
+  "name": "T-Code",
+  "author": "Kaoru Maeda, Yasushi Saito, KITAJIMA Akira",
+  "description": "T-Code のコード表 (表示用データ)。実行は儘風モデルの規則層で行う。",
+  "source": {
+    "title": "tc2 / tc-tbl.el (kanchoku/tc)",
+    "note": "GPL v2 以降。詳細は NOTICE-code-tables.md"
+  },
+  "keyboard": {
+    "geometry": "40key",
+    "keys": [
+      {
+        "id": "1",
+        "row": 0,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 18,
+        "ansi": "1",
+        "jis": "1"
+      },
+      {
+        "id": "2",
+        "row": 0,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 19,
+        "ansi": "2",
+        "jis": "2"
+      },
+      {
+        "id": "3",
+        "row": 0,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 20,
+        "ansi": "3",
+        "jis": "3"
+      },
+      {
+        "id": "4",
+        "row": 0,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 21,
+        "ansi": "4",
+        "jis": "4"
+      },
+      {
+        "id": "5",
+        "row": 0,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 23,
+        "ansi": "5",
+        "jis": "5"
+      },
+      {
+        "id": "6",
+        "row": 0,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 22,
+        "ansi": "6",
+        "jis": "6"
+      },
+      {
+        "id": "7",
+        "row": 0,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 26,
+        "ansi": "7",
+        "jis": "7"
+      },
+      {
+        "id": "8",
+        "row": 0,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 28,
+        "ansi": "8",
+        "jis": "8"
+      },
+      {
+        "id": "9",
+        "row": 0,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 25,
+        "ansi": "9",
+        "jis": "9"
+      },
+      {
+        "id": "0",
+        "row": 0,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 29,
+        "ansi": "0",
+        "jis": "0"
+      },
+      {
+        "id": "Q",
+        "row": 1,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 12,
+        "ansi": "q",
+        "jis": "q"
+      },
+      {
+        "id": "W",
+        "row": 1,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 13,
+        "ansi": "w",
+        "jis": "w"
+      },
+      {
+        "id": "E",
+        "row": 1,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 14,
+        "ansi": "e",
+        "jis": "e"
+      },
+      {
+        "id": "R",
+        "row": 1,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 15,
+        "ansi": "r",
+        "jis": "r"
+      },
+      {
+        "id": "T",
+        "row": 1,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 17,
+        "ansi": "t",
+        "jis": "t"
+      },
+      {
+        "id": "Y",
+        "row": 1,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 16,
+        "ansi": "y",
+        "jis": "y"
+      },
+      {
+        "id": "U",
+        "row": 1,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 32,
+        "ansi": "u",
+        "jis": "u"
+      },
+      {
+        "id": "I",
+        "row": 1,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 34,
+        "ansi": "i",
+        "jis": "i"
+      },
+      {
+        "id": "O",
+        "row": 1,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 31,
+        "ansi": "o",
+        "jis": "o"
+      },
+      {
+        "id": "P",
+        "row": 1,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 35,
+        "ansi": "p",
+        "jis": "p"
+      },
+      {
+        "id": "A",
+        "row": 2,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 0,
+        "ansi": "a",
+        "jis": "a"
+      },
+      {
+        "id": "S",
+        "row": 2,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 1,
+        "ansi": "s",
+        "jis": "s"
+      },
+      {
+        "id": "D",
+        "row": 2,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 2,
+        "ansi": "d",
+        "jis": "d"
+      },
+      {
+        "id": "F",
+        "row": 2,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 3,
+        "ansi": "f",
+        "jis": "f"
+      },
+      {
+        "id": "G",
+        "row": 2,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 5,
+        "ansi": "g",
+        "jis": "g"
+      },
+      {
+        "id": "H",
+        "row": 2,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 4,
+        "ansi": "h",
+        "jis": "h"
+      },
+      {
+        "id": "J",
+        "row": 2,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 38,
+        "ansi": "j",
+        "jis": "j"
+      },
+      {
+        "id": "K",
+        "row": 2,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 40,
+        "ansi": "k",
+        "jis": "k"
+      },
+      {
+        "id": "L",
+        "row": 2,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 37,
+        "ansi": "l",
+        "jis": "l"
+      },
+      {
+        "id": "Semicolon",
+        "row": 2,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 41,
+        "ansi": ";",
+        "jis": ";"
+      },
+      {
+        "id": "Z",
+        "row": 3,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 6,
+        "ansi": "z",
+        "jis": "z"
+      },
+      {
+        "id": "X",
+        "row": 3,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 7,
+        "ansi": "x",
+        "jis": "x"
+      },
+      {
+        "id": "C",
+        "row": 3,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 8,
+        "ansi": "c",
+        "jis": "c"
+      },
+      {
+        "id": "V",
+        "row": 3,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 9,
+        "ansi": "v",
+        "jis": "v"
+      },
+      {
+        "id": "B",
+        "row": 3,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 11,
+        "ansi": "b",
+        "jis": "b"
+      },
+      {
+        "id": "N",
+        "row": 3,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 45,
+        "ansi": "n",
+        "jis": "n"
+      },
+      {
+        "id": "M",
+        "row": 3,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 46,
+        "ansi": "m",
+        "jis": "m"
+      },
+      {
+        "id": "Comma",
+        "row": 3,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 43,
+        "ansi": ",",
+        "jis": ","
+      },
+      {
+        "id": "Period",
+        "row": 3,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 47,
+        "ansi": ".",
+        "jis": "."
+      },
+      {
+        "id": "Slash",
+        "row": 3,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 44,
+        "ansi": "/",
+        "jis": "/"
+      }
+    ]
+  },
+  "engine": {
+    "type": "state-machine",
+    "note": "表示用データのみ。コード表の実行は規則層 (tcode.rule) が担う"
+  },
+  "faces": [
+    {
+      "id": "f-1",
+      "name": "1 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "1"
+      }
+    },
+    {
+      "id": "f-2",
+      "name": "2 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "2"
+      }
+    },
+    {
+      "id": "f-3",
+      "name": "3 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "3"
+      }
+    },
+    {
+      "id": "f-4",
+      "name": "4 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "4"
+      }
+    },
+    {
+      "id": "f-5",
+      "name": "5 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "5"
+      }
+    },
+    {
+      "id": "f-6",
+      "name": "6 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "6"
+      }
+    },
+    {
+      "id": "f-7",
+      "name": "7 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "7"
+      }
+    },
+    {
+      "id": "f-8",
+      "name": "8 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "8"
+      }
+    },
+    {
+      "id": "f-9",
+      "name": "9 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "9"
+      }
+    },
+    {
+      "id": "f-0",
+      "name": "0 の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "0"
+      }
+    },
+    {
+      "id": "f-Q",
+      "name": "q の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Q"
+      }
+    },
+    {
+      "id": "f-W",
+      "name": "w の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "W"
+      }
+    },
+    {
+      "id": "f-E",
+      "name": "e の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "E"
+      }
+    },
+    {
+      "id": "f-R",
+      "name": "r の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "R"
+      }
+    },
+    {
+      "id": "f-T",
+      "name": "t の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "T"
+      }
+    },
+    {
+      "id": "f-Y",
+      "name": "y の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Y"
+      }
+    },
+    {
+      "id": "f-U",
+      "name": "u の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "U"
+      }
+    },
+    {
+      "id": "f-I",
+      "name": "i の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "I"
+      }
+    },
+    {
+      "id": "f-O",
+      "name": "o の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "O"
+      }
+    },
+    {
+      "id": "f-P",
+      "name": "p の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "P"
+      }
+    },
+    {
+      "id": "f-A",
+      "name": "a の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "A"
+      }
+    },
+    {
+      "id": "f-S",
+      "name": "s の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "S"
+      }
+    },
+    {
+      "id": "f-D",
+      "name": "d の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "D"
+      }
+    },
+    {
+      "id": "f-F",
+      "name": "f の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "F"
+      }
+    },
+    {
+      "id": "f-G",
+      "name": "g の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "G"
+      }
+    },
+    {
+      "id": "f-H",
+      "name": "h の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "H"
+      }
+    },
+    {
+      "id": "f-J",
+      "name": "j の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "J"
+      }
+    },
+    {
+      "id": "f-K",
+      "name": "k の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "K"
+      }
+    },
+    {
+      "id": "f-L",
+      "name": "l の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "L"
+      }
+    },
+    {
+      "id": "f-Semicolon",
+      "name": "; の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Semicolon"
+      }
+    },
+    {
+      "id": "f-Z",
+      "name": "z の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Z"
+      }
+    },
+    {
+      "id": "f-X",
+      "name": "x の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "X"
+      }
+    },
+    {
+      "id": "f-C",
+      "name": "c の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "C"
+      }
+    },
+    {
+      "id": "f-V",
+      "name": "v の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "V"
+      }
+    },
+    {
+      "id": "f-B",
+      "name": "b の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "B"
+      }
+    },
+    {
+      "id": "f-N",
+      "name": "n の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "N"
+      }
+    },
+    {
+      "id": "f-M",
+      "name": "m の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "M"
+      }
+    },
+    {
+      "id": "f-Comma",
+      "name": ", の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Comma"
+      }
+    },
+    {
+      "id": "f-Period",
+      "name": ". の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Period"
+      }
+    },
+    {
+      "id": "f-Slash",
+      "name": "/ の面 (第2打鍵)",
+      "access": {
+        "type": "prefix",
+        "key": "Slash"
+      }
+    }
+  ],
+  "assign": {
+    "f-1": {
+      "Q": {
+        "out": "ヲ",
+        "commit": true
+      },
+      "W": {
+        "out": "ゥ",
+        "commit": true
+      },
+      "E": {
+        "out": "ヴ",
+        "commit": true
+      },
+      "R": {
+        "out": "ヂ",
+        "commit": true
+      },
+      "T": {
+        "out": "ヅ",
+        "commit": true
+      },
+      "Y": {
+        "out": "簡",
+        "commit": true
+      },
+      "U": {
+        "out": "承",
+        "commit": true
+      },
+      "I": {
+        "out": "快",
+        "commit": true
+      },
+      "O": {
+        "out": "包",
+        "commit": true
+      },
+      "P": {
+        "out": "唱",
+        "commit": true
+      },
+      "A": {
+        "out": "ぱ",
+        "commit": true
+      },
+      "S": {
+        "out": "ぴ",
+        "commit": true
+      },
+      "D": {
+        "out": "ぷ",
+        "commit": true
+      },
+      "F": {
+        "out": "ぺ",
+        "commit": true
+      },
+      "G": {
+        "out": "ぽ",
+        "commit": true
+      },
+      "H": {
+        "out": "朱",
+        "commit": true
+      },
+      "J": {
+        "out": "陣",
+        "commit": true
+      },
+      "K": {
+        "out": "眼",
+        "commit": true
+      },
+      "L": {
+        "out": "執",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "岳",
+        "commit": true
+      },
+      "Z": {
+        "out": "ぁ",
+        "commit": true
+      },
+      "X": {
+        "out": "ぃ",
+        "commit": true
+      },
+      "C": {
+        "out": "ぅ",
+        "commit": true
+      },
+      "V": {
+        "out": "ぇ",
+        "commit": true
+      },
+      "B": {
+        "out": "ぉ",
+        "commit": true
+      },
+      "N": {
+        "out": "欲",
+        "commit": true
+      },
+      "M": {
+        "out": "迫",
+        "commit": true
+      },
+      "Comma": {
+        "out": "留",
+        "commit": true
+      },
+      "Period": {
+        "out": "替",
+        "commit": true
+      },
+      "Slash": {
+        "out": "還",
+        "commit": true
+      }
+    },
+    "f-2": {
+      "Q": {
+        "out": "哀",
+        "commit": true
+      },
+      "W": {
+        "out": "逢",
+        "commit": true
+      },
+      "E": {
+        "out": "宛",
+        "commit": true
+      },
+      "R": {
+        "out": "囲",
+        "commit": true
+      },
+      "T": {
+        "out": "庵",
+        "commit": true
+      },
+      "Y": {
+        "out": "徴",
+        "commit": true
+      },
+      "U": {
+        "out": "章",
+        "commit": true
+      },
+      "I": {
+        "out": "否",
+        "commit": true
+      },
+      "O": {
+        "out": "納",
+        "commit": true
+      },
+      "P": {
+        "out": "暮",
+        "commit": true
+      },
+      "A": {
+        "out": "慰",
+        "commit": true
+      },
+      "S": {
+        "out": "為",
+        "commit": true
+      },
+      "D": {
+        "out": "陰",
+        "commit": true
+      },
+      "F": {
+        "out": "隠",
+        "commit": true
+      },
+      "G": {
+        "out": "胃",
+        "commit": true
+      },
+      "H": {
+        "out": "遅",
+        "commit": true
+      },
+      "J": {
+        "out": "鶴",
+        "commit": true
+      },
+      "K": {
+        "out": "繁",
+        "commit": true
+      },
+      "L": {
+        "out": "紹",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "刑",
+        "commit": true
+      },
+      "N": {
+        "out": "巣",
+        "commit": true
+      },
+      "M": {
+        "out": "災",
+        "commit": true
+      },
+      "Comma": {
+        "out": "列",
+        "commit": true
+      },
+      "Period": {
+        "out": "沼",
+        "commit": true
+      },
+      "Slash": {
+        "out": "更",
+        "commit": true
+      }
+    },
+    "f-3": {
+      "Q": {
+        "out": "暇",
+        "commit": true
+      },
+      "W": {
+        "out": "牙",
+        "commit": true
+      },
+      "E": {
+        "out": "壊",
+        "commit": true
+      },
+      "R": {
+        "out": "較",
+        "commit": true
+      },
+      "T": {
+        "out": "寒",
+        "commit": true
+      },
+      "Y": {
+        "out": "触",
+        "commit": true
+      },
+      "U": {
+        "out": "候",
+        "commit": true
+      },
+      "I": {
+        "out": "歯",
+        "commit": true
+      },
+      "O": {
+        "out": "頼",
+        "commit": true
+      },
+      "P": {
+        "out": "憲",
+        "commit": true
+      },
+      "A": {
+        "out": "我",
+        "commit": true
+      },
+      "S": {
+        "out": "掛",
+        "commit": true
+      },
+      "D": {
+        "out": "敢",
+        "commit": true
+      },
+      "F": {
+        "out": "甘",
+        "commit": true
+      },
+      "G": {
+        "out": "患",
+        "commit": true
+      },
+      "H": {
+        "out": "甲",
+        "commit": true
+      },
+      "J": {
+        "out": "鹿",
+        "commit": true
+      },
+      "K": {
+        "out": "誌",
+        "commit": true
+      },
+      "L": {
+        "out": "夢",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "弱",
+        "commit": true
+      },
+      "Z": {
+        "out": "瓦",
+        "commit": true
+      },
+      "N": {
+        "out": "茂",
+        "commit": true
+      },
+      "M": {
+        "out": "恋",
+        "commit": true
+      },
+      "Comma": {
+        "out": "刻",
+        "commit": true
+      },
+      "Period": {
+        "out": "?",
+        "commit": true
+      },
+      "Slash": {
+        "out": "占",
+        "commit": true
+      }
+    },
+    "f-4": {
+      "Q": {
+        "out": "啓",
+        "commit": true
+      },
+      "W": {
+        "out": "掲",
+        "commit": true
+      },
+      "E": {
+        "out": "携",
+        "commit": true
+      },
+      "R": {
+        "out": "劇",
+        "commit": true
+      },
+      "T": {
+        "out": "賢",
+        "commit": true
+      },
+      "Y": {
+        "out": "宗",
+        "commit": true
+      },
+      "U": {
+        "out": "途",
+        "commit": true
+      },
+      "I": {
+        "out": "筆",
+        "commit": true
+      },
+      "O": {
+        "out": "逃",
+        "commit": true
+      },
+      "P": {
+        "out": "勉",
+        "commit": true
+      },
+      "A": {
+        "out": "兼",
+        "commit": true
+      },
+      "S": {
+        "out": "嫌",
+        "commit": true
+      },
+      "D": {
+        "out": "顕",
+        "commit": true
+      },
+      "F": {
+        "out": "牽",
+        "commit": true
+      },
+      "G": {
+        "out": "厳",
+        "commit": true
+      },
+      "H": {
+        "out": "致",
+        "commit": true
+      },
+      "J": {
+        "out": "貨",
+        "commit": true
+      },
+      "K": {
+        "out": "招",
+        "commit": true
+      },
+      "L": {
+        "out": "卸",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "雲",
+        "commit": true
+      },
+      "N": {
+        "out": "述",
+        "commit": true
+      },
+      "M": {
+        "out": "脳",
+        "commit": true
+      },
+      "Comma": {
+        "out": "豆",
+        "commit": true
+      },
+      "Period": {
+        "out": "辞",
+        "commit": true
+      },
+      "Slash": {
+        "out": "箱",
+        "commit": true
+      }
+    },
+    "f-5": {
+      "Q": {
+        "out": "把",
+        "commit": true
+      },
+      "W": {
+        "out": "伐",
+        "commit": true
+      },
+      "E": {
+        "out": "避",
+        "commit": true
+      },
+      "R": {
+        "out": "卑",
+        "commit": true
+      },
+      "T": {
+        "out": "藩",
+        "commit": true
+      },
+      "Y": {
+        "out": "植",
+        "commit": true
+      },
+      "U": {
+        "out": "複",
+        "commit": true
+      },
+      "I": {
+        "out": "里",
+        "commit": true
+      },
+      "O": {
+        "out": "寝",
+        "commit": true
+      },
+      "P": {
+        "out": "罪",
+        "commit": true
+      },
+      "A": {
+        "out": "菱",
+        "commit": true
+      },
+      "S": {
+        "out": "紐",
+        "commit": true
+      },
+      "D": {
+        "out": "描",
+        "commit": true
+      },
+      "F": {
+        "out": "憤",
+        "commit": true
+      },
+      "G": {
+        "out": "弊",
+        "commit": true
+      },
+      "H": {
+        "out": "汎",
+        "commit": true
+      },
+      "J": {
+        "out": "絡",
+        "commit": true
+      },
+      "K": {
+        "out": "季",
+        "commit": true
+      },
+      "L": {
+        "out": "阿",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "窓",
+        "commit": true
+      },
+      "N": {
+        "out": "朗",
+        "commit": true
+      },
+      "M": {
+        "out": "老",
+        "commit": true
+      },
+      "Comma": {
+        "out": "看",
+        "commit": true
+      },
+      "Period": {
+        "out": "献",
+        "commit": true
+      },
+      "Slash": {
+        "out": "矢",
+        "commit": true
+      }
+    },
+    "f-6": {
+      "Q": {
+        "out": "酸",
+        "commit": true
+      },
+      "W": {
+        "out": "貿",
+        "commit": true
+      },
+      "E": {
+        "out": "攻",
+        "commit": true
+      },
+      "R": {
+        "out": "盤",
+        "commit": true
+      },
+      "T": {
+        "out": "汽",
+        "commit": true
+      },
+      "A": {
+        "out": "桜",
+        "commit": true
+      },
+      "S": {
+        "out": "典",
+        "commit": true
+      },
+      "D": {
+        "out": "採",
+        "commit": true
+      },
+      "F": {
+        "out": "君",
+        "commit": true
+      },
+      "G": {
+        "out": "犯",
+        "commit": true
+      },
+      "Z": {
+        "out": "呼",
+        "commit": true
+      },
+      "X": {
+        "out": "紀",
+        "commit": true
+      },
+      "C": {
+        "out": "房",
+        "commit": true
+      },
+      "V": {
+        "out": "去",
+        "commit": true
+      },
+      "B": {
+        "out": "秒",
+        "commit": true
+      }
+    },
+    "f-7": {
+      "Q": {
+        "out": "昼",
+        "commit": true
+      },
+      "W": {
+        "out": "捜",
+        "commit": true
+      },
+      "E": {
+        "out": "焼",
+        "commit": true
+      },
+      "R": {
+        "out": "帯",
+        "commit": true
+      },
+      "T": {
+        "out": "換",
+        "commit": true
+      },
+      "Y": {
+        "out": "索",
+        "commit": true
+      },
+      "U": {
+        "out": "冊",
+        "commit": true
+      },
+      "I": {
+        "out": "皿",
+        "commit": true
+      },
+      "O": {
+        "out": "賛",
+        "commit": true
+      },
+      "A": {
+        "out": "瀬",
+        "commit": true
+      },
+      "S": {
+        "out": "博",
+        "commit": true
+      },
+      "D": {
+        "out": "謡",
+        "commit": true
+      },
+      "F": {
+        "out": "純",
+        "commit": true
+      },
+      "G": {
+        "out": "余",
+        "commit": true
+      },
+      "H": {
+        "out": "衰",
+        "commit": true
+      },
+      "J": {
+        "out": "趨",
+        "commit": true
+      },
+      "K": {
+        "out": "垂",
+        "commit": true
+      },
+      "L": {
+        "out": "粋",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "寸",
+        "commit": true
+      },
+      "Z": {
+        "out": "幅",
+        "commit": true
+      },
+      "X": {
+        "out": "破",
+        "commit": true
+      },
+      "C": {
+        "out": "績",
+        "commit": true
+      },
+      "V": {
+        "out": "疑",
+        "commit": true
+      },
+      "B": {
+        "out": "範",
+        "commit": true
+      }
+    },
+    "f-8": {
+      "Q": {
+        "out": "炭",
+        "commit": true
+      },
+      "W": {
+        "out": "異",
+        "commit": true
+      },
+      "E": {
+        "out": "闘",
+        "commit": true
+      },
+      "R": {
+        "out": "易",
+        "commit": true
+      },
+      "T": {
+        "out": "延",
+        "commit": true
+      },
+      "Y": {
+        "out": "射",
+        "commit": true
+      },
+      "U": {
+        "out": "需",
+        "commit": true
+      },
+      "I": {
+        "out": "輯",
+        "commit": true
+      },
+      "O": {
+        "out": "瞬",
+        "commit": true
+      },
+      "P": {
+        "out": "盾",
+        "commit": true
+      },
+      "A": {
+        "out": "鳥",
+        "commit": true
+      },
+      "S": {
+        "out": "筋",
+        "commit": true
+      },
+      "D": {
+        "out": "希",
+        "commit": true
+      },
+      "F": {
+        "out": "副",
+        "commit": true
+      },
+      "G": {
+        "out": "堀",
+        "commit": true
+      },
+      "H": {
+        "out": "滋",
+        "commit": true
+      },
+      "J": {
+        "out": "湿",
+        "commit": true
+      },
+      "K": {
+        "out": "甚",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "瞳",
+        "commit": true
+      },
+      "Z": {
+        "out": "歓",
+        "commit": true
+      },
+      "X": {
+        "out": "郡",
+        "commit": true
+      },
+      "C": {
+        "out": "識",
+        "commit": true
+      },
+      "V": {
+        "out": "ぢ",
+        "commit": true
+      },
+      "B": {
+        "out": "核",
+        "commit": true
+      }
+    },
+    "f-9": {
+      "Q": {
+        "out": "稲",
+        "commit": true
+      },
+      "W": {
+        "out": "隣",
+        "commit": true
+      },
+      "E": {
+        "out": "奈",
+        "commit": true
+      },
+      "R": {
+        "out": "速",
+        "commit": true
+      },
+      "T": {
+        "out": "雪",
+        "commit": true
+      },
+      "Y": {
+        "out": "濁",
+        "commit": true
+      },
+      "U": {
+        "out": "詑",
+        "commit": true
+      },
+      "I": {
+        "out": "蓄",
+        "commit": true
+      },
+      "O": {
+        "out": "貯",
+        "commit": true
+      },
+      "P": {
+        "out": "虫",
+        "commit": true
+      },
+      "A": {
+        "out": "催",
+        "commit": true
+      },
+      "S": {
+        "out": "忠",
+        "commit": true
+      },
+      "D": {
+        "out": "仏",
+        "commit": true
+      },
+      "F": {
+        "out": "盟",
+        "commit": true
+      },
+      "G": {
+        "out": "肩",
+        "commit": true
+      },
+      "H": {
+        "out": "沈",
+        "commit": true
+      },
+      "J": {
+        "out": "添",
+        "commit": true
+      },
+      "K": {
+        "out": "徹",
+        "commit": true
+      },
+      "L": {
+        "out": "爪",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "陶",
+        "commit": true
+      },
+      "Z": {
+        "out": "功",
+        "commit": true
+      },
+      "X": {
+        "out": "抗",
+        "commit": true
+      },
+      "C": {
+        "out": "属",
+        "commit": true
+      },
+      "V": {
+        "out": "綿",
+        "commit": true
+      },
+      "B": {
+        "out": "影",
+        "commit": true
+      }
+    },
+    "f-0": {
+      "Q": {
+        "out": "湯",
+        "commit": true
+      },
+      "W": {
+        "out": "旧",
+        "commit": true
+      },
+      "E": {
+        "out": "夕",
+        "commit": true
+      },
+      "R": {
+        "out": "拡",
+        "commit": true
+      },
+      "T": {
+        "out": "互",
+        "commit": true
+      },
+      "Y": {
+        "out": "慢",
+        "commit": true
+      },
+      "U": {
+        "out": "迷",
+        "commit": true
+      },
+      "I": {
+        "out": "戻",
+        "commit": true
+      },
+      "O": {
+        "out": "羊",
+        "commit": true
+      },
+      "A": {
+        "out": "障",
+        "commit": true
+      },
+      "S": {
+        "out": "乳",
+        "commit": true
+      },
+      "D": {
+        "out": "察",
+        "commit": true
+      },
+      "F": {
+        "out": "標",
+        "commit": true
+      },
+      "G": {
+        "out": "療",
+        "commit": true
+      },
+      "H": {
+        "out": "己",
+        "commit": true
+      },
+      "J": {
+        "out": "已",
+        "commit": true
+      },
+      "K": {
+        "out": "巳",
+        "commit": true
+      },
+      "L": {
+        "out": "巴",
+        "commit": true
+      },
+      "Z": {
+        "out": "盗",
+        "commit": true
+      },
+      "X": {
+        "out": "幡",
+        "commit": true
+      },
+      "C": {
+        "out": "衣",
+        "commit": true
+      },
+      "V": {
+        "out": "離",
+        "commit": true
+      },
+      "B": {
+        "out": "麻",
+        "commit": true
+      }
+    },
+    "f-Q": {
+      "1": {
+        "out": "ヮ",
+        "commit": true
+      },
+      "2": {
+        "out": "丑",
+        "commit": true
+      },
+      "3": {
+        "out": "鬼",
+        "commit": true
+      },
+      "4": {
+        "out": "孤",
+        "commit": true
+      },
+      "5": {
+        "out": "奉",
+        "commit": true
+      },
+      "6": {
+        "out": "湖",
+        "commit": true
+      },
+      "7": {
+        "out": "端",
+        "commit": true
+      },
+      "8": {
+        "out": "刷",
+        "commit": true
+      },
+      "9": {
+        "out": "震",
+        "commit": true
+      },
+      "0": {
+        "out": "弘",
+        "commit": true
+      },
+      "Q": {
+        "out": "果",
+        "commit": true
+      },
+      "W": {
+        "out": "概",
+        "commit": true
+      },
+      "E": {
+        "out": "武",
+        "commit": true
+      },
+      "R": {
+        "out": "風",
+        "commit": true
+      },
+      "T": {
+        "out": "細",
+        "commit": true
+      },
+      "Y": {
+        "out": "害",
+        "commit": true
+      },
+      "U": {
+        "out": "撃",
+        "commit": true
+      },
+      "I": {
+        "out": "浴",
+        "commit": true
+      },
+      "O": {
+        "out": "積",
+        "commit": true
+      },
+      "P": {
+        "out": "故",
+        "commit": true
+      },
+      "A": {
+        "out": "収",
+        "commit": true
+      },
+      "S": {
+        "out": "若",
+        "commit": true
+      },
+      "D": {
+        "out": "指",
+        "commit": true
+      },
+      "F": {
+        "out": "ぎ",
+        "commit": true
+      },
+      "G": {
+        "out": "思",
+        "commit": true
+      },
+      "H": {
+        "out": "病",
+        "commit": true
+      },
+      "J": {
+        "out": "常",
+        "commit": true
+      },
+      "K": {
+        "out": "寺",
+        "commit": true
+      },
+      "L": {
+        "out": "停",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "河",
+        "commit": true
+      },
+      "Z": {
+        "out": "徳",
+        "commit": true
+      },
+      "X": {
+        "out": "械",
+        "commit": true
+      },
+      "C": {
+        "out": "帝",
+        "commit": true
+      },
+      "V": {
+        "out": "読",
+        "commit": true
+      },
+      "B": {
+        "out": "族",
+        "commit": true
+      },
+      "N": {
+        "out": "帰",
+        "commit": true
+      },
+      "M": {
+        "out": "監",
+        "commit": true
+      },
+      "Comma": {
+        "out": "竹",
+        "commit": true
+      },
+      "Period": {
+        "out": "ゅ",
+        "commit": true
+      },
+      "Slash": {
+        "out": "志",
+        "commit": true
+      }
+    },
+    "f-W": {
+      "1": {
+        "out": "ヰ",
+        "commit": true
+      },
+      "2": {
+        "out": "臼",
+        "commit": true
+      },
+      "3": {
+        "out": "虚",
+        "commit": true
+      },
+      "4": {
+        "out": "誇",
+        "commit": true
+      },
+      "5": {
+        "out": "某",
+        "commit": true
+      },
+      "6": {
+        "out": "礼",
+        "commit": true
+      },
+      "7": {
+        "out": "飾",
+        "commit": true
+      },
+      "8": {
+        "out": "寿",
+        "commit": true
+      },
+      "9": {
+        "out": "扱",
+        "commit": true
+      },
+      "0": {
+        "out": "痛",
+        "commit": true
+      },
+      "Q": {
+        "out": "告",
+        "commit": true
+      },
+      "W": {
+        "out": "買",
+        "commit": true
+      },
+      "E": {
+        "out": "残",
+        "commit": true
+      },
+      "R": {
+        "out": "階",
+        "commit": true
+      },
+      "T": {
+        "out": "古",
+        "commit": true
+      },
+      "Y": {
+        "out": "賃",
+        "commit": true
+      },
+      "U": {
+        "out": "折",
+        "commit": true
+      },
+      "I": {
+        "out": "秀",
+        "commit": true
+      },
+      "O": {
+        "out": "程",
+        "commit": true
+      },
+      "P": {
+        "out": "鉱",
+        "commit": true
+      },
+      "A": {
+        "out": "際",
+        "commit": true
+      },
+      "S": {
+        "out": "雄",
+        "commit": true
+      },
+      "D": {
+        "out": "氏",
+        "commit": true
+      },
+      "F": {
+        "out": "格",
+        "commit": true
+      },
+      "G": {
+        "out": "術",
+        "commit": true
+      },
+      "H": {
+        "out": "終",
+        "commit": true
+      },
+      "J": {
+        "out": "張",
+        "commit": true
+      },
+      "K": {
+        "out": "質",
+        "commit": true
+      },
+      "L": {
+        "out": "領",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "置",
+        "commit": true
+      },
+      "Z": {
+        "out": "渡",
+        "commit": true
+      },
+      "X": {
+        "out": "刊",
+        "commit": true
+      },
+      "C": {
+        "out": "始",
+        "commit": true
+      },
+      "V": {
+        "out": "鈴",
+        "commit": true
+      },
+      "B": {
+        "out": "丁",
+        "commit": true
+      },
+      "N": {
+        "out": "庁",
+        "commit": true
+      },
+      "M": {
+        "out": "寄",
+        "commit": true
+      },
+      "Comma": {
+        "out": "注",
+        "commit": true
+      },
+      "Period": {
+        "out": "修",
+        "commit": true
+      },
+      "Slash": {
+        "out": "抜",
+        "commit": true
+      }
+    },
+    "f-E": {
+      "1": {
+        "out": "ヱ",
+        "commit": true
+      },
+      "2": {
+        "out": "宴",
+        "commit": true
+      },
+      "3": {
+        "out": "狭",
+        "commit": true
+      },
+      "4": {
+        "out": "黄",
+        "commit": true
+      },
+      "5": {
+        "out": "貌",
+        "commit": true
+      },
+      "6": {
+        "out": "著",
+        "commit": true
+      },
+      "7": {
+        "out": "郵",
+        "commit": true
+      },
+      "8": {
+        "out": "順",
+        "commit": true
+      },
+      "9": {
+        "out": "片",
+        "commit": true
+      },
+      "0": {
+        "out": "票",
+        "commit": true
+      },
+      "Q": {
+        "out": "策",
+        "commit": true
+      },
+      "W": {
+        "out": "詳",
+        "commit": true
+      },
+      "E": {
+        "out": "両",
+        "commit": true
+      },
+      "R": {
+        "out": "能",
+        "commit": true
+      },
+      "T": {
+        "out": "利",
+        "commit": true
+      },
+      "Y": {
+        "out": "整",
+        "commit": true
+      },
+      "U": {
+        "out": "追",
+        "commit": true
+      },
+      "I": {
+        "out": "糸",
+        "commit": true
+      },
+      "O": {
+        "out": "断",
+        "commit": true
+      },
+      "P": {
+        "out": "提",
+        "commit": true
+      },
+      "A": {
+        "out": "太",
+        "commit": true
+      },
+      "S": {
+        "out": "査",
+        "commit": true
+      },
+      "D": {
+        "out": "丸",
+        "commit": true
+      },
+      "F": {
+        "out": "次",
+        "commit": true
+      },
+      "G": {
+        "out": "広",
+        "commit": true
+      },
+      "H": {
+        "out": "起",
+        "commit": true
+      },
+      "J": {
+        "out": "薬",
+        "commit": true
+      },
+      "K": {
+        "out": "づ",
+        "commit": true
+      },
+      "L": {
+        "out": "容",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "供",
+        "commit": true
+      },
+      "Z": {
+        "out": "守",
+        "commit": true
+      },
+      "X": {
+        "out": "訪",
+        "commit": true
+      },
+      "C": {
+        "out": "了",
+        "commit": true
+      },
+      "V": {
+        "out": "恐",
+        "commit": true
+      },
+      "B": {
+        "out": "未",
+        "commit": true
+      },
+      "N": {
+        "out": "昨",
+        "commit": true
+      },
+      "M": {
+        "out": "裁",
+        "commit": true
+      },
+      "Comma": {
+        "out": "介",
+        "commit": true
+      },
+      "Period": {
+        "out": "究",
+        "commit": true
+      },
+      "Slash": {
+        "out": "航",
+        "commit": true
+      }
+    },
+    "f-R": {
+      "1": {
+        "out": "ヵ",
+        "commit": true
+      },
+      "2": {
+        "out": "縁",
+        "commit": true
+      },
+      "3": {
+        "out": "脅",
+        "commit": true
+      },
+      "4": {
+        "out": "后",
+        "commit": true
+      },
+      "5": {
+        "out": "卜",
+        "commit": true
+      },
+      "6": {
+        "out": "移",
+        "commit": true
+      },
+      "7": {
+        "out": "塩",
+        "commit": true
+      },
+      "8": {
+        "out": "危",
+        "commit": true
+      },
+      "9": {
+        "out": "札",
+        "commit": true
+      },
+      "0": {
+        "out": "訴",
+        "commit": true
+      },
+      "Q": {
+        "out": "首",
+        "commit": true
+      },
+      "W": {
+        "out": "由",
+        "commit": true
+      },
+      "E": {
+        "out": "在",
+        "commit": true
+      },
+      "R": {
+        "out": "論",
+        "commit": true
+      },
+      "T": {
+        "out": "ペ",
+        "commit": true
+      },
+      "Y": {
+        "out": "軽",
+        "commit": true
+      },
+      "U": {
+        "out": "隊",
+        "commit": true
+      },
+      "I": {
+        "out": "春",
+        "commit": true
+      },
+      "O": {
+        "out": "低",
+        "commit": true
+      },
+      "P": {
+        "out": "児",
+        "commit": true
+      },
+      "A": {
+        "out": "園",
+        "commit": true
+      },
+      "S": {
+        "out": "ふ",
+        "commit": true
+      },
+      "D": {
+        "out": "続",
+        "commit": true
+      },
+      "F": {
+        "out": "習",
+        "commit": true
+      },
+      "G": {
+        "out": "門",
+        "commit": true
+      },
+      "H": {
+        "out": "路",
+        "commit": true
+      },
+      "J": {
+        "out": "防",
+        "commit": true
+      },
+      "K": {
+        "out": "港",
+        "commit": true
+      },
+      "L": {
+        "out": "玉",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "試",
+        "commit": true
+      },
+      "Z": {
+        "out": "登",
+        "commit": true
+      },
+      "X": {
+        "out": "融",
+        "commit": true
+      },
+      "C": {
+        "out": "極",
+        "commit": true
+      },
+      "V": {
+        "out": "督",
+        "commit": true
+      },
+      "B": {
+        "out": "才",
+        "commit": true
+      },
+      "N": {
+        "out": "跡",
+        "commit": true
+      },
+      "M": {
+        "out": "達",
+        "commit": true
+      },
+      "Comma": {
+        "out": "具",
+        "commit": true
+      },
+      "Period": {
+        "out": "答",
+        "commit": true
+      },
+      "Slash": {
+        "out": "層",
+        "commit": true
+      }
+    },
+    "f-T": {
+      "1": {
+        "out": "ヶ",
+        "commit": true
+      },
+      "2": {
+        "out": "曳",
+        "commit": true
+      },
+      "3": {
+        "out": "驚",
+        "commit": true
+      },
+      "4": {
+        "out": "耕",
+        "commit": true
+      },
+      "6": {
+        "out": "郷",
+        "commit": true
+      },
+      "7": {
+        "out": "群",
+        "commit": true
+      },
+      "8": {
+        "out": "砂",
+        "commit": true
+      },
+      "9": {
+        "out": "乞",
+        "commit": true
+      },
+      "0": {
+        "out": "遺",
+        "commit": true
+      },
+      "Q": {
+        "out": "農",
+        "commit": true
+      },
+      "W": {
+        "out": "死",
+        "commit": true
+      },
+      "E": {
+        "out": "!",
+        "commit": true
+      },
+      "R": {
+        "out": "増",
+        "commit": true
+      },
+      "T": {
+        "out": "ゃ",
+        "commit": true
+      },
+      "Y": {
+        "out": "評",
+        "commit": true
+      },
+      "U": {
+        "out": "角",
+        "commit": true
+      },
+      "I": {
+        "out": "幸",
+        "commit": true
+      },
+      "O": {
+        "out": "減",
+        "commit": true
+      },
+      "P": {
+        "out": "敷",
+        "commit": true
+      },
+      "A": {
+        "out": "船",
+        "commit": true
+      },
+      "S": {
+        "out": "賞",
+        "commit": true
+      },
+      "D": {
+        "out": "ェ",
+        "commit": true
+      },
+      "F": {
+        "out": "火",
+        "commit": true
+      },
+      "G": {
+        "out": "聞",
+        "commit": true
+      },
+      "H": {
+        "out": "越",
+        "commit": true
+      },
+      "J": {
+        "out": "得",
+        "commit": true
+      },
+      "K": {
+        "out": "条",
+        "commit": true
+      },
+      "L": {
+        "out": "右",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "席",
+        "commit": true
+      },
+      "Z": {
+        "out": "退",
+        "commit": true
+      },
+      "X": {
+        "out": "雨",
+        "commit": true
+      },
+      "C": {
+        "out": "熱",
+        "commit": true
+      },
+      "V": {
+        "out": "況",
+        "commit": true
+      },
+      "B": {
+        "out": "返",
+        "commit": true
+      },
+      "N": {
+        "out": "ゲ",
+        "commit": true
+      },
+      "M": {
+        "out": "芝",
+        "commit": true
+      },
+      "Comma": {
+        "out": "失",
+        "commit": true
+      },
+      "Period": {
+        "out": "養",
+        "commit": true
+      },
+      "Slash": {
+        "out": "深",
+        "commit": true
+      }
+    },
+    "f-Y": {
+      "1": {
+        "out": "請",
+        "commit": true
+      },
+      "2": {
+        "out": "尚",
+        "commit": true
+      },
+      "3": {
+        "out": "舎",
+        "commit": true
+      },
+      "4": {
+        "out": "布",
+        "commit": true
+      },
+      "5": {
+        "out": "姿",
+        "commit": true
+      },
+      "8": {
+        "out": "庶",
+        "commit": true
+      },
+      "0": {
+        "out": "欄",
+        "commit": true
+      },
+      "Q": {
+        "out": "歩",
+        "commit": true
+      },
+      "W": {
+        "out": "キ",
+        "commit": true
+      },
+      "E": {
+        "out": "や",
+        "commit": true
+      },
+      "R": {
+        "out": "コ",
+        "commit": true
+      },
+      "T": {
+        "out": "ナ",
+        "commit": true
+      },
+      "Y": {
+        "out": "佐",
+        "commit": true
+      },
+      "U": {
+        "out": "接",
+        "commit": true
+      },
+      "I": {
+        "out": "記",
+        "commit": true
+      },
+      "O": {
+        "out": "モ",
+        "commit": true
+      },
+      "P": {
+        "out": "無",
+        "commit": true
+      },
+      "A": {
+        "out": "中",
+        "commit": true
+      },
+      "S": {
+        "out": "わ",
+        "commit": true
+      },
+      "D": {
+        "out": "う",
+        "commit": true
+      },
+      "F": {
+        "out": "あ",
+        "commit": true
+      },
+      "G": {
+        "out": "本",
+        "commit": true
+      },
+      "H": {
+        "out": "む",
+        "commit": true
+      },
+      "J": {
+        "out": "ケ",
+        "commit": true
+      },
+      "K": {
+        "out": "話",
+        "commit": true
+      },
+      "L": {
+        "out": "べ",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "期",
+        "commit": true
+      },
+      "Z": {
+        "out": "店",
+        "commit": true
+      },
+      "X": {
+        "out": "全",
+        "commit": true
+      },
+      "C": {
+        "out": "バ",
+        "commit": true
+      },
+      "V": {
+        "out": "後",
+        "commit": true
+      },
+      "B": {
+        "out": "問",
+        "commit": true
+      },
+      "N": {
+        "out": "洗",
+        "commit": true
+      },
+      "M": {
+        "out": "響",
+        "commit": true
+      },
+      "Comma": {
+        "out": "司",
+        "commit": true
+      },
+      "Period": {
+        "out": "復",
+        "commit": true
+      },
+      "Slash": {
+        "out": "担",
+        "commit": true
+      }
+    },
+    "f-U": {
+      "1": {
+        "out": "境",
+        "commit": true
+      },
+      "2": {
+        "out": "賀",
+        "commit": true
+      },
+      "3": {
+        "out": "喜",
+        "commit": true
+      },
+      "4": {
+        "out": "苦",
+        "commit": true
+      },
+      "5": {
+        "out": "絶",
+        "commit": true
+      },
+      "7": {
+        "out": "星",
+        "commit": true
+      },
+      "8": {
+        "out": "粧",
+        "commit": true
+      },
+      "9": {
+        "out": "乃",
+        "commit": true
+      },
+      "0": {
+        "out": "龍",
+        "commit": true
+      },
+      "Q": {
+        "out": "回",
+        "commit": true
+      },
+      "W": {
+        "out": "せ",
+        "commit": true
+      },
+      "E": {
+        "out": "出",
+        "commit": true
+      },
+      "R": {
+        "out": "山",
+        "commit": true
+      },
+      "T": {
+        "out": "金",
+        "commit": true
+      },
+      "Y": {
+        "out": "法",
+        "commit": true
+      },
+      "U": {
+        "out": "備",
+        "commit": true
+      },
+      "I": {
+        "out": "朝",
+        "commit": true
+      },
+      "O": {
+        "out": "資",
+        "commit": true
+      },
+      "P": {
+        "out": "石",
+        "commit": true
+      },
+      "A": {
+        "out": "ス",
+        "commit": true
+      },
+      "S": {
+        "out": "ラ",
+        "commit": true
+      },
+      "D": {
+        "out": "4",
+        "commit": true
+      },
+      "F": {
+        "out": "こ",
+        "commit": true
+      },
+      "G": {
+        "out": "さ",
+        "commit": true
+      },
+      "H": {
+        "out": "南",
+        "commit": true
+      },
+      "J": {
+        "out": "式",
+        "commit": true
+      },
+      "K": {
+        "out": "座",
+        "commit": true
+      },
+      "L": {
+        "out": "民",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "ゾ",
+        "commit": true
+      },
+      "Z": {
+        "out": "持",
+        "commit": true
+      },
+      "X": {
+        "out": "じ",
+        "commit": true
+      },
+      "C": {
+        "out": "部",
+        "commit": true
+      },
+      "V": {
+        "out": "間",
+        "commit": true
+      },
+      "B": {
+        "out": "ム",
+        "commit": true
+      },
+      "N": {
+        "out": "羽",
+        "commit": true
+      },
+      "M": {
+        "out": "忘",
+        "commit": true
+      },
+      "Comma": {
+        "out": "迎",
+        "commit": true
+      },
+      "Period": {
+        "out": "並",
+        "commit": true
+      },
+      "Slash": {
+        "out": "陸",
+        "commit": true
+      }
+    },
+    "f-I": {
+      "1": {
+        "out": "系",
+        "commit": true
+      },
+      "2": {
+        "out": "岸",
+        "commit": true
+      },
+      "3": {
+        "out": "幹",
+        "commit": true
+      },
+      "4": {
+        "out": "圧",
+        "commit": true
+      },
+      "5": {
+        "out": "密",
+        "commit": true
+      },
+      "7": {
+        "out": "析",
+        "commit": true
+      },
+      "8": {
+        "out": "丈",
+        "commit": true
+      },
+      "9": {
+        "out": "如",
+        "commit": true
+      },
+      "0": {
+        "out": "略",
+        "commit": true
+      },
+      "Q": {
+        "out": "務",
+        "commit": true
+      },
+      "W": {
+        "out": "区",
+        "commit": true
+      },
+      "E": {
+        "out": "タ",
+        "commit": true
+      },
+      "R": {
+        "out": "者",
+        "commit": true
+      },
+      "T": {
+        "out": "マ",
+        "commit": true
+      },
+      "Y": {
+        "out": "数",
+        "commit": true
+      },
+      "U": {
+        "out": "最",
+        "commit": true
+      },
+      "I": {
+        "out": "知",
+        "commit": true
+      },
+      "O": {
+        "out": "士",
+        "commit": true
+      },
+      "P": {
+        "out": "屋",
+        "commit": true
+      },
+      "A": {
+        "out": "も",
+        "commit": true
+      },
+      "S": {
+        "out": "東",
+        "commit": true
+      },
+      "D": {
+        "out": ")",
+        "commit": true
+      },
+      "F": {
+        "out": "6",
+        "commit": true
+      },
+      "G": {
+        "out": "ら",
+        "commit": true
+      },
+      "H": {
+        "out": "原",
+        "commit": true
+      },
+      "J": {
+        "out": "戦",
+        "commit": true
+      },
+      "K": {
+        "out": "線",
+        "commit": true
+      },
+      "L": {
+        "out": "ソ",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "歳",
+        "commit": true
+      },
+      "Z": {
+        "out": "町",
+        "commit": true
+      },
+      "X": {
+        "out": "自",
+        "commit": true
+      },
+      "C": {
+        "out": "六",
+        "commit": true
+      },
+      "V": {
+        "out": "場",
+        "commit": true
+      },
+      "B": {
+        "out": "七",
+        "commit": true
+      },
+      "N": {
+        "out": "個",
+        "commit": true
+      },
+      "M": {
+        "out": "討",
+        "commit": true
+      },
+      "Comma": {
+        "out": "華",
+        "commit": true
+      },
+      "Period": {
+        "out": "浦",
+        "commit": true
+      },
+      "Slash": {
+        "out": "巻",
+        "commit": true
+      }
+    },
+    "f-O": {
+      "1": {
+        "out": "探",
+        "commit": true
+      },
+      "2": {
+        "out": "責",
+        "commit": true
+      },
+      "3": {
+        "out": "丘",
+        "commit": true
+      },
+      "4": {
+        "out": "恵",
+        "commit": true
+      },
+      "5": {
+        "out": "秘",
+        "commit": true
+      },
+      "7": {
+        "out": "遷",
+        "commit": true
+      },
+      "8": {
+        "out": "称",
+        "commit": true
+      },
+      "9": {
+        "out": "尼",
+        "commit": true
+      },
+      "0": {
+        "out": "慮",
+        "commit": true
+      },
+      "Q": {
+        "out": "島",
+        "commit": true
+      },
+      "W": {
+        "out": "百",
+        "commit": true
+      },
+      "E": {
+        "out": "手",
+        "commit": true
+      },
+      "R": {
+        "out": "発",
+        "commit": true
+      },
+      "T": {
+        "out": "和",
+        "commit": true
+      },
+      "Y": {
+        "out": "郎",
+        "commit": true
+      },
+      "U": {
+        "out": "急",
+        "commit": true
+      },
+      "I": {
+        "out": "ワ",
+        "commit": true
+      },
+      "O": {
+        "out": "費",
+        "commit": true
+      },
+      "P": {
+        "out": "解",
+        "commit": true
+      },
+      "A": {
+        "out": "お",
+        "commit": true
+      },
+      "S": {
+        "out": "生",
+        "commit": true
+      },
+      "D": {
+        "out": "十",
+        "commit": true
+      },
+      "F": {
+        "out": "学",
+        "commit": true
+      },
+      "G": {
+        "out": "高",
+        "commit": true
+      },
+      "H": {
+        "out": "駅",
+        "commit": true
+      },
+      "J": {
+        "out": "関",
+        "commit": true
+      },
+      "K": {
+        "out": "ダ",
+        "commit": true
+      },
+      "L": {
+        "out": "点",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "強",
+        "commit": true
+      },
+      "Z": {
+        "out": "所",
+        "commit": true
+      },
+      "X": {
+        "out": "議",
+        "commit": true
+      },
+      "C": {
+        "out": "経",
+        "commit": true
+      },
+      "V": {
+        "out": "ニ",
+        "commit": true
+      },
+      "B": {
+        "out": "住",
+        "commit": true
+      },
+      "N": {
+        "out": "医",
+        "commit": true
+      },
+      "M": {
+        "out": "史",
+        "commit": true
+      },
+      "Comma": {
+        "out": "許",
+        "commit": true
+      },
+      "Period": {
+        "out": "ユ",
+        "commit": true
+      },
+      "Slash": {
+        "out": "競",
+        "commit": true
+      }
+    },
+    "f-P": {
+      "1": {
+        "out": "象",
+        "commit": true
+      },
+      "2": {
+        "out": "漁",
+        "commit": true
+      },
+      "3": {
+        "out": "糖",
+        "commit": true
+      },
+      "4": {
+        "out": "固",
+        "commit": true
+      },
+      "5": {
+        "out": "押",
+        "commit": true
+      },
+      "7": {
+        "out": "宣",
+        "commit": true
+      },
+      "8": {
+        "out": "蒸",
+        "commit": true
+      },
+      "9": {
+        "out": "帳",
+        "commit": true
+      },
+      "0": {
+        "out": "累",
+        "commit": true
+      },
+      "Q": {
+        "out": "開",
+        "commit": true
+      },
+      "W": {
+        "out": "木",
+        "commit": true
+      },
+      "E": {
+        "out": "保",
+        "commit": true
+      },
+      "R": {
+        "out": "立",
+        "commit": true
+      },
+      "T": {
+        "out": "女",
+        "commit": true
+      },
+      "Y": {
+        "out": "談",
+        "commit": true
+      },
+      "U": {
+        "out": "験",
+        "commit": true
+      },
+      "I": {
+        "out": "送",
+        "commit": true
+      },
+      "O": {
+        "out": "ィ",
+        "commit": true
+      },
+      "P": {
+        "out": "募",
+        "commit": true
+      },
+      "A": {
+        "out": "定",
+        "commit": true
+      },
+      "S": {
+        "out": "ろ",
+        "commit": true
+      },
+      "D": {
+        "out": "リ",
+        "commit": true
+      },
+      "F": {
+        "out": "月",
+        "commit": true
+      },
+      "G": {
+        "out": "シ",
+        "commit": true
+      },
+      "H": {
+        "out": "物",
+        "commit": true
+      },
+      "J": {
+        "out": "男",
+        "commit": true
+      },
+      "K": {
+        "out": "橋",
+        "commit": true
+      },
+      "L": {
+        "out": "遇",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "係",
+        "commit": true
+      },
+      "Z": {
+        "out": "ほ",
+        "commit": true
+      },
+      "X": {
+        "out": "明",
+        "commit": true
+      },
+      "C": {
+        "out": "動",
+        "commit": true
+      },
+      "V": {
+        "out": "産",
+        "commit": true
+      },
+      "B": {
+        "out": "北",
+        "commit": true
+      },
+      "N": {
+        "out": "静",
+        "commit": true
+      },
+      "M": {
+        "out": "環",
+        "commit": true
+      },
+      "Comma": {
+        "out": "補",
+        "commit": true
+      },
+      "Period": {
+        "out": "冷",
+        "commit": true
+      },
+      "Slash": {
+        "out": "護",
+        "commit": true
+      }
+    },
+    "f-A": {
+      "1": {
+        "out": "ゎ",
+        "commit": true
+      },
+      "2": {
+        "out": "於",
+        "commit": true
+      },
+      "3": {
+        "out": "奇",
+        "commit": true
+      },
+      "4": {
+        "out": "巧",
+        "commit": true
+      },
+      "6": {
+        "out": "償",
+        "commit": true
+      },
+      "7": {
+        "out": "紅",
+        "commit": true
+      },
+      "8": {
+        "out": "舗",
+        "commit": true
+      },
+      "9": {
+        "out": "輪",
+        "commit": true
+      },
+      "0": {
+        "out": "則",
+        "commit": true
+      },
+      "Q": {
+        "out": "報",
+        "commit": true
+      },
+      "W": {
+        "out": "音",
+        "commit": true
+      },
+      "E": {
+        "out": "案",
+        "commit": true
+      },
+      "R": {
+        "out": "横",
+        "commit": true
+      },
+      "T": {
+        "out": "崎",
+        "commit": true
+      },
+      "Y": {
+        "out": "服",
+        "commit": true
+      },
+      "U": {
+        "out": "変",
+        "commit": true
+      },
+      "I": {
+        "out": "限",
+        "commit": true
+      },
+      "O": {
+        "out": "逆",
+        "commit": true
+      },
+      "P": {
+        "out": "令",
+        "commit": true
+      },
+      "A": {
+        "out": "種",
+        "commit": true
+      },
+      "S": {
+        "out": "宅",
+        "commit": true
+      },
+      "D": {
+        "out": "料",
+        "commit": true
+      },
+      "F": {
+        "out": "受",
+        "commit": true
+      },
+      "G": {
+        "out": "英",
+        "commit": true
+      },
+      "H": {
+        "out": "勢",
+        "commit": true
+      },
+      "J": {
+        "out": "輸",
+        "commit": true
+      },
+      "K": {
+        "out": "基",
+        "commit": true
+      },
+      "L": {
+        "out": "足",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "婦",
+        "commit": true
+      },
+      "Z": {
+        "out": "件",
+        "commit": true
+      },
+      "X": {
+        "out": "宮",
+        "commit": true
+      },
+      "C": {
+        "out": "局",
+        "commit": true
+      },
+      "V": {
+        "out": "向",
+        "commit": true
+      },
+      "B": {
+        "out": "割",
+        "commit": true
+      },
+      "N": {
+        "out": "億",
+        "commit": true
+      },
+      "M": {
+        "out": "色",
+        "commit": true
+      },
+      "Comma": {
+        "out": "左",
+        "commit": true
+      },
+      "Period": {
+        "out": "ぬ",
+        "commit": true
+      },
+      "Slash": {
+        "out": "根",
+        "commit": true
+      }
+    },
+    "f-S": {
+      "1": {
+        "out": "ゐ",
+        "commit": true
+      },
+      "2": {
+        "out": "汚",
+        "commit": true
+      },
+      "3": {
+        "out": "既",
+        "commit": true
+      },
+      "4": {
+        "out": "克",
+        "commit": true
+      },
+      "6": {
+        "out": "欧",
+        "commit": true
+      },
+      "7": {
+        "out": "傷",
+        "commit": true
+      },
+      "8": {
+        "out": "充",
+        "commit": true
+      },
+      "9": {
+        "out": "倒",
+        "commit": true
+      },
+      "0": {
+        "out": "存",
+        "commit": true
+      },
+      "Q": {
+        "out": "紙",
+        "commit": true
+      },
+      "W": {
+        "out": "王",
+        "commit": true
+      },
+      "E": {
+        "out": "曲",
+        "commit": true
+      },
+      "R": {
+        "out": "興",
+        "commit": true
+      },
+      "T": {
+        "out": "白",
+        "commit": true
+      },
+      "Y": {
+        "out": "声",
+        "commit": true
+      },
+      "U": {
+        "out": "審",
+        "commit": true
+      },
+      "I": {
+        "out": "研",
+        "commit": true
+      },
+      "O": {
+        "out": "企",
+        "commit": true
+      },
+      "P": {
+        "out": "違",
+        "commit": true
+      },
+      "A": {
+        "out": "岡",
+        "commit": true
+      },
+      "S": {
+        "out": "熟",
+        "commit": true
+      },
+      "D": {
+        "out": "土",
+        "commit": true
+      },
+      "F": {
+        "out": "予",
+        "commit": true
+      },
+      "G": {
+        "out": "ボ",
+        "commit": true
+      },
+      "H": {
+        "out": "必",
+        "commit": true
+      },
+      "J": {
+        "out": "形",
+        "commit": true
+      },
+      "K": {
+        "out": "好",
+        "commit": true
+      },
+      "L": {
+        "out": "草",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "段",
+        "commit": true
+      },
+      "Z": {
+        "out": "友",
+        "commit": true
+      },
+      "X": {
+        "out": "伊",
+        "commit": true
+      },
+      "C": {
+        "out": "頭",
+        "commit": true
+      },
+      "V": {
+        "out": "府",
+        "commit": true
+      },
+      "B": {
+        "out": "ぶ",
+        "commit": true
+      },
+      "N": {
+        "out": "録",
+        "commit": true
+      },
+      "M": {
+        "out": "貸",
+        "commit": true
+      },
+      "Comma": {
+        "out": "態",
+        "commit": true
+      },
+      "Period": {
+        "out": "展",
+        "commit": true
+      },
+      "Slash": {
+        "out": "様",
+        "commit": true
+      }
+    },
+    "f-D": {
+      "1": {
+        "out": "ゑ",
+        "commit": true
+      },
+      "2": {
+        "out": "乙",
+        "commit": true
+      },
+      "3": {
+        "out": "菊",
+        "commit": true
+      },
+      "4": {
+        "out": "懇",
+        "commit": true
+      },
+      "6": {
+        "out": "努",
+        "commit": true
+      },
+      "7": {
+        "out": "豪",
+        "commit": true
+      },
+      "8": {
+        "out": "喫",
+        "commit": true
+      },
+      "9": {
+        "out": "操",
+        "commit": true
+      },
+      "0": {
+        "out": "倍",
+        "commit": true
+      },
+      "Q": {
+        "out": "館",
+        "commit": true
+      },
+      "W": {
+        "out": "放",
+        "commit": true
+      },
+      "E": {
+        "out": "情",
+        "commit": true
+      },
+      "R": {
+        "out": "刺",
+        "commit": true
+      },
+      "T": {
+        "out": "ぐ",
+        "commit": true
+      },
+      "Y": {
+        "out": "任",
+        "commit": true
+      },
+      "U": {
+        "out": "改",
+        "commit": true
+      },
+      "I": {
+        "out": "労",
+        "commit": true
+      },
+      "O": {
+        "out": "精",
+        "commit": true
+      },
+      "P": {
+        "out": "装",
+        "commit": true
+      },
+      "A": {
+        "out": "結",
+        "commit": true
+      },
+      "S": {
+        "out": "待",
+        "commit": true
+      },
+      "D": {
+        "out": "活",
+        "commit": true
+      },
+      "F": {
+        "out": "切",
+        "commit": true
+      },
+      "G": {
+        "out": "加",
+        "commit": true
+      },
+      "H": {
+        "out": "講",
+        "commit": true
+      },
+      "J": {
+        "out": "助",
+        "commit": true
+      },
+      "K": {
+        "out": "味",
+        "commit": true
+      },
+      "L": {
+        "out": "築",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "衛",
+        "commit": true
+      },
+      "Z": {
+        "out": "卒",
+        "commit": true
+      },
+      "X": {
+        "out": "求",
+        "commit": true
+      },
+      "C": {
+        "out": "配",
+        "commit": true
+      },
+      "V": {
+        "out": "富",
+        "commit": true
+      },
+      "B": {
+        "out": "番",
+        "commit": true
+      },
+      "N": {
+        "out": "赤",
+        "commit": true
+      },
+      "M": {
+        "out": "販",
+        "commit": true
+      },
+      "Comma": {
+        "out": "花",
+        "commit": true
+      },
+      "Period": {
+        "out": "警",
+        "commit": true
+      },
+      "Slash": {
+        "out": "独",
+        "commit": true
+      }
+    },
+    "f-F": {
+      "2": {
+        "out": "穏",
+        "commit": true
+      },
+      "3": {
+        "out": "却",
+        "commit": true
+      },
+      "4": {
+        "out": "困",
+        "commit": true
+      },
+      "6": {
+        "out": "底",
+        "commit": true
+      },
+      "7": {
+        "out": "維",
+        "commit": true
+      },
+      "8": {
+        "out": "腕",
+        "commit": true
+      },
+      "9": {
+        "out": "柄",
+        "commit": true
+      },
+      "0": {
+        "out": "牛",
+        "commit": true
+      },
+      "Q": {
+        "out": "夜",
+        "commit": true
+      },
+      "W": {
+        "out": "々",
+        "commit": true
+      },
+      "E": {
+        "out": "引",
+        "commit": true
+      },
+      "R": {
+        "out": "側",
+        "commit": true
+      },
+      "T": {
+        "out": "官",
+        "commit": true
+      },
+      "Y": {
+        "out": "検",
+        "commit": true
+      },
+      "U": {
+        "out": "昇",
+        "commit": true
+      },
+      "I": {
+        "out": "統",
+        "commit": true
+      },
+      "O": {
+        "out": "ざ",
+        "commit": true
+      },
+      "P": {
+        "out": "然",
+        "commit": true
+      },
+      "A": {
+        "out": "進",
+        "commit": true
+      },
+      "S": {
+        "out": "取",
+        "commit": true
+      },
+      "D": {
+        "out": "ね",
+        "commit": true
+      },
+      "F": {
+        "out": "育",
+        "commit": true
+      },
+      "G": {
+        "out": "室",
+        "commit": true
+      },
+      "H": {
+        "out": "愛",
+        "commit": true
+      },
+      "K": {
+        "out": "宝",
+        "commit": true
+      },
+      "L": {
+        "out": "観",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "額",
+        "commit": true
+      },
+      "Z": {
+        "out": "初",
+        "commit": true
+      },
+      "X": {
+        "out": "技",
+        "commit": true
+      },
+      "C": {
+        "out": "黒",
+        "commit": true
+      },
+      "V": {
+        "out": "直",
+        "commit": true
+      },
+      "B": {
+        "out": "望",
+        "commit": true
+      },
+      "N": {
+        "out": "想",
+        "commit": true
+      },
+      "M": {
+        "out": "編",
+        "commit": true
+      },
+      "Comma": {
+        "out": "栄",
+        "commit": true
+      },
+      "Period": {
+        "out": "型",
+        "commit": true
+      },
+      "Slash": {
+        "out": "止",
+        "commit": true
+      }
+    },
+    "f-G": {
+      "3": {
+        "out": "享",
+        "commit": true
+      },
+      "4": {
+        "out": "昏",
+        "commit": true
+      },
+      "6": {
+        "out": "亜",
+        "commit": true
+      },
+      "7": {
+        "out": "脱",
+        "commit": true
+      },
+      "8": {
+        "out": "暴",
+        "commit": true
+      },
+      "9": {
+        "out": "魚",
+        "commit": true
+      },
+      "0": {
+        "out": "釈",
+        "commit": true
+      },
+      "Q": {
+        "out": "位",
+        "commit": true
+      },
+      "W": {
+        "out": "応",
+        "commit": true
+      },
+      "E": {
+        "out": "職",
+        "commit": true
+      },
+      "R": {
+        "out": "覚",
+        "commit": true
+      },
+      "T": {
+        "out": "球",
+        "commit": true
+      },
+      "Y": {
+        "out": "豊",
+        "commit": true
+      },
+      "U": {
+        "out": "芸",
+        "commit": true
+      },
+      "I": {
+        "out": "役",
+        "commit": true
+      },
+      "O": {
+        "out": "印",
+        "commit": true
+      },
+      "P": {
+        "out": "確",
+        "commit": true
+      },
+      "A": {
+        "out": "真",
+        "commit": true
+      },
+      "S": {
+        "out": "科",
+        "commit": true
+      },
+      "D": {
+        "out": "参",
+        "commit": true
+      },
+      "F": {
+        "out": "池",
+        "commit": true
+      },
+      "G": {
+        "out": "少",
+        "commit": true
+      },
+      "H": {
+        "out": "管",
+        "commit": true
+      },
+      "J": {
+        "out": "流",
+        "commit": true
+      },
+      "K": {
+        "out": "争",
+        "commit": true
+      },
+      "L": {
+        "out": "言",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "渋",
+        "commit": true
+      },
+      "Z": {
+        "out": "慣",
+        "commit": true
+      },
+      "X": {
+        "out": "写",
+        "commit": true
+      },
+      "C": {
+        "out": "院",
+        "commit": true
+      },
+      "V": {
+        "out": "倉",
+        "commit": true
+      },
+      "B": {
+        "out": "元",
+        "commit": true
+      },
+      "N": {
+        "out": "消",
+        "commit": true
+      },
+      "M": {
+        "out": "仕",
+        "commit": true
+      },
+      "Comma": {
+        "out": "ザ",
+        "commit": true
+      },
+      "Period": {
+        "out": "誰",
+        "commit": true
+      },
+      "Slash": {
+        "out": "堂",
+        "commit": true
+      }
+    },
+    "f-H": {
+      "1": {
+        "out": "盛",
+        "commit": true
+      },
+      "2": {
+        "out": "益",
+        "commit": true
+      },
+      "3": {
+        "out": "康",
+        "commit": true
+      },
+      "4": {
+        "out": "邦",
+        "commit": true
+      },
+      "5": {
+        "out": "衆",
+        "commit": true
+      },
+      "7": {
+        "out": "鼠",
+        "commit": true
+      },
+      "Q": {
+        "out": "給",
+        "commit": true
+      },
+      "W": {
+        "out": "分",
+        "commit": true
+      },
+      "E": {
+        "out": "7",
+        "commit": true
+      },
+      "R": {
+        "out": "き",
+        "commit": true
+      },
+      "T": {
+        "out": "上",
+        "commit": true
+      },
+      "Y": {
+        "out": "美",
+        "commit": true
+      },
+      "U": {
+        "out": "宿",
+        "commit": true
+      },
+      "I": {
+        "out": "セ",
+        "commit": true
+      },
+      "O": {
+        "out": "神",
+        "commit": true
+      },
+      "P": {
+        "out": "優",
+        "commit": true
+      },
+      "A": {
+        "out": "3",
+        "commit": true
+      },
+      "S": {
+        "out": "ー",
+        "commit": true
+      },
+      "D": {
+        "out": "い",
+        "commit": true
+      },
+      "F": {
+        "out": "。",
+        "commit": true
+      },
+      "G": {
+        "out": "で",
+        "commit": true
+      },
+      "H": {
+        "out": "要",
+        "commit": true
+      },
+      "J": {
+        "out": "連",
+        "commit": true
+      },
+      "K": {
+        "out": "デ",
+        "commit": true
+      },
+      "L": {
+        "out": "車",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "主",
+        "commit": true
+      },
+      "Z": {
+        "out": "行",
+        "commit": true
+      },
+      "X": {
+        "out": "通",
+        "commit": true
+      },
+      "C": {
+        "out": "だ",
+        "commit": true
+      },
+      "V": {
+        "out": "新",
+        "commit": true
+      },
+      "B": {
+        "out": "事",
+        "commit": true
+      },
+      "N": {
+        "out": "支",
+        "commit": true
+      },
+      "M": {
+        "out": "先",
+        "commit": true
+      },
+      "Comma": {
+        "out": "調",
+        "commit": true
+      },
+      "Period": {
+        "out": "組",
+        "commit": true
+      },
+      "Slash": {
+        "out": "銀",
+        "commit": true
+      }
+    },
+    "f-J": {
+      "1": {
+        "out": "革",
+        "commit": true
+      },
+      "2": {
+        "out": "援",
+        "commit": true
+      },
+      "3": {
+        "out": "徒",
+        "commit": true
+      },
+      "4": {
+        "out": "舞",
+        "commit": true
+      },
+      "5": {
+        "out": "節",
+        "commit": true
+      },
+      "7": {
+        "out": "曹",
+        "commit": true
+      },
+      "Q": {
+        "out": "員",
+        "commit": true
+      },
+      "W": {
+        "out": "よ",
+        "commit": true
+      },
+      "E": {
+        "out": "か",
+        "commit": true
+      },
+      "R": {
+        "out": "っ",
+        "commit": true
+      },
+      "T": {
+        "out": "く",
+        "commit": true
+      },
+      "Y": {
+        "out": "題",
+        "commit": true
+      },
+      "U": {
+        "out": "制",
+        "commit": true
+      },
+      "I": {
+        "out": "運",
+        "commit": true
+      },
+      "O": {
+        "out": "び",
+        "commit": true
+      },
+      "P": {
+        "out": "公",
+        "commit": true
+      },
+      "A": {
+        "out": "と",
+        "commit": true
+      },
+      "S": {
+        "out": "し",
+        "commit": true
+      },
+      "D": {
+        "out": "、",
+        "commit": true
+      },
+      "G": {
+        "out": "は",
+        "commit": true
+      },
+      "H": {
+        "out": "設",
+        "commit": true
+      },
+      "J": {
+        "out": "鉄",
+        "commit": true
+      },
+      "K": {
+        "out": "現",
+        "commit": true
+      },
+      "L": {
+        "out": "成",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "映",
+        "commit": true
+      },
+      "Z": {
+        "out": "ド",
+        "commit": true
+      },
+      "X": {
+        "out": "カ",
+        "commit": true
+      },
+      "C": {
+        "out": "り",
+        "commit": true
+      },
+      "V": {
+        "out": "」",
+        "commit": true
+      },
+      "B": {
+        "out": "田",
+        "commit": true
+      },
+      "N": {
+        "out": "協",
+        "commit": true
+      },
+      "M": {
+        "out": "多",
+        "commit": true
+      },
+      "Comma": {
+        "out": "混",
+        "commit": true
+      },
+      "Period": {
+        "out": "選",
+        "commit": true
+      },
+      "Slash": {
+        "out": "以",
+        "commit": true
+      }
+    },
+    "f-K": {
+      "1": {
+        "out": "突",
+        "commit": true
+      },
+      "2": {
+        "out": "周",
+        "commit": true
+      },
+      "3": {
+        "out": "景",
+        "commit": true
+      },
+      "4": {
+        "out": "雑",
+        "commit": true
+      },
+      "5": {
+        "out": "杉",
+        "commit": true
+      },
+      "7": {
+        "out": "奏",
+        "commit": true
+      },
+      "Q": {
+        "out": "ど",
+        "commit": true
+      },
+      "W": {
+        "out": "ル",
+        "commit": true
+      },
+      "E": {
+        "out": "(",
+        "commit": true
+      },
+      "R": {
+        "out": "日",
+        "commit": true
+      },
+      "T": {
+        "out": "8",
+        "commit": true
+      },
+      "Y": {
+        "out": "井",
+        "commit": true
+      },
+      "U": {
+        "out": "集",
+        "commit": true
+      },
+      "I": {
+        "out": "ツ",
+        "commit": true
+      },
+      "O": {
+        "out": "打",
+        "commit": true
+      },
+      "P": {
+        "out": "品",
+        "commit": true
+      },
+      "A": {
+        "out": "〇",
+        "commit": true
+      },
+      "S": {
+        "out": "た",
+        "commit": true
+      },
+      "D": {
+        "out": "の",
+        "commit": true
+      },
+      "F": {
+        "out": "0",
+        "commit": true
+      },
+      "G": {
+        "out": "に",
+        "commit": true
+      },
+      "H": {
+        "out": "水",
+        "commit": true
+      },
+      "J": {
+        "out": "教",
+        "commit": true
+      },
+      "K": {
+        "out": "エ",
+        "commit": true
+      },
+      "L": {
+        "out": "天",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "書",
+        "commit": true
+      },
+      "Z": {
+        "out": "円",
+        "commit": true
+      },
+      "X": {
+        "out": "社",
+        "commit": true
+      },
+      "C": {
+        "out": "—",
+        "commit": true
+      },
+      "V": {
+        "out": "9",
+        "commit": true
+      },
+      "B": {
+        "out": "会",
+        "commit": true
+      },
+      "N": {
+        "out": "用",
+        "commit": true
+      },
+      "M": {
+        "out": "商",
+        "commit": true
+      },
+      "Comma": {
+        "out": "ポ",
+        "commit": true
+      },
+      "Period": {
+        "out": "党",
+        "commit": true
+      },
+      "Slash": {
+        "out": "ヌ",
+        "commit": true
+      }
+    },
+    "f-L": {
+      "1": {
+        "out": "温",
+        "commit": true
+      },
+      "2": {
+        "out": "域",
+        "commit": true
+      },
+      "3": {
+        "out": "処",
+        "commit": true
+      },
+      "4": {
+        "out": "漢",
+        "commit": true
+      },
+      "5": {
+        "out": "肉",
+        "commit": true
+      },
+      "7": {
+        "out": "尊",
+        "commit": true
+      },
+      "Q": {
+        "out": "代",
+        "commit": true
+      },
+      "W": {
+        "out": "千",
+        "commit": true
+      },
+      "E": {
+        "out": "ト",
+        "commit": true
+      },
+      "R": {
+        "out": "国",
+        "commit": true
+      },
+      "T": {
+        "out": "え",
+        "commit": true
+      },
+      "Y": {
+        "out": "洋",
+        "commit": true
+      },
+      "U": {
+        "out": "安",
+        "commit": true
+      },
+      "I": {
+        "out": "特",
+        "commit": true
+      },
+      "O": {
+        "out": "勤",
+        "commit": true
+      },
+      "P": {
+        "out": "語",
+        "commit": true
+      },
+      "A": {
+        "out": "て",
+        "commit": true
+      },
+      "S": {
+        "out": "一",
+        "commit": true
+      },
+      "D": {
+        "out": "5",
+        "commit": true
+      },
+      "F": {
+        "out": "・",
+        "commit": true
+      },
+      "G": {
+        "out": "な",
+        "commit": true
+      },
+      "H": {
+        "out": "藤",
+        "commit": true
+      },
+      "J": {
+        "out": "力",
+        "commit": true
+      },
+      "K": {
+        "out": "他",
+        "commit": true
+      },
+      "L": {
+        "out": "世",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "可",
+        "commit": true
+      },
+      "Z": {
+        "out": "小",
+        "commit": true
+      },
+      "X": {
+        "out": "野",
+        "commit": true
+      },
+      "C": {
+        "out": "め",
+        "commit": true
+      },
+      "V": {
+        "out": "子",
+        "commit": true
+      },
+      "B": {
+        "out": "前",
+        "commit": true
+      },
+      "N": {
+        "out": "表",
+        "commit": true
+      },
+      "M": {
+        "out": "ハ",
+        "commit": true
+      },
+      "Comma": {
+        "out": "決",
+        "commit": true
+      },
+      "Period": {
+        "out": "択",
+        "commit": true
+      },
+      "Slash": {
+        "out": "営",
+        "commit": true
+      }
+    },
+    "f-Semicolon": {
+      "1": {
+        "out": "捕",
+        "commit": true
+      },
+      "2": {
+        "out": "荒",
+        "commit": true
+      },
+      "3": {
+        "out": "ぜ",
+        "commit": true
+      },
+      "4": {
+        "out": "緊",
+        "commit": true
+      },
+      "5": {
+        "out": "除",
+        "commit": true
+      },
+      "Q": {
+        "out": "レ",
+        "commit": true
+      },
+      "W": {
+        "out": "ア",
+        "commit": true
+      },
+      "E": {
+        "out": "れ",
+        "commit": true
+      },
+      "R": {
+        "out": "二",
+        "commit": true
+      },
+      "T": {
+        "out": "年",
+        "commit": true
+      },
+      "Y": {
+        "out": "実",
+        "commit": true
+      },
+      "U": {
+        "out": "画",
+        "commit": true
+      },
+      "I": {
+        "out": "谷",
+        "commit": true
+      },
+      "O": {
+        "out": "ャ",
+        "commit": true
+      },
+      "P": {
+        "out": "演",
+        "commit": true
+      },
+      "A": {
+        "out": "る",
+        "commit": true
+      },
+      "S": {
+        "out": "が",
+        "commit": true
+      },
+      "D": {
+        "out": "1",
+        "commit": true
+      },
+      "F": {
+        "out": "2",
+        "commit": true
+      },
+      "G": {
+        "out": "を",
+        "commit": true
+      },
+      "H": {
+        "out": "有",
+        "commit": true
+      },
+      "J": {
+        "out": "ベ",
+        "commit": true
+      },
+      "K": {
+        "out": "度",
+        "commit": true
+      },
+      "L": {
+        "out": "文",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "へ",
+        "commit": true
+      },
+      "Z": {
+        "out": "ジ",
+        "commit": true
+      },
+      "X": {
+        "out": "同",
+        "commit": true
+      },
+      "C": {
+        "out": "大",
+        "commit": true
+      },
+      "V": {
+        "out": "五",
+        "commit": true
+      },
+      "B": {
+        "out": "そ",
+        "commit": true
+      },
+      "N": {
+        "out": "正",
+        "commit": true
+      },
+      "M": {
+        "out": "交",
+        "commit": true
+      },
+      "Comma": {
+        "out": "ミ",
+        "commit": true
+      },
+      "Period": {
+        "out": "体",
+        "commit": true
+      },
+      "Slash": {
+        "out": "治",
+        "commit": true
+      }
+    },
+    "f-Z": {
+      "6": {
+        "out": "禁",
+        "commit": true
+      },
+      "7": {
+        "out": "絹",
+        "commit": true
+      },
+      "8": {
+        "out": "批",
+        "commit": true
+      },
+      "9": {
+        "out": "就",
+        "commit": true
+      },
+      "0": {
+        "out": "綱",
+        "commit": true
+      },
+      "Q": {
+        "out": "欠",
+        "commit": true
+      },
+      "W": {
+        "out": "財",
+        "commit": true
+      },
+      "E": {
+        "out": "従",
+        "commit": true
+      },
+      "R": {
+        "out": "適",
+        "commit": true
+      },
+      "T": {
+        "out": "母",
+        "commit": true
+      },
+      "Y": {
+        "out": "爆",
+        "commit": true
+      },
+      "U": {
+        "out": "陽",
+        "commit": true
+      },
+      "I": {
+        "out": "ァ",
+        "commit": true
+      },
+      "O": {
+        "out": "殺",
+        "commit": true
+      },
+      "P": {
+        "out": "券",
+        "commit": true
+      },
+      "A": {
+        "out": "ヒ",
+        "commit": true
+      },
+      "S": {
+        "out": "及",
+        "commit": true
+      },
+      "D": {
+        "out": "投",
+        "commit": true
+      },
+      "F": {
+        "out": "込",
+        "commit": true
+      },
+      "G": {
+        "out": "転",
+        "commit": true
+      },
+      "H": {
+        "out": "素",
+        "commit": true
+      },
+      "J": {
+        "out": "毛",
+        "commit": true
+      },
+      "K": {
+        "out": "等",
+        "commit": true
+      },
+      "L": {
+        "out": "板",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "伝",
+        "commit": true
+      },
+      "Z": {
+        "out": "ヨ",
+        "commit": true
+      },
+      "X": {
+        "out": "判",
+        "commit": true
+      },
+      "C": {
+        "out": "済",
+        "commit": true
+      },
+      "V": {
+        "out": "説",
+        "commit": true
+      },
+      "B": {
+        "out": "休",
+        "commit": true
+      },
+      "N": {
+        "out": "図",
+        "commit": true
+      },
+      "M": {
+        "out": "之",
+        "commit": true
+      },
+      "Comma": {
+        "out": "州",
+        "commit": true
+      },
+      "Period": {
+        "out": "例",
+        "commit": true
+      },
+      "Slash": {
+        "out": "字",
+        "commit": true
+      }
+    },
+    "f-X": {
+      "6": {
+        "out": "硝",
+        "commit": true
+      },
+      "7": {
+        "out": "被",
+        "commit": true
+      },
+      "8": {
+        "out": "慶",
+        "commit": true
+      },
+      "9": {
+        "out": "駐",
+        "commit": true
+      },
+      "0": {
+        "out": "潟",
+        "commit": true
+      },
+      "Q": {
+        "out": "夏",
+        "commit": true
+      },
+      "W": {
+        "out": "針",
+        "commit": true
+      },
+      "E": {
+        "out": "骨",
+        "commit": true
+      },
+      "R": {
+        "out": "類",
+        "commit": true
+      },
+      "T": {
+        "out": "奥",
+        "commit": true
+      },
+      "Y": {
+        "out": "仲",
+        "commit": true
+      },
+      "U": {
+        "out": "構",
+        "commit": true
+      },
+      "I": {
+        "out": "導",
+        "commit": true
+      },
+      "O": {
+        "out": "負",
+        "commit": true
+      },
+      "P": {
+        "out": "悪",
+        "commit": true
+      },
+      "A": {
+        "out": "江",
+        "commit": true
+      },
+      "S": {
+        "out": "久",
+        "commit": true
+      },
+      "D": {
+        "out": "義",
+        "commit": true
+      },
+      "F": {
+        "out": "沢",
+        "commit": true
+      },
+      "G": {
+        "out": "空",
+        "commit": true
+      },
+      "H": {
+        "out": "兵",
+        "commit": true
+      },
+      "J": {
+        "out": "永",
+        "commit": true
+      },
+      "K": {
+        "out": "浅",
+        "commit": true
+      },
+      "L": {
+        "out": "客",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "庭",
+        "commit": true
+      },
+      "Z": {
+        "out": "誤",
+        "commit": true
+      },
+      "X": {
+        "out": "規",
+        "commit": true
+      },
+      "C": {
+        "out": "吉",
+        "commit": true
+      },
+      "V": {
+        "out": "週",
+        "commit": true
+      },
+      "B": {
+        "out": "省",
+        "commit": true
+      },
+      "N": {
+        "out": "挙",
+        "commit": true
+      },
+      "M": {
+        "out": "末",
+        "commit": true
+      },
+      "Comma": {
+        "out": "払",
+        "commit": true
+      },
+      "Period": {
+        "out": "満",
+        "commit": true
+      },
+      "Slash": {
+        "out": "材",
+        "commit": true
+      }
+    },
+    "f-C": {
+      "6": {
+        "out": "樹",
+        "commit": true
+      },
+      "7": {
+        "out": "源",
+        "commit": true
+      },
+      "8": {
+        "out": "渉",
+        "commit": true
+      },
+      "9": {
+        "out": "揮",
+        "commit": true
+      },
+      "0": {
+        "out": "創",
+        "commit": true
+      },
+      "Q": {
+        "out": "彼",
+        "commit": true
+      },
+      "W": {
+        "out": "裏",
+        "commit": true
+      },
+      "E": {
+        "out": "厚",
+        "commit": true
+      },
+      "R": {
+        "out": "御",
+        "commit": true
+      },
+      "T": {
+        "out": "因",
+        "commit": true
+      },
+      "Y": {
+        "out": "茶",
+        "commit": true
+      },
+      "U": {
+        "out": "旅",
+        "commit": true
+      },
+      "I": {
+        "out": "認",
+        "commit": true
+      },
+      "O": {
+        "out": "何",
+        "commit": true
+      },
+      "P": {
+        "out": "秋",
+        "commit": true
+      },
+      "A": {
+        "out": "別",
+        "commit": true
+      },
+      "S": {
+        "out": "蔵",
+        "commit": true
+      },
+      "D": {
+        "out": "算",
+        "commit": true
+      },
+      "F": {
+        "out": "軍",
+        "commit": true
+      },
+      "G": {
+        "out": "性",
+        "commit": true
+      },
+      "H": {
+        "out": "専",
+        "commit": true
+      },
+      "J": {
+        "out": "申",
+        "commit": true
+      },
+      "K": {
+        "out": "頃",
+        "commit": true
+      },
+      "L": {
+        "out": "師",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "課",
+        "commit": true
+      },
+      "Z": {
+        "out": "証",
+        "commit": true
+      },
+      "X": {
+        "out": "感",
+        "commit": true
+      },
+      "C": {
+        "out": "ゆ",
+        "commit": true
+      },
+      "V": {
+        "out": "号",
+        "commit": true
+      },
+      "B": {
+        "out": "央",
+        "commit": true
+      },
+      "N": {
+        "out": "険",
+        "commit": true
+      },
+      "M": {
+        "out": "ぼ",
+        "commit": true
+      },
+      "Comma": {
+        "out": "乗",
+        "commit": true
+      },
+      "Period": {
+        "out": "津",
+        "commit": true
+      },
+      "Slash": {
+        "out": "過",
+        "commit": true
+      }
+    },
+    "f-V": {
+      "6": {
+        "out": "句",
+        "commit": true
+      },
+      "7": {
+        "out": "願",
+        "commit": true
+      },
+      "8": {
+        "out": "竜",
+        "commit": true
+      },
+      "9": {
+        "out": "丹",
+        "commit": true
+      },
+      "0": {
+        "out": "背",
+        "commit": true
+      },
+      "Q": {
+        "out": "妻",
+        "commit": true
+      },
+      "W": {
+        "out": "居",
+        "commit": true
+      },
+      "E": {
+        "out": "顔",
+        "commit": true
+      },
+      "R": {
+        "out": "宇",
+        "commit": true
+      },
+      "T": {
+        "out": "酒",
+        "commit": true
+      },
+      "Y": {
+        "out": "率",
+        "commit": true
+      },
+      "U": {
+        "out": "施",
+        "commit": true
+      },
+      "I": {
+        "out": "健",
+        "commit": true
+      },
+      "O": {
+        "out": "履",
+        "commit": true
+      },
+      "P": {
+        "out": "非",
+        "commit": true
+      },
+      "A": {
+        "out": "考",
+        "commit": true
+      },
+      "S": {
+        "out": "早",
+        "commit": true
+      },
+      "D": {
+        "out": "半",
+        "commit": true
+      },
+      "F": {
+        "out": "青",
+        "commit": true
+      },
+      "G": {
+        "out": "使",
+        "commit": true
+      },
+      "H": {
+        "out": "親",
+        "commit": true
+      },
+      "J": {
+        "out": "袋",
+        "commit": true
+      },
+      "K": {
+        "out": "落",
+        "commit": true
+      },
+      "L": {
+        "out": "税",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "着",
+        "commit": true
+      },
+      "Z": {
+        "out": "含",
+        "commit": true
+      },
+      "X": {
+        "out": "値",
+        "commit": true
+      },
+      "C": {
+        "out": "器",
+        "commit": true
+      },
+      "V": {
+        "out": "葉",
+        "commit": true
+      },
+      "B": {
+        "out": "福",
+        "commit": true
+      },
+      "N": {
+        "out": "ゼ",
+        "commit": true
+      },
+      "M": {
+        "out": "街",
+        "commit": true
+      },
+      "Comma": {
+        "out": "庫",
+        "commit": true
+      },
+      "Period": {
+        "out": "準",
+        "commit": true
+      },
+      "Slash": {
+        "out": "諸",
+        "commit": true
+      }
+    },
+    "f-B": {
+      "6": {
+        "out": "礎",
+        "commit": true
+      },
+      "7": {
+        "out": "臨",
+        "commit": true
+      },
+      "8": {
+        "out": "併",
+        "commit": true
+      },
+      "9": {
+        "out": "鮮",
+        "commit": true
+      },
+      "0": {
+        "out": "皮",
+        "commit": true
+      },
+      "Q": {
+        "out": "善",
+        "commit": true
+      },
+      "W": {
+        "out": "差",
+        "commit": true
+      },
+      "E": {
+        "out": "量",
+        "commit": true
+      },
+      "R": {
+        "out": "推",
+        "commit": true
+      },
+      "T": {
+        "out": "伸",
+        "commit": true
+      },
+      "Y": {
+        "out": "比",
+        "commit": true
+      },
+      "U": {
+        "out": "曜",
+        "commit": true
+      },
+      "I": {
+        "out": "尾",
+        "commit": true
+      },
+      "O": {
+        "out": "般",
+        "commit": true
+      },
+      "P": {
+        "out": "便",
+        "commit": true
+      },
+      "A": {
+        "out": "権",
+        "commit": true
+      },
+      "S": {
+        "out": "造",
+        "commit": true
+      },
+      "D": {
+        "out": "県",
+        "commit": true
+      },
+      "F": {
+        "out": "清",
+        "commit": true
+      },
+      "G": {
+        "out": "級",
+        "commit": true
+      },
+      "H": {
+        "out": "寮",
+        "commit": true
+      },
+      "J": {
+        "out": "良",
+        "commit": true
+      },
+      "K": {
+        "out": "命",
+        "commit": true
+      },
+      "L": {
+        "out": "飛",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "坂",
+        "commit": true
+      },
+      "Z": {
+        "out": "%",
+        "commit": true
+      },
+      "X": {
+        "out": "ギ",
+        "commit": true
+      },
+      "C": {
+        "out": "照",
+        "commit": true
+      },
+      "V": {
+        "out": "派",
+        "commit": true
+      },
+      "B": {
+        "out": "毎",
+        "commit": true
+      },
+      "N": {
+        "out": "波",
+        "commit": true
+      },
+      "M": {
+        "out": "免",
+        "commit": true
+      },
+      "Comma": {
+        "out": "状",
+        "commit": true
+      },
+      "Period": {
+        "out": "遊",
+        "commit": true
+      },
+      "Slash": {
+        "out": "単",
+        "commit": true
+      }
+    },
+    "f-N": {
+      "1": {
+        "out": "依",
+        "commit": true
+      },
+      "2": {
+        "out": "織",
+        "commit": true
+      },
+      "3": {
+        "out": "譲",
+        "commit": true
+      },
+      "4": {
+        "out": "激",
+        "commit": true
+      },
+      "5": {
+        "out": "測",
+        "commit": true
+      },
+      "Q": {
+        "out": "相",
+        "commit": true
+      },
+      "W": {
+        "out": "付",
+        "commit": true
+      },
+      "E": {
+        "out": "内",
+        "commit": true
+      },
+      "R": {
+        "out": "九",
+        "commit": true
+      },
+      "T": {
+        "out": "サ",
+        "commit": true
+      },
+      "Y": {
+        "out": "昔",
+        "commit": true
+      },
+      "U": {
+        "out": "遠",
+        "commit": true
+      },
+      "I": {
+        "out": "序",
+        "commit": true
+      },
+      "O": {
+        "out": "耳",
+        "commit": true
+      },
+      "P": {
+        "out": "示",
+        "commit": true
+      },
+      "A": {
+        "out": "ッ",
+        "commit": true
+      },
+      "S": {
+        "out": "ロ",
+        "commit": true
+      },
+      "D": {
+        "out": "ん",
+        "commit": true
+      },
+      "F": {
+        "out": "け",
+        "commit": true
+      },
+      "G": {
+        "out": "業",
+        "commit": true
+      },
+      "H": {
+        "out": "ホ",
+        "commit": true
+      },
+      "J": {
+        "out": "私",
+        "commit": true
+      },
+      "K": {
+        "out": "村",
+        "commit": true
+      },
+      "L": {
+        "out": "ノ",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "近",
+        "commit": true
+      },
+      "Z": {
+        "out": "海",
+        "commit": true
+      },
+      "X": {
+        "out": "当",
+        "commit": true
+      },
+      "C": {
+        "out": "不",
+        "commit": true
+      },
+      "V": {
+        "out": "委",
+        "commit": true
+      },
+      "B": {
+        "out": "気",
+        "commit": true
+      },
+      "N": {
+        "out": "ヤ",
+        "commit": true
+      },
+      "M": {
+        "out": "再",
+        "commit": true
+      },
+      "Comma": {
+        "out": "団",
+        "commit": true
+      },
+      "Period": {
+        "out": "戸",
+        "commit": true
+      },
+      "Slash": {
+        "out": "身",
+        "commit": true
+      }
+    },
+    "f-M": {
+      "1": {
+        "out": "繊",
+        "commit": true
+      },
+      "2": {
+        "out": "父",
+        "commit": true
+      },
+      "3": {
+        "out": "ヘ",
+        "commit": true
+      },
+      "4": {
+        "out": "干",
+        "commit": true
+      },
+      "5": {
+        "out": "血",
+        "commit": true
+      },
+      "Q": {
+        "out": "家",
+        "commit": true
+      },
+      "W": {
+        "out": "プ",
+        "commit": true
+      },
+      "E": {
+        "out": "工",
+        "commit": true
+      },
+      "R": {
+        "out": "名",
+        "commit": true
+      },
+      "T": {
+        "out": "建",
+        "commit": true
+      },
+      "Y": {
+        "out": "短",
+        "commit": true
+      },
+      "U": {
+        "out": "ォ",
+        "commit": true
+      },
+      "I": {
+        "out": "振",
+        "commit": true
+      },
+      "O": {
+        "out": "授",
+        "commit": true
+      },
+      "P": {
+        "out": "即",
+        "commit": true
+      },
+      "A": {
+        "out": "人",
+        "commit": true
+      },
+      "S": {
+        "out": "ク",
+        "commit": true
+      },
+      "D": {
+        "out": "ま",
+        "commit": true
+      },
+      "F": {
+        "out": "イ",
+        "commit": true
+      },
+      "G": {
+        "out": "時",
+        "commit": true
+      },
+      "H": {
+        "out": "共",
+        "commit": true
+      },
+      "J": {
+        "out": "ゴ",
+        "commit": true
+      },
+      "K": {
+        "out": "ガ",
+        "commit": true
+      },
+      "L": {
+        "out": "完",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "外",
+        "commit": true
+      },
+      "Z": {
+        "out": "道",
+        "commit": true
+      },
+      "X": {
+        "out": "理",
+        "commit": true
+      },
+      "C": {
+        "out": "合",
+        "commit": true
+      },
+      "V": {
+        "out": "化",
+        "commit": true
+      },
+      "B": {
+        "out": "売",
+        "commit": true
+      },
+      "N": {
+        "out": "心",
+        "commit": true
+      },
+      "M": {
+        "out": "ネ",
+        "commit": true
+      },
+      "Comma": {
+        "out": "計",
+        "commit": true
+      },
+      "Period": {
+        "out": "ひ",
+        "commit": true
+      },
+      "Slash": {
+        "out": "ピ",
+        "commit": true
+      }
+    },
+    "f-Comma": {
+      "1": {
+        "out": "借",
+        "commit": true
+      },
+      "2": {
+        "out": "枚",
+        "commit": true
+      },
+      "3": {
+        "out": "模",
+        "commit": true
+      },
+      "4": {
+        "out": "彦",
+        "commit": true
+      },
+      "5": {
+        "out": "散",
+        "commit": true
+      },
+      "Q": {
+        "out": "的",
+        "commit": true
+      },
+      "W": {
+        "out": "ば",
+        "commit": true
+      },
+      "E": {
+        "out": "八",
+        "commit": true
+      },
+      "R": {
+        "out": "川",
+        "commit": true
+      },
+      "T": {
+        "out": "パ",
+        "commit": true
+      },
+      "Y": {
+        "out": "岩",
+        "commit": true
+      },
+      "U": {
+        "out": "将",
+        "commit": true
+      },
+      "I": {
+        "out": "練",
+        "commit": true
+      },
+      "O": {
+        "out": "版",
+        "commit": true
+      },
+      "P": {
+        "out": "難",
+        "commit": true
+      },
+      "A": {
+        "out": "三",
+        "commit": true
+      },
+      "S": {
+        "out": "万",
+        "commit": true
+      },
+      "D": {
+        "out": "ン",
+        "commit": true
+      },
+      "F": {
+        "out": "す",
+        "commit": true
+      },
+      "G": {
+        "out": "「",
+        "commit": true
+      },
+      "H": {
+        "out": "ブ",
+        "commit": true
+      },
+      "J": {
+        "out": "来",
+        "commit": true
+      },
+      "K": {
+        "out": "製",
+        "commit": true
+      },
+      "L": {
+        "out": "重",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "米",
+        "commit": true
+      },
+      "Z": {
+        "out": "ず",
+        "commit": true
+      },
+      "X": {
+        "out": "メ",
+        "commit": true
+      },
+      "C": {
+        "out": "面",
+        "commit": true
+      },
+      "V": {
+        "out": "ビ",
+        "commit": true
+      },
+      "B": {
+        "out": "下",
+        "commit": true
+      },
+      "N": {
+        "out": "界",
+        "commit": true
+      },
+      "M": {
+        "out": "〜",
+        "commit": true
+      },
+      "Comma": {
+        "out": "夫",
+        "commit": true
+      },
+      "Period": {
+        "out": "ょ",
+        "commit": true
+      },
+      "Slash": {
+        "out": "勝",
+        "commit": true
+      }
+    },
+    "f-Period": {
+      "1": {
+        "out": "須",
+        "commit": true
+      },
+      "2": {
+        "out": "乱",
+        "commit": true
+      },
+      "3": {
+        "out": "降",
+        "commit": true
+      },
+      "4": {
+        "out": "均",
+        "commit": true
+      },
+      "5": {
+        "out": "笑",
+        "commit": true
+      },
+      "Q": {
+        "out": "対",
+        "commit": true
+      },
+      "W": {
+        "out": "ュ",
+        "commit": true
+      },
+      "E": {
+        "out": "テ",
+        "commit": true
+      },
+      "R": {
+        "out": "機",
+        "commit": true
+      },
+      "T": {
+        "out": "第",
+        "commit": true
+      },
+      "Y": {
+        "out": "巨",
+        "commit": true
+      },
+      "U": {
+        "out": "ぞ",
+        "commit": true
+      },
+      "I": {
+        "out": "念",
+        "commit": true
+      },
+      "O": {
+        "out": "効",
+        "commit": true
+      },
+      "P": {
+        "out": "普",
+        "commit": true
+      },
+      "A": {
+        "out": "京",
+        "commit": true
+      },
+      "S": {
+        "out": "方",
+        "commit": true
+      },
+      "D": {
+        "out": "つ",
+        "commit": true
+      },
+      "F": {
+        "out": "電",
+        "commit": true
+      },
+      "G": {
+        "out": "長",
+        "commit": true
+      },
+      "H": {
+        "out": "平",
+        "commit": true
+      },
+      "J": {
+        "out": "信",
+        "commit": true
+      },
+      "K": {
+        "out": "校",
+        "commit": true
+      },
+      "L": {
+        "out": "約",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "ョ",
+        "commit": true
+      },
+      "Z": {
+        "out": "西",
+        "commit": true
+      },
+      "X": {
+        "out": "ウ",
+        "commit": true
+      },
+      "C": {
+        "out": "政",
+        "commit": true
+      },
+      "V": {
+        "out": "目",
+        "commit": true
+      },
+      "B": {
+        "out": "都",
+        "commit": true
+      },
+      "N": {
+        "out": "意",
+        "commit": true
+      },
+      "M": {
+        "out": "口",
+        "commit": true
+      },
+      "Comma": {
+        "out": "食",
+        "commit": true
+      },
+      "Period": {
+        "out": "価",
+        "commit": true
+      },
+      "Slash": {
+        "out": "反",
+        "commit": true
+      }
+    },
+    "f-Slash": {
+      "1": {
+        "out": "訳",
+        "commit": true
+      },
+      "2": {
+        "out": "香",
+        "commit": true
+      },
+      "3": {
+        "out": "走",
+        "commit": true
+      },
+      "4": {
+        "out": "又",
+        "commit": true
+      },
+      "5": {
+        "out": "弁",
+        "commit": true
+      },
+      "Q": {
+        "out": "歴",
+        "commit": true
+      },
+      "W": {
+        "out": "作",
+        "commit": true
+      },
+      "E": {
+        "out": "見",
+        "commit": true
+      },
+      "R": {
+        "out": "チ",
+        "commit": true
+      },
+      "T": {
+        "out": "入",
+        "commit": true
+      },
+      "Y": {
+        "out": "敗",
+        "commit": true
+      },
+      "U": {
+        "out": "塚",
+        "commit": true
+      },
+      "I": {
+        "out": "働",
+        "commit": true
+      },
+      "O": {
+        "out": "視",
+        "commit": true
+      },
+      "P": {
+        "out": "辺",
+        "commit": true
+      },
+      "A": {
+        "out": "ち",
+        "commit": true
+      },
+      "S": {
+        "out": "フ",
+        "commit": true
+      },
+      "D": {
+        "out": "四",
+        "commit": true
+      },
+      "F": {
+        "out": "地",
+        "commit": true
+      },
+      "G": {
+        "out": "み",
+        "commit": true
+      },
+      "H": {
+        "out": "楽",
+        "commit": true
+      },
+      "J": {
+        "out": "午",
+        "commit": true
+      },
+      "K": {
+        "out": "ご",
+        "commit": true
+      },
+      "L": {
+        "out": "各",
+        "commit": true
+      },
+      "Semicolon": {
+        "out": "光",
+        "commit": true
+      },
+      "Z": {
+        "out": "げ",
+        "commit": true
+      },
+      "X": {
+        "out": "グ",
+        "commit": true
+      },
+      "C": {
+        "out": "オ",
+        "commit": true
+      },
+      "V": {
+        "out": "市",
+        "commit": true
+      },
+      "B": {
+        "out": "株",
+        "commit": true
+      },
+      "N": {
+        "out": "今",
+        "commit": true
+      },
+      "M": {
+        "out": "台",
+        "commit": true
+      },
+      "Comma": {
+        "out": "総",
+        "commit": true
+      },
+      "Period": {
+        "out": "与",
+        "commit": true
+      },
+      "Slash": {
+        "out": "ズ",
+        "commit": true
+      }
+    }
+  }
+}

@@ -10,18 +10,51 @@ import InputMethodKit
 //
 // 確定の進め方（読みの抱え方、キーの意味、面と絞り込み、モード）は
 // 確定モデル（DeterminationModel）の領分で、本体は口越しにだけ触る。
-// 現在のモデルは純風モデル（JunpuModel）。設計は
-// ime/MODEL-INTERFACE-DESIGN.md、段取りは ime/ARCHITECTURE.md。
+// モデルは UserDefaults の determinationModel キーで切り替える
+// （未設定・"junpu"＝純風モデル、"mamakaze"＝儘風モデル。第C段 C6）。
+// コントローラ生成時に読むため、反映は入力ソースを選び直した時。
+// 設計は ime/MODEL-INTERFACE-DESIGN.md、段取りは ime/ARCHITECTURE.md。
 
 @objc(GifuInputController)
 class GifuInputController: IMKInputController, ModelServices {
 
-    // 確定モデル（純風モデル）。本体はこの口越しにだけ確定を進める
-    private lazy var model: JunpuModel = {
-        let m = JunpuModel()
+    // 確定モデル。本体はこの口越しにだけ確定を進める
+    private lazy var model: DeterminationModel = {
+        let m = Self.makeModel()
         m.services = self
         return m
     }()
+
+    /// UserDefaults の determinationModel からモデルを作る
+    private static func makeModel() -> DeterminationModel {
+        if UserDefaults.standard.string(forKey: "determinationModel") == "mamakaze" {
+            return MamakazeModel()
+        }
+        return JunpuModel()
+    }
+
+    /// 確定モデルのライブ切り替え（設定画面スタック20用）。
+    /// defaults の値と現在のモデルの種別が食い違い、現在のモデルが
+    /// 素の状態（未確定・面なし）の時だけ差し替える。未確定や面が
+    /// ある間は差し替えず、次の activate の機会に持ち越す
+    /// （SETTINGS-WINDOW-DESIGN.md 5節の作法）
+    func syncDeterminationModel() {
+        let wantMamakaze = UserDefaults.standard.string(forKey: "determinationModel") == "mamakaze"
+        guard wantMamakaze != (model is MamakazeModel) else { return }
+        guard model.isIdle else { return }
+        if let client = self.client() {
+            execute(model.deactivate(), client: client)
+        }
+        let m = Self.makeModel()
+        m.services = self
+        model = m
+        model.activate()
+    }
+
+    /// 「情報」タブに出す辞書の要約（いまのキー配置の辞書）
+    static func dictionarySummary() -> String {
+        "\(dictionaryName)：\(readingsByKanji.count)字・\(dictionary.count)読み"
+    }
 
     // MARK: - 本体の状態（表示とキャレット追随）
 
@@ -216,6 +249,7 @@ class GifuInputController: IMKInputController, ModelServices {
 
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
+        syncDeterminationModel()
         model.activate()
         syncKeyLayout()
         if let client = sender as? IMKTextInput {
@@ -232,7 +266,12 @@ class GifuInputController: IMKInputController, ModelServices {
     }
 
     override func deactivateServer(_ sender: Any!) {
-        _ = model.deactivate()
+        // モデルの後片付けの指示（儘風モデルの flush 分など）を実行する
+        // （第C段 C6。純風モデルは常に空を返す）
+        let instructions = model.deactivate()
+        if let client = sender as? IMKTextInput {
+            execute(instructions, client: client)
+        }
         panelAnchorRect = nil
         panelAnchorIsReal = false
         panelSession += 1
@@ -242,6 +281,155 @@ class GifuInputController: IMKInputController, ModelServices {
         seedCaretBundle = nil
         faceWindow.hide()
         super.deactivateServer(sender)
+    }
+
+    // MARK: - 入力メニュー（設定の切り替え。詩風 0.3 への積み）
+
+    /// 入力メニュー（メニューバーの入力ソースのプルダウン）に出す
+    /// 擬風の項目。IMK がメニューを描くたびに呼ぶので、その時点の
+    /// UserDefaults を読んで現在値にチェックを付ける。
+    /// いままでターミナルの defaults コマンドで切り替えていた設定
+    /// （kanaEngine／keyLayout／shirabePanel）をここで選べるようにする。
+    /// パネル全体の表示（panelVisible）は 0.3 の積みで追加した
+    override func menu() -> NSMenu! {
+        let d = UserDefaults.standard
+        let menu = NSMenu()
+        let engine = d.string(forKey: "kanaEngine") == "shirabe" ? "shirabe" : "romaji"
+        menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
+                                      action: #selector(GifuInputController.selectKanaEngine(_:)),
+                                      value: "romaji", checked: engine == "romaji"))
+        menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ）",
+                                      action: #selector(GifuInputController.selectKanaEngine(_:)),
+                                      value: "shirabe", checked: engine == "shirabe"))
+        menu.addItem(NSMenuItem.separator())
+        let layout = d.string(forKey: "keyLayout") == "40" ? "40" : "30"
+        menu.addItem(settingsMenuItem(title: "キー配置：30キー",
+                                      action: #selector(GifuInputController.selectKeyLayout(_:)),
+                                      value: "30", checked: layout == "30"))
+        menu.addItem(settingsMenuItem(title: "キー配置：40キー",
+                                      action: #selector(GifuInputController.selectKeyLayout(_:)),
+                                      value: "40", checked: layout == "40"))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(settingsMenuItem(title: "調パネルを表示",
+                                      action: #selector(GifuInputController.toggleShirabePanel(_:)),
+                                      value: nil, checked: d.bool(forKey: "shirabePanel")))
+        // パネル全体の表示マスター（詩風0.3への積み）。オフの間は
+        // 面・特殊鍵盤・JSON 配列の面・ガイド面・調パネルのどれも
+        // 出さない（入力そのものは止めない）。未設定時は表示する
+        menu.addItem(settingsMenuItem(title: "パネルを表示",
+                                      action: #selector(GifuInputController.togglePanelVisible(_:)),
+                                      value: nil, checked: SettingsModel.panelVisible(in: d)))
+        // 儘風モデルの時だけ、その固有設定（AZIK の切り替えと
+        // my.rule の再読み込み）も出す（第C段 C6）
+        if model is MamakazeModel {
+            menu.addItem(NSMenuItem.separator())
+            menu.addItem(settingsMenuItem(title: "AZIK ルールを使う",
+                                          action: #selector(GifuInputController.toggleAzik(_:)),
+                                          value: nil, checked: d.bool(forKey: "mamakaze.azikEnabled")))
+            let reloadItem = NSMenuItem(title: "my.rule を再読み込み",
+                                        action: #selector(GifuInputController.reloadModelResources(_:)),
+                                        keyEquivalent: "")
+            reloadItem.target = self
+            menu.addItem(reloadItem)
+        }
+        // 設定画面を開く項目（スタック20。文字列は「設定」だけ、
+        // という本人の決定 2026-12-23）。既存のその場の切り替え項目は
+        // 住み分けの最終形が未決（設計メモ未決事項2）なので残す
+        menu.addItem(NSMenuItem.separator())
+        let settingsItem = NSMenuItem(title: "設定",
+                                      action: #selector(GifuInputController.openSettings(_:)),
+                                      keyEquivalent: "")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+        return menu
+    }
+
+    /// 設定画面を開く（ウィンドウはプロセス共有の1つだけ。
+    /// 変更の反映は既存の同期経路へ寄せる）
+    @objc func openSettings(_ sender: NSMenuItem) {
+        SettingsWindowController.shared.show(
+            onSettingsChanged: { [weak self] in
+                guard let self else { return }
+                self.syncDeterminationModel()
+                self.model.activate()
+                self.syncKeyLayout()
+                if let client = self.client() {
+                    self.renderPanelOnly(client: client)
+                }
+            },
+            reloadRules: { [weak self] in
+                self?.model.reloadModelResources()
+            },
+            dictionaryInfo: {
+                GifuInputController.dictionarySummary()
+            })
+    }
+
+    /// 設定メニューの項目を1つ作る（宛先は自分自身、選択値は
+    /// representedObject に持たせる）
+    private func settingsMenuItem(title: String, action: Selector, value: String?, checked: Bool) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = self
+        item.representedObject = value
+        item.state = checked ? .on : .off
+        return item
+    }
+
+    /// かな入力エンジンの切り替え。UserDefaults を書き換え、モデルの
+    /// 既存の同期経路（activate → syncEngineKind）で合わせる。
+    /// 未確定や面がある間は差し替わらず、次の素の打鍵で切り替わる
+    /// （defaults コマンドで書き換えた時と同じ作法）
+    @objc func selectKanaEngine(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String else { return }
+        UserDefaults.standard.set(value, forKey: "kanaEngine")
+        model.activate()
+    }
+
+    /// キー配置の切り替え。UserDefaults を書き換え、本体の既存の
+    /// 同期経路（syncKeyLayout）で合わせる。切り替え自体はモデルの
+    /// isIdle の時だけ起きる（従来どおり）
+    @objc func selectKeyLayout(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String else { return }
+        UserDefaults.standard.set(value, forKey: "keyLayout")
+        syncKeyLayout()
+    }
+
+    /// 調パネルの表示トグル。書き換えたら今の入力先でパネルだけを
+    /// 描き直して即座に反映する（面が出ている間はそちらに譲る。
+    /// 書き換え自体は調の Q キーのトグルと同じ）
+    @objc func toggleShirabePanel(_ sender: NSMenuItem) {
+        let d = UserDefaults.standard
+        d.set(!d.bool(forKey: "shirabePanel"), forKey: "shirabePanel")
+        if let client = self.client() {
+            renderPanelOnly(client: client)
+        }
+    }
+
+    /// パネル全体の表示トグル（詩風0.3への積み）。UserDefaults の
+    /// panelVisible（未設定時は true）を書き換え、render で即座に
+    /// 反映する：表示中なら閉じ、オンに戻せば要求中の面や調パネルが
+    /// その場で出る。オフの間も入力そのものは通常どおり動く。
+    /// 調パネルは shirabePanel との AND で出る（そちらの意味は変えない）
+    @objc func togglePanelVisible(_ sender: NSMenuItem) {
+        let d = UserDefaults.standard
+        d.set(!SettingsModel.panelVisible(in: d), forKey: SettingsModel.keyPanelVisible)
+        if let client = self.client() {
+            render(client: client)
+        }
+    }
+
+    /// AZIK ルールの切り替え（儘風モデル）。UserDefaults を書き換え、
+    /// モデルに読み直させて即座に反映する
+    @objc func toggleAzik(_ sender: NSMenuItem) {
+        let d = UserDefaults.standard
+        d.set(!d.bool(forKey: "mamakaze.azikEnabled"), forKey: "mamakaze.azikEnabled")
+        (model as? MamakazeModel)?.applyAzikSetting()
+    }
+
+    /// モデル固有リソースの再読み込み（儘風モデルの my.rule。
+    /// SKK の「設定ファイルの再読み込み」相当）
+    @objc func reloadModelResources(_ sender: NSMenuItem) {
+        model.reloadModelResources()
     }
 
     // MARK: - 指示の実行
@@ -258,6 +446,8 @@ class GifuInputController: IMKInputController, ModelServices {
                 }
             case .postKeyEvent(let keyCode):
                 postKeyEvent(keyCode)
+            case .beep:
+                NSSound.beep()
             }
         }
     }
@@ -276,11 +466,18 @@ class GifuInputController: IMKInputController, ModelServices {
     // MARK: - 表示（元の showFace／refreshComposing／updateShirabePanel）
 
     /// モデルの状態を画面へ反映する。面→調パネルの順に優先し、
-    /// どちらも無ければ鍵盤を隠す。未確定文字列はモデルが決める
+    /// どちらも無ければ鍵盤を隠す。未確定文字列はモデルが決める。
+    /// パネル全体のマスター（panelVisible）がオフの間は、面・調
+    /// パネルのどちらも出さず、表示中なら隠す（判定は
+    /// SettingsModel.panelGate が正本。入力そのものは止めない）
     private func render(client: IMKTextInput) {
-        if let req = model.faceRequest {
+        let gate = SettingsModel.panelGate(
+            panelVisible: SettingsModel.panelVisible(in: UserDefaults.standard),
+            faceRequested: model.faceRequest != nil,
+            panelRequested: model.panelRequest != nil)
+        if gate.showFace, let req = model.faceRequest {
             renderFace(client: client, req: req)
-        } else if let panel = model.panelRequest {
+        } else if gate.showPanel, let panel = model.panelRequest {
             showPanel(client: client, req: panel)
         } else if panelWasShown {
             panelAnchorRect = nil
@@ -349,7 +546,9 @@ class GifuInputController: IMKInputController, ModelServices {
         faceWindow.show(reading: req.title, faceIndex: req.faceIndex, totalFaces: req.totalFaces,
                         cells: displayCells, keyOrder: req.keyOrder, variants: Self.variants,
                         caretRect: panelAnchorRect ?? fallbackCaretRect(),
-                        cellStyles: req.cellStyles)
+                        cellStyles: req.cellStyles,
+                        cellSize: CGFloat(req.cellSize ?? 37),
+                        cellWidth: CGFloat(req.cellWidth ?? 0))
         panelWasShown = true
     }
 
@@ -366,10 +565,11 @@ class GifuInputController: IMKInputController, ModelServices {
 
     /// 面が出ていない場面での、調パネルだけの表示更新
     /// （activateServer と本体の逃げ道から。元の updateShirabePanel の
-    /// 呼び出し箇所の写しで、面が出ている間はそちらに譲る）
+    /// 呼び出し箇所の写しで、面が出ている間はそちらに譲る）。
+    /// パネル全体のマスター（panelVisible）がオフの間は出さない
     private func renderPanelOnly(client: IMKTextInput) {
         if model.faceRequest != nil { return }
-        if let panel = model.panelRequest {
+        if SettingsModel.panelVisible(in: UserDefaults.standard), let panel = model.panelRequest {
             showPanel(client: client, req: panel)
         } else if panelWasShown {
             panelWasShown = false

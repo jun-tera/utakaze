@@ -1,0 +1,962 @@
+{
+  "format": "utakaze.kana-layout",
+  "version": 1,
+  "id": "tk-code",
+  "name": "TK-Code",
+  "author": "tken",
+  "description": "TK-Code（tken氏）の表を、作者が X で公開したグラフィック（プロフィール欄のかな面グリッドと漢織姫の面キャプチャ、2026-12-07 投稿）から転記したもの。1打鍵目のキーが専用面を開き、2打鍵目で選ぶ prefix-face 型。面のあまり部分の漢字は確定出力（commit）。基本面の数字段は数字の直接出力として転記した（前提。TRANSCRIPTION.md 参照）。最下段ストリップは役割不明のため含めていない。",
+  "source": {
+    "title": "tken氏（@fsktakahasi）の X 公開グラフィック（2026-12-07 投稿の面キャプチャ9枚＋プロフィール欄グリッド）",
+    "note": "詩風への搭載は作者の許可取得済み（2026-12-23）。転記の前提と要確認点は tk-code-sources/TRANSCRIPTION.md に記録"
+  },
+  "keyboard": {
+    "geometry": "custom",
+    "keys": [
+      {
+        "id": "Digit1",
+        "row": 0,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 18,
+        "ansi": "1",
+        "jis": "1"
+      },
+      {
+        "id": "Digit2",
+        "row": 0,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 19,
+        "ansi": "2",
+        "jis": "2"
+      },
+      {
+        "id": "Digit3",
+        "row": 0,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 20,
+        "ansi": "3",
+        "jis": "3"
+      },
+      {
+        "id": "Digit4",
+        "row": 0,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 21,
+        "ansi": "4",
+        "jis": "4"
+      },
+      {
+        "id": "Digit5",
+        "row": 0,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 23,
+        "ansi": "5",
+        "jis": "5"
+      },
+      {
+        "id": "Digit6",
+        "row": 0,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 22,
+        "ansi": "6",
+        "jis": "6"
+      },
+      {
+        "id": "Digit7",
+        "row": 0,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 26,
+        "ansi": "7",
+        "jis": "7"
+      },
+      {
+        "id": "Digit8",
+        "row": 0,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 28,
+        "ansi": "8",
+        "jis": "8"
+      },
+      {
+        "id": "Digit9",
+        "row": 0,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 25,
+        "ansi": "9",
+        "jis": "9"
+      },
+      {
+        "id": "Digit0",
+        "row": 0,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 29,
+        "ansi": "0",
+        "jis": "0"
+      },
+      {
+        "id": "Q",
+        "row": 1,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 12,
+        "ansi": "Q",
+        "jis": "Q"
+      },
+      {
+        "id": "W",
+        "row": 1,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 13,
+        "ansi": "W",
+        "jis": "W"
+      },
+      {
+        "id": "E",
+        "row": 1,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 14,
+        "ansi": "E",
+        "jis": "E"
+      },
+      {
+        "id": "R",
+        "row": 1,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 15,
+        "ansi": "R",
+        "jis": "R"
+      },
+      {
+        "id": "T",
+        "row": 1,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 17,
+        "ansi": "T",
+        "jis": "T"
+      },
+      {
+        "id": "Y",
+        "row": 1,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 16,
+        "ansi": "Y",
+        "jis": "Y"
+      },
+      {
+        "id": "U",
+        "row": 1,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 32,
+        "ansi": "U",
+        "jis": "U"
+      },
+      {
+        "id": "I",
+        "row": 1,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 34,
+        "ansi": "I",
+        "jis": "I"
+      },
+      {
+        "id": "O",
+        "row": 1,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 31,
+        "ansi": "O",
+        "jis": "O"
+      },
+      {
+        "id": "P",
+        "row": 1,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 35,
+        "ansi": "P",
+        "jis": "P"
+      },
+      {
+        "id": "A",
+        "row": 2,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 0,
+        "ansi": "A",
+        "jis": "A"
+      },
+      {
+        "id": "S",
+        "row": 2,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 1,
+        "ansi": "S",
+        "jis": "S"
+      },
+      {
+        "id": "D",
+        "row": 2,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 2,
+        "ansi": "D",
+        "jis": "D"
+      },
+      {
+        "id": "F",
+        "row": 2,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 3,
+        "ansi": "F",
+        "jis": "F"
+      },
+      {
+        "id": "G",
+        "row": 2,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 5,
+        "ansi": "G",
+        "jis": "G"
+      },
+      {
+        "id": "H",
+        "row": 2,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 4,
+        "ansi": "H",
+        "jis": "H"
+      },
+      {
+        "id": "J",
+        "row": 2,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 38,
+        "ansi": "J",
+        "jis": "J"
+      },
+      {
+        "id": "K",
+        "row": 2,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 40,
+        "ansi": "K",
+        "jis": "K"
+      },
+      {
+        "id": "L",
+        "row": 2,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 37,
+        "ansi": "L",
+        "jis": "L"
+      },
+      {
+        "id": "Semicolon",
+        "row": 2,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 41,
+        "ansi": ";",
+        "jis": ";"
+      },
+      {
+        "id": "Z",
+        "row": 3,
+        "col": 0,
+        "hand": "left",
+        "keyCode": 6,
+        "ansi": "Z",
+        "jis": "Z"
+      },
+      {
+        "id": "X",
+        "row": 3,
+        "col": 1,
+        "hand": "left",
+        "keyCode": 7,
+        "ansi": "X",
+        "jis": "X"
+      },
+      {
+        "id": "C",
+        "row": 3,
+        "col": 2,
+        "hand": "left",
+        "keyCode": 8,
+        "ansi": "C",
+        "jis": "C"
+      },
+      {
+        "id": "V",
+        "row": 3,
+        "col": 3,
+        "hand": "left",
+        "keyCode": 9,
+        "ansi": "V",
+        "jis": "V"
+      },
+      {
+        "id": "B",
+        "row": 3,
+        "col": 4,
+        "hand": "left",
+        "keyCode": 11,
+        "ansi": "B",
+        "jis": "B"
+      },
+      {
+        "id": "N",
+        "row": 3,
+        "col": 5,
+        "hand": "right",
+        "keyCode": 45,
+        "ansi": "N",
+        "jis": "N"
+      },
+      {
+        "id": "M",
+        "row": 3,
+        "col": 6,
+        "hand": "right",
+        "keyCode": 46,
+        "ansi": "M",
+        "jis": "M"
+      },
+      {
+        "id": "Comma",
+        "row": 3,
+        "col": 7,
+        "hand": "right",
+        "keyCode": 43,
+        "ansi": ",",
+        "jis": ","
+      },
+      {
+        "id": "Period",
+        "row": 3,
+        "col": 8,
+        "hand": "right",
+        "keyCode": 47,
+        "ansi": ".",
+        "jis": "."
+      },
+      {
+        "id": "Slash",
+        "row": 3,
+        "col": 9,
+        "hand": "right",
+        "keyCode": 44,
+        "ansi": "/",
+        "jis": "/"
+      }
+    ]
+  },
+  "engine": {
+    "type": "prefix-face"
+  },
+  "faces": [
+    {
+      "id": "base",
+      "name": "基本面",
+      "access": {
+        "type": "direct"
+      }
+    },
+    {
+      "id": "face-d",
+      "name": "D面",
+      "access": {
+        "type": "prefix",
+        "key": "D"
+      }
+    },
+    {
+      "id": "face-k",
+      "name": "K面",
+      "access": {
+        "type": "prefix",
+        "key": "K"
+      }
+    },
+    {
+      "id": "face-s",
+      "name": "S面",
+      "access": {
+        "type": "prefix",
+        "key": "S"
+      }
+    },
+    {
+      "id": "face-l",
+      "name": "L面",
+      "access": {
+        "type": "prefix",
+        "key": "L"
+      }
+    },
+    {
+      "id": "face-w",
+      "name": "W面",
+      "access": {
+        "type": "prefix",
+        "key": "W"
+      }
+    },
+    {
+      "id": "face-o",
+      "name": "O面",
+      "access": {
+        "type": "prefix",
+        "key": "O"
+      }
+    },
+    {
+      "id": "face-e",
+      "name": "E面",
+      "access": {
+        "type": "prefix",
+        "key": "E"
+      }
+    },
+    {
+      "id": "face-i",
+      "name": "I面",
+      "access": {
+        "type": "prefix",
+        "key": "I"
+      }
+    }
+  ],
+  "assign": {
+    "base": {
+      "Digit1": "1",
+      "Digit2": "2",
+      "Digit3": "3",
+      "Digit4": "4",
+      "Digit5": "5",
+      "Digit6": "6",
+      "Digit7": "7",
+      "Digit8": "8",
+      "Digit9": "9",
+      "Digit0": "0",
+      "Q": "が",
+      "W": {
+        "action": "shift",
+        "to": "face-w"
+      },
+      "E": {
+        "action": "shift",
+        "to": "face-e"
+      },
+      "R": "て",
+      "T": "で",
+      "Y": "っ",
+      "U": "ん",
+      "I": {
+        "action": "shift",
+        "to": "face-i"
+      },
+      "O": {
+        "action": "shift",
+        "to": "face-o"
+      },
+      "P": "の",
+      "A": "た",
+      "S": {
+        "action": "shift",
+        "to": "face-s"
+      },
+      "D": {
+        "action": "shift",
+        "to": "face-d"
+      },
+      "F": "か",
+      "G": "と",
+      "H": "き",
+      "J": "い",
+      "K": {
+        "action": "shift",
+        "to": "face-k"
+      },
+      "L": {
+        "action": "shift",
+        "to": "face-l"
+      },
+      "Semicolon": "し",
+      "Z": "に",
+      "X": "な",
+      "C": "は",
+      "V": "る",
+      "B": "ま",
+      "N": "く",
+      "M": "う",
+      "Comma": "、",
+      "Period": "。",
+      "Slash": "・"
+    },
+    "face-d": {
+      "Digit1": {
+        "out": "十",
+        "commit": true
+      },
+      "Digit2": {
+        "out": "百",
+        "commit": true
+      },
+      "Digit3": {
+        "out": "千",
+        "commit": true
+      },
+      "Digit4": {
+        "out": "万",
+        "commit": true
+      },
+      "Digit5": {
+        "out": "億",
+        "commit": true
+      },
+      "Digit6": {
+        "out": "六",
+        "commit": true
+      },
+      "Digit7": {
+        "out": "七",
+        "commit": true
+      },
+      "Digit8": {
+        "out": "八",
+        "commit": true
+      },
+      "Digit9": {
+        "out": "九",
+        "commit": true
+      },
+      "Digit0": {
+        "out": "〇",
+        "commit": true
+      },
+      "W": {
+        "out": "何",
+        "commit": true
+      },
+      "Y": "つ",
+      "U": "や",
+      "I": "よ",
+      "O": "ゆ",
+      "P": "む",
+      "A": {
+        "out": "打",
+        "commit": true
+      },
+      "S": {
+        "out": "願",
+        "commit": true
+      },
+      "G": {
+        "out": "良",
+        "commit": true
+      },
+      "H": "み",
+      "J": "ち",
+      "K": "え",
+      "L": "ふ",
+      "Semicolon": "り",
+      "Z": {
+        "out": "字",
+        "commit": true
+      },
+      "V": {
+        "out": "言",
+        "commit": true
+      },
+      "B": {
+        "out": "直",
+        "commit": true
+      },
+      "N": "わ",
+      "M": "を",
+      "Comma": "ほ",
+      "Period": "ろ",
+      "Slash": "へ"
+    },
+    "face-k": {
+      "Digit1": {
+        "out": "一",
+        "commit": true
+      },
+      "Digit2": {
+        "out": "二",
+        "commit": true
+      },
+      "Digit3": {
+        "out": "三",
+        "commit": true
+      },
+      "Digit4": {
+        "out": "四",
+        "commit": true
+      },
+      "Digit5": {
+        "out": "五",
+        "commit": true
+      },
+      "Digit7": {
+        "out": "京",
+        "commit": true
+      },
+      "Digit8": {
+        "out": "多",
+        "commit": true
+      },
+      "Digit9": {
+        "out": "大",
+        "commit": true
+      },
+      "Q": "め",
+      "W": "こ",
+      "E": "せ",
+      "R": "ひ",
+      "T": "そ",
+      "I": {
+        "out": "気",
+        "commit": true
+      },
+      "O": {
+        "out": "事",
+        "commit": true
+      },
+      "P": {
+        "out": "読",
+        "commit": true
+      },
+      "A": "あ",
+      "S": "け",
+      "D": "す",
+      "F": "お",
+      "G": "れ",
+      "Semicolon": {
+        "out": "書",
+        "commit": true
+      },
+      "Z": "ぬ",
+      "X": "ね",
+      "C": "も",
+      "V": "ら",
+      "B": "さ",
+      "N": {
+        "out": "漢",
+        "commit": true
+      },
+      "Comma": {
+        "out": "少",
+        "commit": true
+      },
+      "Period": {
+        "out": "小",
+        "commit": true
+      },
+      "Slash": {
+        "out": "文",
+        "commit": true
+      }
+    },
+    "face-s": {
+      "W": {
+        "out": "僕",
+        "commit": true
+      },
+      "E": {
+        "out": "自",
+        "commit": true
+      },
+      "Y": "づ",
+      "U": {
+        "out": "考",
+        "commit": true
+      },
+      "I": {
+        "out": "良",
+        "commit": true
+      },
+      "D": {
+        "out": "私",
+        "commit": true
+      },
+      "G": {
+        "out": "思",
+        "commit": true
+      },
+      "H": "ぎ",
+      "J": "ぢ",
+      "L": "ぶ",
+      "Semicolon": "じ",
+      "X": {
+        "out": "俺",
+        "commit": true
+      },
+      "C": {
+        "out": "己",
+        "commit": true
+      },
+      "V": {
+        "out": "行",
+        "commit": true
+      },
+      "B": {
+        "out": "要",
+        "commit": true
+      },
+      "N": "ぐ",
+      "M": "ヴ",
+      "Comma": "ぼ",
+      "Slash": "べ"
+    },
+    "face-l": {
+      "Digit1": {
+        "out": "月",
+        "commit": true
+      },
+      "Digit2": {
+        "out": "火",
+        "commit": true
+      },
+      "Digit3": {
+        "out": "水",
+        "commit": true
+      },
+      "Digit4": {
+        "out": "木",
+        "commit": true
+      },
+      "Digit5": {
+        "out": "金",
+        "commit": true
+      },
+      "Digit6": {
+        "out": "土",
+        "commit": true
+      },
+      "Digit7": {
+        "out": "日",
+        "commit": true
+      },
+      "Digit8": {
+        "out": "年",
+        "commit": true
+      },
+      "Digit9": {
+        "out": "週",
+        "commit": true
+      },
+      "Digit0": {
+        "out": "曜",
+        "commit": true
+      },
+      "W": "ご",
+      "E": "ぜ",
+      "R": "び",
+      "T": "ぞ",
+      "Y": {
+        "out": "入",
+        "commit": true
+      },
+      "U": {
+        "out": "出",
+        "commit": true
+      },
+      "A": "だ",
+      "S": "げ",
+      "D": "ず",
+      "G": "ど",
+      "K": {
+        "out": "的",
+        "commit": true
+      },
+      "C": "ば",
+      "B": "ざ",
+      "N": {
+        "out": "来",
+        "commit": true
+      }
+    },
+    "face-w": {
+      "E": {
+        "out": "中",
+        "commit": true
+      },
+      "Y": {
+        "out": "作",
+        "commit": true
+      },
+      "I": {
+        "out": "使",
+        "commit": true
+      },
+      "O": "ー",
+      "H": {
+        "out": "表",
+        "commit": true
+      },
+      "J": "ゐ",
+      "K": "ゑ",
+      "L": "ぷ",
+      "Semicolon": {
+        "out": "裏",
+        "commit": true
+      },
+      "Comma": "ぽ",
+      "Slash": "ぺ"
+    },
+    "face-o": {
+      "W": {
+        "out": "今",
+        "commit": true
+      },
+      "R": "ぴ",
+      "I": {
+        "out": "国",
+        "commit": true
+      },
+      "C": "ぱ"
+    },
+    "face-e": {
+      "Q": {
+        "out": "外",
+        "commit": true
+      },
+      "T": {
+        "out": "内",
+        "commit": true
+      },
+      "Y": {
+        "out": "本",
+        "commit": true
+      },
+      "U": "や",
+      "I": "よ",
+      "O": "ゆ",
+      "F": {
+        "out": "感",
+        "commit": true
+      },
+      "G": {
+        "out": "弦",
+        "commit": true
+      },
+      "H": "わ",
+      "J": "い",
+      "K": "え",
+      "N": {
+        "out": "円",
+        "commit": true
+      },
+      "M": "う",
+      "Comma": {
+        "out": "方",
+        "commit": true
+      },
+      "Slash": {
+        "out": "々",
+        "commit": true
+      }
+    },
+    "face-i": {
+      "Digit6": {
+        "out": "兆",
+        "commit": true
+      },
+      "W": {
+        "out": "時",
+        "commit": true
+      },
+      "E": {
+        "out": "分",
+        "commit": true
+      },
+      "R": {
+        "out": "秒",
+        "commit": true
+      },
+      "T": {
+        "out": "間",
+        "commit": true
+      },
+      "Y": {
+        "out": "意",
+        "commit": true
+      },
+      "P": {
+        "out": "以",
+        "commit": true
+      },
+      "A": "ぁ",
+      "F": "ぉ"
+    }
+  },
+  "display": {
+    "categories": {
+      "base": {
+        "W": "shift",
+        "E": "shift",
+        "I": "shift",
+        "O": "shift",
+        "S": "shift",
+        "D": "shift",
+        "K": "shift",
+        "L": "shift",
+        "Comma": "symbol",
+        "Period": "symbol",
+        "Slash": "symbol"
+      }
+    },
+    "keys": {
+      "W": {
+        "sub": "半（W面を開く）"
+      },
+      "E": {
+        "sub": "小（E面を開く）"
+      },
+      "I": {
+        "sub": "小（I面を開く）"
+      },
+      "O": {
+        "sub": "半（O面を開く）"
+      },
+      "S": {
+        "sub": "濁（S面を開く）"
+      },
+      "D": {
+        "sub": "清（D面を開く）"
+      },
+      "K": {
+        "sub": "清（K面を開く）"
+      },
+      "L": {
+        "sub": "濁（L面を開く）"
+      }
+    }
+  }
+}

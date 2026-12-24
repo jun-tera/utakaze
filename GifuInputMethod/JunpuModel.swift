@@ -23,10 +23,19 @@ final class JunpuModel: DeterminationModel {
     // かな入力部（差し替え口 KanaEngine の裏側）
     private var engine: any KanaEngine = RomajiEngine()
     private var currentEngineKind = "romaji"
+    // JSON 配列エンジンが差さっている時に読み込んだ配列名（kanaLayout の値。
+    // 配列の切り替え検出に使う。配列 JSON の第2段）
+    private var currentLayoutName: String? = nil
+    // 読み込みに失敗した配列名。同じ名前の間は再試行しない
+    // （打鍵のたびに読み込み直して診断ログが溢れるのを防ぐ）
+    private var failedLayoutName: String? = nil
     // 調から鍵盤呼び出しで一時的にローマ字へ移っている間は true
     private var inRomajiExcursion = false
     /// いま調エンジンが差さっているか（キー配線の切り替え用）
     private var isShirabeActive: Bool { engine is ShirabeEngine }
+    /// いま JSON 配列エンジンが差さっているか（キー配線の切り替え用。
+    /// 物理キーで判定するエンジンなので、記号キーの配線は調と同じに扱う）
+    private var isJsonLayoutActive: Bool { engine is JsonLayoutEngine }
 
     private var faceReading = ""           // 面表示中の読み
     private var faces: [[String]] = []     // 現在の読みの面一覧（面→キー分の文字列）
@@ -302,7 +311,7 @@ final class JunpuModel: DeterminationModel {
                 markRefreshed()
                 return true
             }
-            if !isShirabeActive {
+            if !isShirabeActive && !isJsonLayoutActive {
                 let p = parsed
                 if !p.kana.isEmpty && (p.rest.isEmpty || p.rest == "n") {
                     pendingBaseReading = p.kana + (p.rest == "n" ? "ん" : "")
@@ -336,7 +345,7 @@ final class JunpuModel: DeterminationModel {
             }
             // 未確定の文字が無い時はアプリへ返す
             if !hasComposition { return false }
-            if !isShirabeActive {
+            if !isShirabeActive && !isJsonLayoutActive {
                 // 詩風（公開版）のローマ字では、Enter は本家「風」に倣って
                 // 半角（英字）確定とする（2026-12-17 本人決定）。作法は
                 // Ctrl+L の英字確定と同じで、打ったローマ字をそのまま確定
@@ -345,7 +354,10 @@ final class JunpuModel: DeterminationModel {
                 // 開発版の「ひらがな確定＋改行」は本人の個人仕様として
                 // 開発版にだけ残る。公開版のこの経路では enterSendsNewline
                 // は効かない（同オプションは面表示中・絞り込み指定中・
-                // 英字モードの出口・調の Enter では従来どおり働く）
+                // 英字モードの出口・調の Enter では従来どおり働く）。
+                // JSON 配列エンジン使用中は対象外とし、開発版と同じ
+                // ひらがな確定の経路に落とす（0.2 の決定はローマ字入力に
+                // ついてのものだったため）
                 let text = engine.sealedKana.isEmpty ? engine.pendingInput : parsed.kana
                 commitText(text)
                 return true
@@ -398,8 +410,9 @@ final class JunpuModel: DeterminationModel {
             emit(.insertText("："))
             return true
         case ";":
-            // 調エンジン使用中は「;」はワ行の子音キー（エンジン側で処理する、v0.27）
-            if isShirabeActive {
+            // 調エンジン使用中は「;」はワ行の子音キー（エンジン側で処理する、v0.27）。
+            // JSON 配列エンジンも物理キーで判定するので同じに扱う
+            if isShirabeActive || isJsonLayoutActive {
                 return sendToEngine(key: k, keyCode: key.keyCode)
             }
             // 「;」は既定で促音「っ」（v0.19）。オプション
@@ -421,6 +434,11 @@ final class JunpuModel: DeterminationModel {
             emit(.insertText("；"))
             return true
         case "-", "'":
+            // JSON 配列エンジン使用中の「'」は物理キー（Quote 位置）として
+            // エンジン側で処理する（花の「リ」等）
+            if k == "'", isJsonLayoutActive {
+                return sendToEngine(key: k, keyCode: key.keyCode)
+            }
             // 「-」は既定で半角マイナス（v0.18）。オプション
             // minusAsLongVowel=true で従来の音引きに戻る
             if k == "-",
@@ -451,9 +469,11 @@ final class JunpuModel: DeterminationModel {
                 return true
             }
             if (k.count == 1 && k.first!.isLetter)
-                || (isShirabeActive && [";", ",", ".", "/"].contains(k)) {
+                || ((isShirabeActive || isJsonLayoutActive) && [";", ",", ".", "/"].contains(k))
+                || (isJsonLayoutActive && k == "[") {
                 // かな入力部へキーを渡す。特殊鍵盤の呼び出しの検出は
-                // エンジン側の仕事で、指示として返ってくる（v0.26）
+                // エンジン側の仕事で、指示として返ってくる（v0.26）。
+                // JSON 配列では「[」（BracketLeft 位置）もかなキーになりうる
                 return sendToEngine(key: k, keyCode: key.keyCode)
             }
             if let symbol = services?.fullwidthSymbol(k) {
@@ -1085,13 +1105,41 @@ final class JunpuModel: DeterminationModel {
     // MARK: - かな入力部の差し替えとエンジンからの指示
 
     /// オプション kanaEngine の選択にエンジンを合わせる。未確定や面が
-    /// ある間は差し替えず、素の状態の打鍵で切り替わる
+    /// ある間は差し替えず、素の状態の打鍵で切り替わる。
+    /// "json" の時は kanaLayout（配列名。既定は花）で選んだ JSON 配列を
+    /// 読み込む。読めない・検証で弾かれた場合はローマ字に落として
+    /// 診断ログに残す（ime/LAYOUT-JSON-DESIGN.md 5節）
     private func syncEngineKind() {
-        let want = UserDefaults.standard.string(forKey: "kanaEngine") == "shirabe" ? "shirabe" : "romaji"
-        guard want != currentEngineKind else { return }
+        let raw = UserDefaults.standard.string(forKey: "kanaEngine")
+        let want = raw == "shirabe" ? "shirabe" : (raw == "json" ? "json" : "romaji")
+        let wantLayout = UserDefaults.standard.string(forKey: "kanaLayout") ?? "hana"
+        if want == currentEngineKind {
+            // JSON 配列のまま配列名だけが変わった時も、切り替えの対象にする
+            guard want == "json", wantLayout != currentLayoutName else { return }
+        }
+        if want == "json", wantLayout == failedLayoutName {
+            return   // 読み込み失敗済みの配列は、名前が変わるまで再試行しない
+        }
         guard faceIndex == nil, narrowRomaji == nil, pendingBaseReading == nil,
               !hasComposition, !alphabetMode, !inRomajiExcursion else { return }
+        if want == "json" {
+            if let loaded = JsonLayoutEngine.load(named: wantLayout) {
+                engine = loaded
+                currentEngineKind = "json"
+                currentLayoutName = wantLayout
+                failedLayoutName = nil
+            } else {
+                services?.diagLog("JsonLayoutEngine: 配列「\(wantLayout)」を読み込めず、ローマ字に落とした")
+                engine = RomajiEngine()
+                currentEngineKind = "romaji"
+                currentLayoutName = nil
+                failedLayoutName = wantLayout
+            }
+            return
+        }
         currentEngineKind = want
+        currentLayoutName = nil
+        failedLayoutName = nil
         if want == "shirabe" {
             engine = ShirabeEngine()
         } else {
