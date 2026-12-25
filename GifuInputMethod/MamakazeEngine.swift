@@ -79,6 +79,19 @@ final class MamakazeEngine {
     private var triOkuriStarted = false
     private var triAutoFaceDone = false  // 送り仮名の自動面出しは▽1回につき1度だけ
 
+    // コード表由来の▽（詩風0.3b）。読みの構築方法は変換セッションの
+    // 中でも維持される（普遍ルール）ため、コードモードから入った▽
+    // では、読みもコード表の打鍵で組み立てる。▽に入った時点で、
+    // 読みの構築をどちらの部品が担うかが決まる（triCode）
+    private var triCode = false        // コード表の部品が読みを組む▽か
+    private var triCodeStrokes = ""    // 構築中の打鍵列
+    private var triCodeReading = ""    // 完成したエントリ出力の連結（読み）
+
+    /// コード表由来の▽の最中か（モデルのガイド面表示用）
+    var isCodeTriangle: Bool { triangleActive && triCode }
+    /// コード表由来の▽で構築中の打鍵列（モデルのガイド面表示用）
+    var codeTriangleStrokes: String { triCodeStrokes }
+
     // Abbrev モードと単語登録（第4段、2026-12-07）。「/」で入り、英数字の
     // 略語を貯めて Space でユーザー辞書の候補面を開く。候補が無い略語は
     // そのまま登録モードへ入る。登録はこのモードに全部任せる（本人決定、
@@ -304,6 +317,19 @@ final class MamakazeEngine {
         return convertImpl(s, finalize: finalize, katakana: false)
     }
 
+    /// 今の変換セッションに合った読み構築部品を返す（普遍ルール：
+    /// 入力方式は、通常入力の時と漢字の読みを入力する時とで変わら
+    /// ない。詩風0.3b）。コードモード由来の▽ではコード表の部品、
+    /// それ以外はローマ字の部品。モデルは戻ってきた部品だけを使い、
+    /// 方式の種類を聞かない。方式が増えても、部品の実装とここでの
+    /// 振り分けが増えるだけで、モデル側の変更は要らない
+    func makeSessionReadingBuilder() -> any SessionReadingBuilder {
+        if codeResumeAfterTriangle, let table = codeTable {
+            return CodeSessionReadingBuilder(table: table)
+        }
+        return RomajiSessionReadingBuilder(engine: self)
+    }
+
     private func convertImpl(_ input: String, finalize: Bool, katakana: Bool) -> (committed: String, rest: String) {
         var chars = Array(input)
         var out = ""
@@ -416,7 +442,7 @@ final class MamakazeEngine {
             var s = "【登録 " + (registrationStack.last?.abbrev ?? "") + "】"
                 + (registrationStack.last?.buffer ?? "")
             if triangleActive {
-                s += "▽" + triDisplay(triRomaji) + triDisplay(triOkuriRomaji)
+                s += "▽" + triMarkedText()
             } else if let p = abbrevPreview {
                 s += "▽" + p.word
             } else if abbrevActive {
@@ -432,7 +458,7 @@ final class MamakazeEngine {
             return "【" + table.displayName + "】" + codeStrokes
         }
         if triangleActive {
-            return "▽" + triDisplay(triRomaji) + triDisplay(triOkuriRomaji)
+            return "▽" + triMarkedText()
         }
         if let p = abbrevPreview {
             return "▽" + p.word
@@ -575,9 +601,17 @@ final class MamakazeEngine {
         return r.committed + r.rest
     }
 
+    /// ▽の未確定表示の中身（読みの構築部品ごとに姿が違う：
+    /// ローマ字は変換途中の姿、コード表は読み＋構築中の打鍵列）
+    private func triMarkedText() -> String {
+        if triCode { return triCodeReading + triCodeStrokes }
+        return triDisplay(triRomaji) + triDisplay(triOkuriRomaji)
+    }
+
     /// 面を引くための読み（確定形のかな。未変換の残りは落とす）
     var triangleReading: String {
-        convertImpl(triRomaji, finalize: true, katakana: false).committed
+        if triCode { return triCodeReading }
+        return convertImpl(triRomaji, finalize: true, katakana: false).committed
     }
 
     /// ▽をやめる（内容は捨てる）
@@ -587,6 +621,9 @@ final class MamakazeEngine {
         triOkuriRomaji = ""
         triOkuriStarted = false
         triAutoFaceDone = false
+        triCode = false
+        triCodeStrokes = ""
+        triCodeReading = ""
         // 風呼び出しでコードモードから来ていたら、コードモードへ戻る
         // （▽の終了経路は全てここを通る：commitTriangleAsKana／
         // commitFromFace／Esc／BS の空打ち）
@@ -601,6 +638,13 @@ final class MamakazeEngine {
 
     /// ▽の内容をかなのまま確定して▽を抜ける
     func commitTriangleAsKana() -> String {
+        if triCode {
+            // コード表で組んだ読みをそのまま確定する（構築中の
+            // 打鍵列は読みになっていないので捨てる）
+            let text = triCodeReading
+            cancelTriangle()
+            return text
+        }
         let r = convertImpl(triRomaji, finalize: true, katakana: false)
         let o = convertImpl(triOkuriRomaji, finalize: true, katakana: false)
         let text = r.committed + r.rest + o.committed + o.rest
@@ -618,6 +662,17 @@ final class MamakazeEngine {
 
     /// ▽の中の BS（送り仮名→読みの順に削り、空になったら▽を抜ける）
     func triangleBackspace() {
+        if triCode {
+            // コード表の▽では、構築中の打鍵列→読みの末尾の順に削る
+            if !triCodeStrokes.isEmpty {
+                triCodeStrokes.removeLast()
+            } else if !triCodeReading.isEmpty {
+                triCodeReading.removeLast()
+            } else {
+                cancelTriangle()
+            }
+            return
+        }
         if triOkuriStarted {
             if !triOkuriRomaji.isEmpty {
                 triOkuriRomaji.removeLast()
@@ -637,6 +692,38 @@ final class MamakazeEngine {
         let vowelKana: [Character: String] = ["a": "あ", "i": "い", "u": "う", "e": "え", "o": "お"]
         guard let kana = vowelKana[lower] else { return false }
         return convertImpl(triRomaji, finalize: false, katakana: false).committed == kana
+    }
+
+    /// コードモードから▽へ入る（風呼び出し、詩風0.3b で読みの構築を
+    /// コード表へ切り替えた形）。最初の大文字は小文字化して最初の
+    /// 打鍵として投入する（Shift はコード表の打鍵の一部として扱う）
+    private func startCodeTriangle(first ch: Character) -> MamakazeKeyResult {
+        triangleActive = true
+        triCode = true
+        triCodeStrokes = ""
+        triCodeReading = ""
+        let action = feedCodeTriangle(ch)
+        return MamakazeKeyResult(committed: "", handled: true, action: action)
+    }
+
+    /// コード表の部品へ1打鍵入れる。エントリが完成したら、その出力を
+    /// 読みへ連結する。行き止まりはビープで知らせて打鍵列を捨てる
+    private func feedCodeTriangle(_ ch: Character) -> MamakazeAction {
+        guard let table = codeTable else { return .none }
+        let lowered = ch.lowercased()
+        guard lowered.count == 1, let c = lowered.first else { return .none }
+        let s = triCodeStrokes + String(c)
+        switch table.stroke(s) {
+        case .entry(let out):
+            triCodeReading += out
+            triCodeStrokes = ""
+        case .prefix:
+            triCodeStrokes = s
+        case .dead:
+            triCodeStrokes = ""
+            return .beep
+        }
+        return .none
     }
 
     /// ▽の中へ1文字入れる。送り仮名の最初のかなが確定した瞬間に、
@@ -701,7 +788,9 @@ final class MamakazeEngine {
     private func handleTriangle(_ key: MamakazeKey) -> MamakazeKeyResult {
         switch key {
         case .char(let ch):
-            let action = feedTriangle(ch)
+            // 読みの構築は、▽に入った時点で決まった部品が担う
+            // （普遍ルール。モデル側はこの振り分けを知らない）
+            let action = triCode ? feedCodeTriangle(ch) : feedTriangle(ch)
             return MamakazeKeyResult(committed: "", handled: true, action: action)
         case .space, .shiftSpace:
             let reading = triangleReading
@@ -884,12 +973,23 @@ final class MamakazeEngine {
             return MamakazeKeyResult(committed: "", handled: true, action: .beep)
         case .char(let ch):
             if ch.isUppercase {
-                // 風呼び出し：コード表に無い文字のフォローを▽に渡す。
-                // ▽が終わったらコードモードへ戻る（cancelTriangle）
+                // 風呼び出し：コードモードから▽へ出る。読みの構築は
+                // コード表のまま（普遍ルール、詩風0.3b。当初は▽の中で
+                // ローマ字に切り替わっていた）。▽が終わったらコード
+                // モードへ戻る（cancelTriangle）
                 codeResumeAfterTriangle = true
                 codeMode = false
                 codeStrokes = ""
-                return handleInner(key)
+                if pending.isEmpty {
+                    return startCodeTriangle(first: ch)
+                }
+                // 打ちかけのローマ字が残っている時だけは、それを
+                // 確定してからコード表の▽へ入る（モード自体が外から
+                // 切り替えられた直後の端のケース）
+                let flushed = flush()
+                var result = startCodeTriangle(first: ch)
+                result.committed = flushed
+                return result
             }
             let s = codeStrokes + String(ch)
             switch table.stroke(s) {
@@ -997,4 +1097,80 @@ final class MamakazeEngine {
         }
         return nil
     }
+}
+
+// MARK: - 変換セッションの読み構築部品（普遍ルール、詩風0.3b）
+
+/// 面の絞り込み等、変換セッションの中で読みを組み立てる部品の口。
+/// モデル（MamakazeModel）は方式を意識せずこの口だけを使う
+/// （設計の正本は ime/MODEL-INTERFACE-DESIGN.md 第8節）
+protocol SessionReadingBuilder {
+    /// 打鍵を1つ受ける。raw は Shift を含む元の文字、normalized は
+    /// 小文字化済みの文字（方式ごとにどちらを使うかが違う）
+    mutating func feed(raw: Character, normalized: Character)
+    /// 1単位消す。消すものが無ければ false（入力自体をやめる合図）
+    mutating func backspace() -> Bool
+    /// 適用に使う読み（確定形）
+    var kana: String { get }
+    /// 入力中の表示文字列（未変換の残りを含む）
+    var displayText: String { get }
+    /// 何も入力されていないか
+    var isEmpty: Bool { get }
+}
+
+/// ローマ字の部品：打鍵列を貯めて、エンジンの規則で変換する
+/// （従来の kanaFromRomaji の経路そのもの）
+struct RomajiSessionReadingBuilder: SessionReadingBuilder {
+    let engine: MamakazeEngine
+    private(set) var raw = ""
+
+    mutating func feed(raw: Character, normalized: Character) {
+        self.raw.append(normalized)
+    }
+
+    mutating func backspace() -> Bool {
+        if raw.isEmpty { return false }
+        raw.removeLast()
+        return true
+    }
+
+    var kana: String { engine.kanaFromRomaji(raw, finalize: true).committed }
+    var displayText: String {
+        let r = engine.kanaFromRomaji(raw, finalize: false)
+        return r.committed + r.rest
+    }
+    var isEmpty: Bool { raw.isEmpty }
+}
+
+/// コード表の部品：打鍵をトライで引き、完成したエントリの出力を
+/// 読みとして連結する（▽のコード構築と同じ作法）
+struct CodeSessionReadingBuilder: SessionReadingBuilder {
+    let table: CodeTable
+    private(set) var strokes = ""
+    private(set) var built = ""
+
+    mutating func feed(raw: Character, normalized: Character) {
+        let lowered = raw.lowercased()
+        guard lowered.count == 1, let c = lowered.first else { return }
+        let s = strokes + String(c)
+        switch table.stroke(s) {
+        case .entry(let out):
+            built += out
+            strokes = ""
+        case .prefix:
+            strokes = s
+        case .dead:
+            strokes = ""
+        }
+    }
+
+    mutating func backspace() -> Bool {
+        if !strokes.isEmpty { strokes.removeLast(); return true }
+        if !built.isEmpty { built.removeLast(); return true }
+        return false
+    }
+
+    var kana: String { built }
+    var displayText: String { built + strokes }
+    var isEmpty: Bool { built.isEmpty && strokes.isEmpty }
 }

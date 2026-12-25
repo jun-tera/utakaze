@@ -51,7 +51,7 @@ final class JunpuModel: DeterminationModel {
     private enum NarrowKind { case reading, component }
     private var narrowKind: NarrowKind = .reading
     private var narrowRomaji: String? = nil                   // 絞り込み読みの入力中なら、そのローマ字
-    private var narrowEngine: ShirabeEngine? = nil            // 絞り込み読みを調で打つ時の専用入力部（v0.28）
+    private var narrowEngine: (any KanaEngine)? = nil         // 絞り込み読みの専用入力部（今の入力方式が makeSessionEngine で出す。v0.28 で調用に新設、詩風0.3b で口1の共通の口へ）
     private var pendingBaseReading: String? = nil             // スペース前の絞り込みの基底読み（面を開く前）
     private var specialTitle: String? = nil                   // 特殊鍵盤表示中ならその見出し
     private var specialKind = ""                              // 特殊鍵盤の種類（fj／jf／dk／kd／kf）
@@ -151,18 +151,21 @@ final class JunpuModel: DeterminationModel {
 
     var faceRequest: FaceRequest? {
         guard let idx = faceIndex, let services = services else { return nil }
+        // 分類はどちらも漢字面（詩風0.3b）：辞書の漢字面も特殊鍵盤も
+        // 「漢字面を表示」の対象。表示の振り分けは本体のゲートが行い、
+        // モデルの面セッション自体は表示の有無に影響されない
         if let title = specialTitle {
             let order = specialKeyOrders.indices.contains(idx) ? specialKeyOrders[idx] : services.keyOrder30
             return FaceRequest(title: title, cells: faces, keyOrder: order,
                                faceIndex: idx, totalFaces: faces.count,
                                cellStyles: nil, showsCloseButton: true,
-                               specialKind: specialKind)
+                               specialKind: specialKind, category: .kanji)
         }
         return FaceRequest(title: readingDisplay(base: faceReading), cells: faces,
                            keyOrder: services.keyOrder,
                            faceIndex: idx, totalFaces: faces.count,
                            cellStyles: nil, showsCloseButton: false,
-                           specialKind: nil)
+                           specialKind: nil, category: .kanji)
     }
 
     var panelRequest: FaceRequest? {
@@ -170,22 +173,25 @@ final class JunpuModel: DeterminationModel {
         // JSON 配列エンジンのガイド面（配列 JSON の段階計画の第4段として
         // 見送っていた接続分。詩風0.3a で接続、2026-12-25。mini 実機確認で
         // TK-Code のガイド面が出なかった件への対処）。面が開いている間は
-        // 常に出し、閉じている間は常時表示オプション（shirabePanel）の
+        // 常に出し、閉じている間は常時表示（ガイド面を表示）の
         // 時だけ基本面を出す
         if let json = engine as? JsonLayoutEngine {
             guard !alphabetMode, pendingBaseReading == nil else { return nil }
             guard json.isFaceOpen
-                    || UserDefaults.standard.bool(forKey: "shirabePanel")
+                    || SettingsModel.guidePanelVisible(in: UserDefaults.standard)
             else { return nil }
             let info = json.panelInfo()
             return FaceRequest(title: info.title, cells: [info.cells],
                                keyOrder: json.panelKeyOrder,
                                faceIndex: 0, totalFaces: 1,
                                cellStyles: info.styles, showsCloseButton: false,
-                               specialKind: nil, rowCounts: json.panelRowCounts)
+                               specialKind: nil, rowCounts: json.panelRowCounts,
+                               category: .guide)
         }
-        // 元の updateShirabePanel の条件（v0.28／v0.29）
-        guard UserDefaults.standard.bool(forKey: "shirabePanel"),
+        // 元の updateShirabePanel の条件（v0.28／v0.29）。常時表示の
+        // 切り替えは詩風0.3b で「ガイド面を表示」（guidePanelVisible）
+        // に一本化した（旧 shirabePanel は廃止）
+        guard SettingsModel.guidePanelVisible(in: UserDefaults.standard),
               let shirabe = engine as? ShirabeEngine,
               !alphabetMode, pendingBaseReading == nil
         else { return nil }
@@ -194,7 +200,7 @@ final class JunpuModel: DeterminationModel {
                            keyOrder: services.keyOrder30,
                            faceIndex: 0, totalFaces: 1,
                            cellStyles: info.styles, showsCloseButton: false,
-                           specialKind: nil)
+                           specialKind: nil, category: .guide)
     }
 
     var isIdle: Bool {
@@ -478,11 +484,13 @@ final class JunpuModel: DeterminationModel {
             // q は通常の文字として下の処理でエンジンへ渡る（開発版には残る）
             if k == "q", isShirabeActive, !currentShift,
                !engine.hasInput, narrowRomaji == nil, pendingBaseReading == nil {
-                // 調の Q キー：鍵盤パネル（shirabePanel）の表示トグル（v0.30）。
-                // 状態はオプションに書くだけで、表示は本体が panelRequest を
-                // 読み直して行う
+                // 調の Q キー：「ガイド面を表示」のトグル（v0.30 で
+                // shirabePanel のトグルとして導入し、詩風0.3b で
+                // guidePanelVisible へ一本化）。状態はオプションに書く
+                // だけで、表示は本体が panelRequest を読み直して行う
                 let d = UserDefaults.standard
-                d.set(!d.bool(forKey: "shirabePanel"), forKey: "shirabePanel")
+                d.set(!SettingsModel.guidePanelVisible(in: d),
+                      forKey: SettingsModel.keyGuidePanelVisible)
                 return true
             }
             if (k.count == 1 && k.first!.isLetter)
@@ -607,12 +615,15 @@ final class JunpuModel: DeterminationModel {
     }
 
     /// 絞り込み指定の入力を始める。kind は「:」で始めた読み指定か、
-    /// 「/」で始めた部品指定か（v0.31）。調が選択されている時は、指定も
-    /// 調で打てるよう専用の入力部を用意する（v0.28）
+    /// 「/」で始めた部品指定か（v0.31）。専用の入力部は、今の入力
+    /// 方式（かな入力部）に用意してもらう（普遍ルール：入力方式は
+    /// 変換セッションの中でも変わらない。詩風0.3b）。モデルは方式の
+    /// 種類を聞かず、返ってきた入力部（無ければローマ字の従来経路）
+    /// だけを使うので、方式が増えてもモデル側の変更は要らない
     private func beginNarrowInput(kind: NarrowKind = .reading) {
         narrowKind = kind
         narrowRomaji = ""
-        narrowEngine = currentEngineKind == "shirabe" ? ShirabeEngine() : nil
+        narrowEngine = engine.makeSessionEngine()
     }
 
     /// 入力中の絞り込み指定を取り出す（かな文字列）。入力中でなければ nil
@@ -715,14 +726,14 @@ final class JunpuModel: DeterminationModel {
         }
     }
 
-    /// 絞り込み読みの入力部（調）へキーを渡した結果
+    /// 絞り込み読みの専用入力部へキーを渡した結果
     private enum NarrowFeedResult {
         case notFed          // 調の入力部が無い（ローマ字の従来処理へ）
         case fed             // エンジンが受けた（呼び出し側は表示を更新して返す）
         case applied(Bool)   // Enter 指示で適用まで進んだ（結果をそのまま返す）
     }
 
-    /// 絞り込み読みを調で打っている時、キーを専用入力部へ渡し、返ってきた
+    /// 絞り込み読みを専用入力部で打っている時、キーをそちらへ渡し、返ってきた
     /// 指示を絞り込みの操作に読み替える
     private func feedNarrowEngine(key: String, apply: () -> Bool) -> NarrowFeedResult {
         guard var ne = narrowEngine else { return .notFed }

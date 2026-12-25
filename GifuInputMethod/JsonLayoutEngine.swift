@@ -377,6 +377,15 @@ struct JsonLayoutEngine: KanaEngine {
         buffer = ""
     }
 
+    /// 変換セッション（絞り込み）の中でも同じ配列のまま読みを組む
+    /// ための専用入力部（普遍ルール、詩風0.3b）。読み込み直しはせず、
+    /// 自分の写しを初期状態に戻して返す（レイアウトは同じもの）
+    func makeSessionEngine() -> (any KanaEngine)? {
+        var copy = self
+        copy.reset()
+        return copy
+    }
+
     mutating func sealPendingN() {
         // prefix-face には「n の保留」は無い（調と同じ）。romaji-table は
         // RomajiEngine と同じく、残りが "n" の時だけ「ん」に固定する

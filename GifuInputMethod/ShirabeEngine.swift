@@ -388,6 +388,13 @@ struct ShirabeEngine: KanaEngine {
         []
     }
 
+    /// 変換セッション（絞り込み）の中でも調のまま読みを組むための
+    /// 専用入力部（普遍ルール。v0.28 で先行導入した形を、詩風0.3b で
+    /// 口1の共通の口へ移した）
+    func makeSessionEngine() -> (any KanaEngine)? {
+        ShirabeEngine()
+    }
+
     /// S0 で押されたものとしての処理。共通原則の「破棄して S0 で処理」は
     /// この関数を直接呼ぶことで行い、再帰は1段だけに留める
     private mutating func processAsS0(_ kind: KeyKind) {
@@ -445,7 +452,8 @@ struct ShirabeEngine: KanaEngine {
         state = .s0
     }
 
-    // MARK: - 鍵盤パネル表示（v0.28、オプション shirabePanel 用）
+    // MARK: - 鍵盤パネル表示（v0.28。常時表示の切り替えは詩風0.3b で
+    // 「ガイド面を表示」guidePanelVisible に一本化）
 
     /// 行の名前（パネルの見出しと、子音キーのラベル用）
     private static let rowNames = ["か行", "が行", "さ行", "ざ行", "た行", "だ行",

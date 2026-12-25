@@ -88,4 +88,19 @@ protocol KanaEngine {
     /// 状態を直接差し替える（絞り込みの基底読みへの復帰、確定後の残りの保持など、
     /// コントローラ側の都合で読みを組み直す場面用）
     mutating func replace(sealed: String, pending: String)
+
+    /// 変換セッション（絞り込み等）の中で読みの構築を担う、同じ方式の
+    /// 新しい入力部を返す（普遍ルール：入力方式は、通常入力の時と
+    /// 漢字の読みを入力する時とで変わらない。詩風0.3b で導入。
+    /// 設計の正本は ime/MODEL-INTERFACE-DESIGN.md 第8節）。
+    /// 既定は nil＝その方式はセッション専用の入力部を持たず、呼び出し
+    /// 側の従来経路を使う（ローマ字は Romaji.toKana の経路そのものが
+    /// ローマ字方式なので、nil でもルールに反しない）。方式が増えたら
+    /// この口を実装するだけで変換セッションへ自動で入る。モデル側は
+    /// 方式の種類を一切聞かない
+    func makeSessionEngine() -> (any KanaEngine)?
+}
+
+extension KanaEngine {
+    func makeSessionEngine() -> (any KanaEngine)? { nil }
 }

@@ -105,6 +105,13 @@ final class MamakazeModel: DeterminationModel {
     private var codeAnnexTitle: String? = nil
     private var codeAnnexKeyOrder: [Character] = []
 
+    // コードモードでキーをアプリへ素通しする回だけ、バナー
+    // （【表名】）の未確定表示を空にする（詩風0.3b）。素通しの瞬間に
+    // 未確定文字列が残っていると、アプリ側がバナーを確定文字列と
+    // して取り込んでしまう（TUT で BS を打つと文字化けする、という
+    // mini 実機報告への対処）。keyDown の入口で毎回落とす一回限り
+    private var suppressMarked = false
+
     // 絞り込みの状態（C3。面表示中に「:」＝読み、「/」「?」＝部品で開始）
     private var currentEntries: [(Int, String, String)] = []  // 絞り込みの作業対象
     private enum AppliedTerm {
@@ -114,7 +121,10 @@ final class MamakazeModel: DeterminationModel {
     private var appliedTerms: [AppliedTerm] = []  // 適用済みの指定（適用順に保持）
     private enum NarrowKind { case reading, component }
     private var narrowKind: NarrowKind = .reading  // 入力中の指定の種類
-    private var narrowRomaji: String? = nil        // 絞り込みの入力中なら、そのローマ字
+    // 絞り込みの入力中なら、その読み構築部品（普遍ルール：読みの構築は
+    // 変換セッションの中でも今の入力方式が担う。エンジンが
+    // makeSessionReadingBuilder で出し、モデルは方式を聞かない。詩風0.3b）
+    private var narrowBuilder: (any SessionReadingBuilder)? = nil
 
     // MARK: - 本体への指示の積み上げ（keyDown／deactivate の間だけ有効）
 
@@ -140,6 +150,8 @@ final class MamakazeModel: DeterminationModel {
     // MARK: - DeterminationModel：表示の読み出し
 
     var markedText: String? {
+        // 素通しの回は未確定表示を空にして組成を解く（suppressMarked）
+        if suppressMarked { return "" }
         // 特殊鍵盤の表示中は文書側に未確定を出さない（儘風の作法）
         if specialTitle != nil { return "" }
         return engine.markedText()
@@ -153,11 +165,12 @@ final class MamakazeModel: DeterminationModel {
             return codeGuideFaceRequest()
         }
         if let title = codeAnnexTitle {
+            // コード表の別表はガイド面の分類（詩風0.3b）
             return FaceRequest(title: title, cells: faces,
                                keyOrder: codeAnnexKeyOrder,
                                faceIndex: idx, totalFaces: faces.count,
                                cellStyles: nil, showsCloseButton: false,
-                               specialKind: nil)
+                               specialKind: nil, category: .guide)
         }
         if let title = abbrevTitle {
             // Abbrev 面：セルは「大」（46pt、横だけ1.5倍＝69pt。
@@ -169,12 +182,16 @@ final class MamakazeModel: DeterminationModel {
                                specialKind: nil, cellSize: 46, cellWidth: 69)
         }
         if let title = specialTitle {
+            // 特殊鍵盤は漢字面の分類（詩風0.3b、2026-12-25 本人決定）
             let order = specialKeyOrders.indices.contains(idx) ? specialKeyOrders[idx] : services.keyOrder30
             return FaceRequest(title: title, cells: faces, keyOrder: order,
                                faceIndex: idx, totalFaces: faces.count,
                                cellStyles: nil, showsCloseButton: true,
-                               specialKind: specialKind)
+                               specialKind: specialKind, category: .kanji)
         }
+        // 変換面（と上の Abbrev 面）は分類なし（.other）：変換の操作
+        // そのものに要る面なので、表示の切り替えの対象にしない
+        // （詩風0.3b）
         return FaceRequest(title: faceDisplayText, cells: faces,
                            keyOrder: services.keyOrder,
                            faceIndex: idx, totalFaces: faces.count,
@@ -190,7 +207,7 @@ final class MamakazeModel: DeterminationModel {
         // コードモードは「表が選択されている間は常時オン」が仕様
         // （選択＝モード、2026-12-25）のため、モード自体では idle を
         // 妨げない。打鍵列を抱えている間だけ非 idle とする
-        faceIndex == nil && narrowRomaji == nil
+        faceIndex == nil && narrowBuilder == nil
             && engine.pending.isEmpty && !engine.triangleActive && !engine.abbrevActive
             && !engine.isRegistering && engine.abbrevPreview == nil && engine.codeStrokes.isEmpty
     }
@@ -199,7 +216,13 @@ final class MamakazeModel: DeterminationModel {
 
     func keyDown(_ key: ModelKey) -> (consumed: Bool, instructions: [ModelInstruction]) {
         pendingInstructions = []
+        suppressMarked = false
         let consumed = dispatch(key)
+        if !consumed && engine.codeMode {
+            // コードモードからアプリへ素通しするキー（打鍵列が空の
+            // BS・Enter など）は、バナーの組成を解いてから渡す
+            suppressMarked = true
+        }
         return (consumed, pendingInstructions)
     }
 
@@ -313,7 +336,7 @@ final class MamakazeModel: DeterminationModel {
             }
             // Shift+Space は1面戻る（面送りの逆向き。絞り込み入力中は除く）
             if key.keyCode == 49 && key.shift && !key.control
-                && narrowRomaji == nil && !faces.isEmpty {
+                && narrowBuilder == nil && !faces.isEmpty {
                 faceIndex = (faceIndex! + faces.count - 1) % faces.count
                 return true
             }
@@ -411,7 +434,7 @@ final class MamakazeModel: DeterminationModel {
         }
         currentEntries = entries
         appliedTerms = []
-        narrowRomaji = nil
+        narrowBuilder = nil
         faces = services.buildFaces(entries: entries)
         faceIndex = 0
         faceReading = reading
@@ -430,25 +453,33 @@ final class MamakazeModel: DeterminationModel {
         codeAnnexKeyOrder = []
         currentEntries = []
         appliedTerms = []
-        narrowRomaji = nil
+        narrowBuilder = nil
     }
 
     // MARK: - コード表のガイド面と別表（スタック21）
 
     /// コードモードのガイド面（表示専用）。打鍵列が1打鍵以上ある間
-    /// だけ出す。面セッションではないので、キーは通常の打鍵として
-    /// エンジンへ流れ続ける
+    /// だけ出す。コード表由来の▽で読みを構築している間も、構築中の
+    /// 打鍵列に対して同じガイドを出す（詩風0.3b）。面セッションでは
+    /// ないので、キーは通常の打鍵としてエンジンへ流れ続ける
     private func codeGuideFaceRequest() -> FaceRequest? {
-        guard engine.codeMode, let table = engine.codeTable,
-              !engine.codeStrokes.isEmpty,
-              let guide = table.guideFace(forStrokes: engine.codeStrokes) else {
+        let strokes: String
+        if engine.codeMode {
+            strokes = engine.codeStrokes
+        } else if engine.isCodeTriangle {
+            strokes = engine.codeTriangleStrokes
+        } else {
+            return nil
+        }
+        guard let table = engine.codeTable, !strokes.isEmpty,
+              let guide = table.guideFace(forStrokes: strokes) else {
             return nil
         }
         return FaceRequest(title: guide.title, cells: [guide.cells],
                            keyOrder: guide.keyOrder,
                            faceIndex: 0, totalFaces: 1,
                            cellStyles: nil, showsCloseButton: false,
-                           specialKind: nil)
+                           specialKind: nil, category: .guide)
     }
 
     /// コード表の別表（記号表）の面を開く
@@ -496,9 +527,8 @@ final class MamakazeModel: DeterminationModel {
             case .component(let filter): text += "/" + filter.label
             }
         }
-        if let nr = narrowRomaji {
-            let (kana, rest) = engine.kanaFromRomaji(nr, finalize: false)
-            text += (narrowKind == .component ? "/" : ":") + kana + rest
+        if let builder = narrowBuilder {
+            text += (narrowKind == .component ? "/" : ":") + builder.displayText
         }
         return text
     }
@@ -515,7 +545,7 @@ final class MamakazeModel: DeterminationModel {
         if specialTitle != nil {
             return handleSpecialKey(key)   // C5
         }
-        if narrowRomaji != nil {
+        if narrowBuilder != nil {
             return handleNarrowInput(key)
         }
         guard let services = services else { return true }
@@ -551,13 +581,13 @@ final class MamakazeModel: DeterminationModel {
         // 「:」＝読みの絞り込み開始（面表示中は「っ」にしない）
         if c == ":" {
             narrowKind = .reading
-            narrowRomaji = ""
+            narrowBuilder = engine.makeSessionReadingBuilder()
             return true
         }
         // 「?」（Shift+/）＝部品・部首の絞り込み開始
         if c == "?" {
             narrowKind = .component
-            narrowRomaji = ""
+            narrowBuilder = engine.makeSessionReadingBuilder()
             return true
         }
         // 「/」＝部品・部首の絞り込み開始。ただし「/」のマスに漢字が
@@ -568,7 +598,7 @@ final class MamakazeModel: DeterminationModel {
             } ?? false
             if !slashOccupied {
                 narrowKind = .component
-                narrowRomaji = ""
+                narrowBuilder = engine.makeSessionReadingBuilder()
                 return true
             }
             // マスに漢字がある時は、下の選択処理へ落とす
@@ -600,8 +630,8 @@ final class MamakazeModel: DeterminationModel {
     /// 入力中の絞り込み指定を適用する。適用できたら true。
     /// 絞った結果が空になる指定は適用しない（入力中のまま打ち直せる）
     private func applyNarrowTerm() -> Bool {
-        guard let nr = narrowRomaji, let services = services else { return false }
-        let kana = engine.kanaFromRomaji(nr, finalize: true).committed
+        guard let builder = narrowBuilder, let services = services else { return false }
+        let kana = builder.kana
         if kana.isEmpty { return false }
         let filtered: [(Int, String, String)]
         switch narrowKind {
@@ -622,29 +652,30 @@ final class MamakazeModel: DeterminationModel {
     }
 
     /// 絞り込みの入力中（面表示中に「:」か「/」を押した後）のキー処理。
-    /// 英字＝指定の言葉の入力、Space／Enter＝適用、「:」「/」「?」＝
-    /// 適用して次の指定へ、BS＝1字消し（空なら入力をやめる）、
+    /// 英字＝指定の言葉の入力（読みの構築は部品が担う。モデルは方式を
+    /// 知らない）、Space／Enter＝適用、「:」「/」「?」＝適用して次の
+    /// 指定へ、BS＝1単位消し（消すものが無ければ入力をやめる）、
     /// ESC＝入力をやめる
     private func handleNarrowInput(_ key: ModelKey) -> Bool {
-        guard let nr = narrowRomaji else { return false }
+        guard var builder = narrowBuilder else { return false }
         switch key.keyCode {
         case 49, 36, 76: // Space・Enter：適用する
-            if engine.kanaFromRomaji(nr, finalize: true).committed.isEmpty {
+            if builder.kana.isEmpty {
                 // 言葉が無いまま確定したら、絞り込みの入力自体をやめる
-                narrowRomaji = nil
+                narrowBuilder = nil
             } else if applyNarrowTerm() {
-                narrowRomaji = nil
+                narrowBuilder = nil
             }
             return true
-        case 51: // BS：1字消し（空なら入力をやめる）
-            if nr.isEmpty {
-                narrowRomaji = nil
+        case 51: // BS：1単位消し（消すものが無ければ入力をやめる）
+            if builder.backspace() {
+                narrowBuilder = builder
             } else {
-                narrowRomaji = String(nr.dropLast())
+                narrowBuilder = nil
             }
             return true
         case 53: // Esc：入力をやめる
-            narrowRomaji = nil
+            narrowBuilder = nil
             return true
         default:
             break
@@ -654,14 +685,15 @@ final class MamakazeModel: DeterminationModel {
             if c == ":" || c == "/" || c == "?" {
                 // 指定の連鎖：入力中の指定を適用してから、次の指定を受ける
                 let next: NarrowKind = c == ":" ? .reading : .component
-                if engine.kanaFromRomaji(nr, finalize: true).committed.isEmpty {
+                if builder.kana.isEmpty {
                     narrowKind = next  // 入力が空の時は種類の切り替えだけ
                 } else if applyNarrowTerm() {
-                    narrowRomaji = ""
+                    narrowBuilder = engine.makeSessionReadingBuilder()
                     narrowKind = next
                 }
             } else if key.rawChars.first!.isLetter {
-                narrowRomaji = nr + c
+                builder.feed(raw: key.rawChars.first!, normalized: Character(c))
+                narrowBuilder = builder
             }
         }
         return true  // 入力中は飲み込む（面の選択等に漏らさない）
