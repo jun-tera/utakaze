@@ -44,13 +44,15 @@ final class FaceWindow: NSObject {
     func show(reading: String, faceIndex: Int, totalFaces: Int,
               cells: [String], keyOrder: [Character], variants: Set<UInt32>, caretRect: NSRect,
               cellStyles: [FaceCellStyle]? = nil,
-              cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
-        let signature = "\(reading)|\(faceIndex)|\(cellSize)|\(cellWidth)"
+              cellSize: CGFloat = 37, cellWidth: CGFloat = 0,
+              rowCounts: [Int]? = nil) {
+        let signature = "\(reading)|\(faceIndex)|\(cellSize)|\(cellWidth)|\(rowCounts?.map(String.init).joined(separator: ",") ?? "-")"
         currentSignature = signature
         if let panel = panel, panel.isVisible {
             update(panel: panel, reading: reading, faceIndex: faceIndex,
                    totalFaces: totalFaces, cells: cells, keyOrder: keyOrder, variants: variants,
-                   cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
+                   cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth,
+                   rowCounts: rowCounts)
             position(panel: panel, caretRect: caretRect)
             return
         }
@@ -58,7 +60,8 @@ final class FaceWindow: NSObject {
         if delayMs <= 0 {
             present(reading: reading, faceIndex: faceIndex, totalFaces: totalFaces,
                     cells: cells, keyOrder: keyOrder, variants: variants, caretRect: caretRect,
-                    cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
+                    cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth,
+                    rowCounts: rowCounts)
             return
         }
         pendingShow?.cancel()
@@ -66,7 +69,8 @@ final class FaceWindow: NSObject {
             guard let self = self, self.currentSignature == signature else { return }
             self.present(reading: reading, faceIndex: faceIndex, totalFaces: totalFaces,
                          cells: cells, keyOrder: keyOrder, variants: variants, caretRect: caretRect,
-                         cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
+                         cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth,
+                         rowCounts: rowCounts)
         }
         pendingShow = work
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: work)
@@ -82,12 +86,14 @@ final class FaceWindow: NSObject {
     private func present(reading: String, faceIndex: Int, totalFaces: Int,
                          cells: [String], keyOrder: [Character], variants: Set<UInt32>, caretRect: NSRect,
                          cellStyles: [FaceCellStyle]? = nil,
-                         cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
+                         cellSize: CGFloat = 37, cellWidth: CGFloat = 0,
+                         rowCounts: [Int]? = nil) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         update(panel: panel, reading: reading, faceIndex: faceIndex,
                totalFaces: totalFaces, cells: cells, keyOrder: keyOrder, variants: variants,
-               cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth)
+               cellStyles: cellStyles, cellSize: cellSize, cellWidth: cellWidth,
+               rowCounts: rowCounts)
         position(panel: panel, caretRect: caretRect)
         panel.orderFrontRegardless()
     }
@@ -111,7 +117,8 @@ final class FaceWindow: NSObject {
     private func update(panel: NSPanel, reading: String, faceIndex: Int, totalFaces: Int,
                         cells: [String], keyOrder: [Character], variants: Set<UInt32>,
                         cellStyles: [FaceCellStyle]? = nil,
-                        cellSize: CGFloat = 37, cellWidth: CGFloat = 0) {
+                        cellSize: CGFloat = 37, cellWidth: CGFloat = 0,
+                        rowCounts: [Int]? = nil) {
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
@@ -150,19 +157,37 @@ final class FaceWindow: NSObject {
         // 数字段は Q段と同位置を初期値とする（相対段差の具体値は実機で調整）
         let rowOffsets: [CGFloat] = keyOrder.count > 30 ? [0, 0, 10, 31] : [0, 10, 31, 0]
 
-        // キー順を段（10キーずつ）に分けて鍵盤を組む
-        for rowStart in stride(from: 0, to: keyOrder.count, by: 10) {
+        // キー順を段に分けて鍵盤を組む。段の切り方は、段ごとのキー数が
+        // 指定された時（JSON 配列のガイド面。花は 1＋11＋11＋11 等）は
+        // その数で、無ければ従来どおり10キーずつ。段差は実際の段番号で
+        // 段差表を引く（表の選び方は従来どおりキー総数で決める）
+        let rowRanges: [(start: Int, count: Int)]
+        if let rowCounts = rowCounts, !rowCounts.isEmpty,
+           rowCounts.reduce(0, +) == keyOrder.count {
+            var ranges: [(start: Int, count: Int)] = []
+            var start = 0
+            for count in rowCounts {
+                ranges.append((start: start, count: count))
+                start += count
+            }
+            rowRanges = ranges
+        } else {
+            rowRanges = stride(from: 0, to: keyOrder.count, by: 10).map {
+                (start: $0, count: min(10, keyOrder.count - $0))
+            }
+        }
+        for (rowIndex, range) in rowRanges.enumerated() {
+            let rowStart = range.start
             let row = NSStackView()
             row.orientation = .horizontal
             row.spacing = 4
-            let rowIndex = rowStart / 10
             if staggered, rowIndex < rowOffsets.count, rowOffsets[rowIndex] > 0 {
                 let lead = NSView()
                 lead.translatesAutoresizingMaskIntoConstraints = false
                 lead.widthAnchor.constraint(equalToConstant: rowOffsets[rowIndex]).isActive = true
                 row.addArrangedSubview(lead)
             }
-            for pos in rowStart..<min(rowStart + 10, keyOrder.count) {
+            for pos in rowStart..<(rowStart + range.count) {
                 let kanji = cells.indices.contains(pos) ? cells[pos] : ""
                 let style = cellStyles.flatMap { $0.indices.contains(pos) ? $0[pos] : nil }
                 row.addArrangedSubview(makeCell(key: keyOrder[pos], kanji: kanji,

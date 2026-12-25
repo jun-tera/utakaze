@@ -187,9 +187,12 @@ final class MamakazeModel: DeterminationModel {
     }
 
     var isIdle: Bool {
+        // コードモードは「表が選択されている間は常時オン」が仕様
+        // （選択＝モード、2026-12-25）のため、モード自体では idle を
+        // 妨げない。打鍵列を抱えている間だけ非 idle とする
         faceIndex == nil && narrowRomaji == nil
             && engine.pending.isEmpty && !engine.triangleActive && !engine.abbrevActive
-            && !engine.isRegistering && engine.abbrevPreview == nil && !engine.codeMode
+            && !engine.isRegistering && engine.abbrevPreview == nil && engine.codeStrokes.isEmpty
     }
 
     // MARK: - DeterminationModel：入口
@@ -254,7 +257,6 @@ final class MamakazeModel: DeterminationModel {
             if want != engine.codeTable?.name {
                 engine.setCodeTable(want.flatMap { CodeTable.load(name: $0) })
             }
-            engine.codeEntryCombo = d.string(forKey: "mamakaze.codeEntryCombo") ?? "cd"
         }
         if !explicitPaths {
             let rulePath = Self.resolveRuleFilePath(nil)
@@ -267,7 +269,6 @@ final class MamakazeModel: DeterminationModel {
                                         azikEnabled: engine.azikEnabled,
                                         codeTable: engine.codeTable)
                 engine.qToggle = d.bool(forKey: "mamakaze.qToggle")
-                engine.codeEntryCombo = d.string(forKey: "mamakaze.codeEntryCombo") ?? "cd"
                 userDictionary = MamakazeUserDictionary(filePath: dictPath)
             }
         }

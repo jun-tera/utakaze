@@ -75,6 +75,9 @@ struct FaceRequest {
     /// 儘風モデルの Abbrev 面が 46pt・横69pt で使う
     var cellSize: Double? = nil
     var cellWidth: Double? = nil
+    /// 段ごとのキー数（鍵盤パネルの段組み用。JSON 配列のガイド面が
+    /// 使う。nil の時は従来どおり10キーずつの段組み。詩風0.3a で追加）
+    var rowCounts: [Int]? = nil
 }
 
 /// 本体がモデルへ提供するサービス（辞書・面の組み立て・記号表）。

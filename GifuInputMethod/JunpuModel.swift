@@ -167,6 +167,23 @@ final class JunpuModel: DeterminationModel {
 
     var panelRequest: FaceRequest? {
         guard faceIndex == nil, let services = services else { return nil }
+        // JSON 配列エンジンのガイド面（配列 JSON の段階計画の第4段として
+        // 見送っていた接続分。詩風0.3a で接続、2026-12-25。mini 実機確認で
+        // TK-Code のガイド面が出なかった件への対処）。面が開いている間は
+        // 常に出し、閉じている間は常時表示オプション（shirabePanel）の
+        // 時だけ基本面を出す
+        if let json = engine as? JsonLayoutEngine {
+            guard !alphabetMode, pendingBaseReading == nil else { return nil }
+            guard json.isFaceOpen
+                    || UserDefaults.standard.bool(forKey: "shirabePanel")
+            else { return nil }
+            let info = json.panelInfo()
+            return FaceRequest(title: info.title, cells: [info.cells],
+                               keyOrder: json.panelKeyOrder,
+                               faceIndex: 0, totalFaces: 1,
+                               cellStyles: info.styles, showsCloseButton: false,
+                               specialKind: nil, rowCounts: json.panelRowCounts)
+        }
         // 元の updateShirabePanel の条件（v0.28／v0.29）
         guard UserDefaults.standard.bool(forKey: "shirabePanel"),
               let shirabe = engine as? ShirabeEngine,

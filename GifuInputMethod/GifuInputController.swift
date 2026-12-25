@@ -292,51 +292,71 @@ class GifuInputController: IMKInputController, ModelServices {
     /// （kanaEngine／keyLayout／shirabePanel）をここで選べるようにする。
     /// パネル全体の表示（panelVisible）は 0.3 の積みで追加した
     override func menu() -> NSMenu! {
+        // メニューを描く前に、このインスタンスの確定モデルを設定へ
+        // 追随させる（詩風0.3a）。設定画面でのモデルの切り替えは設定を
+        // 開いたインスタンスにしか syncDeterminationModel が呼ばれず、
+        // 別インスタンスがメニューを出すと AZIK 節の有無などの表示が
+        // 古いモデルのままになっていた（mini 実機確認の報告5への対処）
+        syncDeterminationModel()
         let d = UserDefaults.standard
         let menu = NSMenu()
-        let engine = d.string(forKey: "kanaEngine") == "shirabe" ? "shirabe" : "romaji"
+        // かな入力の現在値は3値で扱う（詩風0.3a）。JSON 配列の使用中は
+        // ローマ字に丸めず、選択中の配列名をチェック付きで出す
+        // （mini 実機確認の報告4への対処。配列の切り替え自体は
+        // 設定画面の配列リストで行う）
+        let engineRaw = d.string(forKey: "kanaEngine")
+        let engine = engineRaw == "shirabe" ? "shirabe" : (engineRaw == "json" ? "json" : "romaji")
         menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
-                                      action: #selector(GifuInputController.selectKanaEngine(_:)),
-                                      value: "romaji", checked: engine == "romaji"))
+                                      action: #selector(GifuInputController.selectKanaEngineRomaji(_:)),
+                                      checked: engine == "romaji"))
         menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ）",
-                                      action: #selector(GifuInputController.selectKanaEngine(_:)),
-                                      value: "shirabe", checked: engine == "shirabe"))
+                                      action: #selector(GifuInputController.selectKanaEngineShirabe(_:)),
+                                      checked: engine == "shirabe"))
+        if engine == "json" {
+            let layoutName = d.string(forKey: "kanaLayout") ?? "hana"
+            let displayName = JsonLayoutEngine.load(named: layoutName)?.layoutName ?? layoutName
+            menu.addItem(settingsMenuItem(title: "かな入力：配列（\(displayName)）",
+                                          action: #selector(GifuInputController.selectKanaEngineJson(_:)),
+                                          checked: true))
+        }
         menu.addItem(NSMenuItem.separator())
         let layout = d.string(forKey: "keyLayout") == "40" ? "40" : "30"
         menu.addItem(settingsMenuItem(title: "キー配置：30キー",
-                                      action: #selector(GifuInputController.selectKeyLayout(_:)),
-                                      value: "30", checked: layout == "30"))
+                                      action: #selector(GifuInputController.selectKeyLayout30(_:)),
+                                      checked: layout == "30"))
         menu.addItem(settingsMenuItem(title: "キー配置：40キー",
-                                      action: #selector(GifuInputController.selectKeyLayout(_:)),
-                                      value: "40", checked: layout == "40"))
+                                      action: #selector(GifuInputController.selectKeyLayout40(_:)),
+                                      checked: layout == "40"))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(settingsMenuItem(title: "調パネルを表示",
                                       action: #selector(GifuInputController.toggleShirabePanel(_:)),
-                                      value: nil, checked: d.bool(forKey: "shirabePanel")))
+                                      checked: d.bool(forKey: "shirabePanel")))
         // パネル全体の表示マスター（詩風0.3への積み）。オフの間は
         // 面・特殊鍵盤・JSON 配列の面・ガイド面・調パネルのどれも
         // 出さない（入力そのものは止めない）。未設定時は表示する
         menu.addItem(settingsMenuItem(title: "パネルを表示",
                                       action: #selector(GifuInputController.togglePanelVisible(_:)),
-                                      value: nil, checked: SettingsModel.panelVisible(in: d)))
+                                      checked: SettingsModel.panelVisible(in: d)))
         // 儘風モデルの時だけ、その固有設定（AZIK の切り替えと
         // my.rule の再読み込み）も出す（第C段 C6）
         if model is MamakazeModel {
             menu.addItem(NSMenuItem.separator())
             menu.addItem(settingsMenuItem(title: "AZIK ルールを使う",
                                           action: #selector(GifuInputController.toggleAzik(_:)),
-                                          value: nil, checked: d.bool(forKey: "mamakaze.azikEnabled")))
+                                          checked: d.bool(forKey: "mamakaze.azikEnabled")))
             let reloadItem = NSMenuItem(title: "my.rule を再読み込み",
                                         action: #selector(GifuInputController.reloadModelResources(_:)),
                                         keyEquivalent: "")
             reloadItem.target = self
             menu.addItem(reloadItem)
         }
-        // 設定画面を開く項目（スタック20。文字列は「設定」だけ、
-        // という本人の決定 2026-12-23）。既存のその場の切り替え項目は
-        // 住み分けの最終形が未決（設計メモ未決事項2）なので残す
+        // 設定画面を開く項目（スタック20。文字列は「詩風 設定」。
+        // 当初は「設定」だけという決定（2026-12-23）だったが、キーボード
+        // 設定と紛らわしいため 2026-12-25 の mini 実機確認で本人が変更）。
+        // 既存のその場の切り替え項目は住み分けの最終形が未決
+        // （設計メモ未決事項2）なので残す
         menu.addItem(NSMenuItem.separator())
-        let settingsItem = NSMenuItem(title: "設定",
+        let settingsItem = NSMenuItem(title: "詩風 設定",
                                       action: #selector(GifuInputController.openSettings(_:)),
                                       keyEquivalent: "")
         settingsItem.target = self
@@ -346,7 +366,7 @@ class GifuInputController: IMKInputController, ModelServices {
 
     /// 設定画面を開く（ウィンドウはプロセス共有の1つだけ。
     /// 変更の反映は既存の同期経路へ寄せる）
-    @objc func openSettings(_ sender: NSMenuItem) {
+    @objc func openSettings(_ sender: Any) {
         SettingsWindowController.shared.show(
             onSettingsChanged: { [weak self] in
                 guard let self else { return }
@@ -365,22 +385,39 @@ class GifuInputController: IMKInputController, ModelServices {
             })
     }
 
-    /// 設定メニューの項目を1つ作る（宛先は自分自身、選択値は
-    /// representedObject に持たせる）
-    private func settingsMenuItem(title: String, action: Selector, value: String?, checked: Bool) -> NSMenuItem {
+    /// 設定メニューの項目を1つ作る（宛先は自分自身）。
+    /// 選択値は項目ごとに別々のセレクタで表し、representedObject には
+    /// 持たせない（理由は selectKanaEngineRomaji のコメント参照）
+    private func settingsMenuItem(title: String, action: Selector, checked: Bool) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = self
-        item.representedObject = value
         item.state = checked ? .on : .off
         return item
     }
+
+    // メニューアクションの形について（詩風0.3a で変更、2026-12-25）：
+    // 入力メニューの項目が選ばれると、IMK はアクションを
+    // doCommandBySelector:commandDictionary: 経由で配送し、その際の
+    // sender は NSMenuItem ではなく情報辞書（NSDictionary）になる
+    // （IMKInputController.h のヘッダコメントに明記。選択された項目は
+    // 辞書の kIMKCommandMenuItemName に入る）。そのため、sender の
+    // representedObject から選択値を読む旧実装では、かな入力とキー配置
+    // の切り替えが無言で失敗していた（mini 実機確認の報告2・3。
+    // sender を読まない項目＝設定画面とトグル類は無事だったことと一致）。
+    // 対策として、選択肢ごとに別々のセレクタを用意し、sender の中身に
+    // 一切依存しない形にした
 
     /// かな入力エンジンの切り替え。UserDefaults を書き換え、モデルの
     /// 既存の同期経路（activate → syncEngineKind）で合わせる。
     /// 未確定や面がある間は差し替わらず、次の素の打鍵で切り替わる
     /// （defaults コマンドで書き換えた時と同じ作法）
-    @objc func selectKanaEngine(_ sender: NSMenuItem) {
-        guard let value = sender.representedObject as? String else { return }
+    @objc func selectKanaEngineRomaji(_ sender: Any) { setKanaEngine("romaji") }
+    @objc func selectKanaEngineShirabe(_ sender: Any) { setKanaEngine("shirabe") }
+    /// JSON 配列の表示項目。選択中の配列を伝える表示専用で、配列の
+    /// 切り替え自体は設定画面の配列リストで行うため、ここでは何もしない
+    @objc func selectKanaEngineJson(_ sender: Any) {}
+
+    private func setKanaEngine(_ value: String) {
         UserDefaults.standard.set(value, forKey: "kanaEngine")
         model.activate()
     }
@@ -388,8 +425,10 @@ class GifuInputController: IMKInputController, ModelServices {
     /// キー配置の切り替え。UserDefaults を書き換え、本体の既存の
     /// 同期経路（syncKeyLayout）で合わせる。切り替え自体はモデルの
     /// isIdle の時だけ起きる（従来どおり）
-    @objc func selectKeyLayout(_ sender: NSMenuItem) {
-        guard let value = sender.representedObject as? String else { return }
+    @objc func selectKeyLayout30(_ sender: Any) { setKeyLayout("30") }
+    @objc func selectKeyLayout40(_ sender: Any) { setKeyLayout("40") }
+
+    private func setKeyLayout(_ value: String) {
         UserDefaults.standard.set(value, forKey: "keyLayout")
         syncKeyLayout()
     }
@@ -397,7 +436,7 @@ class GifuInputController: IMKInputController, ModelServices {
     /// 調パネルの表示トグル。書き換えたら今の入力先でパネルだけを
     /// 描き直して即座に反映する（面が出ている間はそちらに譲る。
     /// 書き換え自体は調の Q キーのトグルと同じ）
-    @objc func toggleShirabePanel(_ sender: NSMenuItem) {
+    @objc func toggleShirabePanel(_ sender: Any) {
         let d = UserDefaults.standard
         d.set(!d.bool(forKey: "shirabePanel"), forKey: "shirabePanel")
         if let client = self.client() {
@@ -410,7 +449,7 @@ class GifuInputController: IMKInputController, ModelServices {
     /// 反映する：表示中なら閉じ、オンに戻せば要求中の面や調パネルが
     /// その場で出る。オフの間も入力そのものは通常どおり動く。
     /// 調パネルは shirabePanel との AND で出る（そちらの意味は変えない）
-    @objc func togglePanelVisible(_ sender: NSMenuItem) {
+    @objc func togglePanelVisible(_ sender: Any) {
         let d = UserDefaults.standard
         d.set(!SettingsModel.panelVisible(in: d), forKey: SettingsModel.keyPanelVisible)
         if let client = self.client() {
@@ -420,7 +459,7 @@ class GifuInputController: IMKInputController, ModelServices {
 
     /// AZIK ルールの切り替え（儘風モデル）。UserDefaults を書き換え、
     /// モデルに読み直させて即座に反映する
-    @objc func toggleAzik(_ sender: NSMenuItem) {
+    @objc func toggleAzik(_ sender: Any) {
         let d = UserDefaults.standard
         d.set(!d.bool(forKey: "mamakaze.azikEnabled"), forKey: "mamakaze.azikEnabled")
         (model as? MamakazeModel)?.applyAzikSetting()
@@ -428,7 +467,7 @@ class GifuInputController: IMKInputController, ModelServices {
 
     /// モデル固有リソースの再読み込み（儘風モデルの my.rule。
     /// SKK の「設定ファイルの再読み込み」相当）
-    @objc func reloadModelResources(_ sender: NSMenuItem) {
+    @objc func reloadModelResources(_ sender: Any) {
         model.reloadModelResources()
     }
 
@@ -548,7 +587,8 @@ class GifuInputController: IMKInputController, ModelServices {
                         caretRect: panelAnchorRect ?? fallbackCaretRect(),
                         cellStyles: req.cellStyles,
                         cellSize: CGFloat(req.cellSize ?? 37),
-                        cellWidth: CGFloat(req.cellWidth ?? 0))
+                        cellWidth: CGFloat(req.cellWidth ?? 0),
+                        rowCounts: req.rowCounts)
         panelWasShown = true
     }
 
@@ -559,7 +599,8 @@ class GifuInputController: IMKInputController, ModelServices {
         faceWindow.show(reading: req.title, faceIndex: 0, totalFaces: 1,
                         cells: req.cells[0], keyOrder: req.keyOrder, variants: Self.variants,
                         caretRect: panelAnchorRect ?? fallbackCaretRect(),
-                        cellStyles: req.cellStyles)
+                        cellStyles: req.cellStyles,
+                        rowCounts: req.rowCounts)
         panelWasShown = true
     }
 

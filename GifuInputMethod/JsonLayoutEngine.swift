@@ -580,7 +580,8 @@ struct JsonLayoutEngine: KanaEngine {
     }
 
     // MARK: 鍵盤パネル表示（設計メモ5節。JunpuModel の panelRequest への
-    // 接続は、表示の共通化（段階計画の第4段）と合わせて行う）
+    // 接続は段階計画の第4段として見送っていたが、詩風0.3a で接続した
+    // （2026-12-25。mini 実機確認で TK-Code のガイド面が出なかった件）
 
     /// 現在の面の見出しとセル（物理層の段・列の順）。セルは、その面で
     /// そのキーを押したら何が出るか（未割当セルは基本面で処理し直される
@@ -612,6 +613,54 @@ struct JsonLayoutEngine: KanaEngine {
             return ""
         }
     }
+
+    // MARK: 鍵盤パネルの配線（JunpuModel.panelRequest 用、詩風0.3a）
+
+    /// 配列の表示名（入力メニューの「かな入力：配列（…）」の表示用）
+    var layoutName: String { layout.name }
+
+    /// 面を開いているか（面のスタックが空でない）
+    var isFaceOpen: Bool { !faceStack.isEmpty }
+
+    /// パネル表示用のキー順ラベル（段・列の順。FaceRequest.keyOrder 用）。
+    /// ラベルは物理キーコードから ANSI 配列で引く。キーコードの無い
+    /// キー（JIS 専用キー等）は位置 ID から補う
+    var panelKeyOrder: [Character] {
+        layout.panelOrderedKeys.map { key in
+            if let code = key.keyCode, let ch = Self.ansiLabels[code] {
+                return ch
+            }
+            switch key.id {
+            case "JisYen": return "¥"
+            case "JisRo": return "_"
+            default: return key.id.lowercased().first ?? "?"
+            }
+        }
+    }
+
+    /// パネル表示用の段ごとのキー数（FaceRequest.rowCounts 用）
+    var panelRowCounts: [Int] {
+        var counts: [Int] = []
+        var lastRow: Int? = nil
+        for key in layout.panelOrderedKeys {
+            if key.row == lastRow {
+                counts[counts.count - 1] += 1
+            } else {
+                counts.append(1)
+                lastRow = key.row
+            }
+        }
+        return counts
+    }
+
+    /// ANSI 配列のキーコード→キーラベル（小文字）
+    private static let ansiLabels: [UInt16: Character] = [
+        18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7", 28: "8", 25: "9", 29: "0",
+        12: "q", 13: "w", 14: "e", 15: "r", 17: "t", 16: "y", 32: "u", 34: "i", 31: "o", 35: "p",
+        0: "a", 1: "s", 2: "d", 3: "f", 5: "g", 4: "h", 38: "j", 40: "k", 37: "l", 41: ";", 39: "'",
+        6: "z", 7: "x", 8: "c", 9: "v", 11: "b", 45: "n", 46: "m", 43: ",", 47: ".", 44: "/",
+        33: "[", 30: "]", 42: "\\", 27: "-", 24: "=", 50: "`",
+    ]
 
     /// 分類→FaceCellStyle の対応（設計メモ5節の写し）
     private func panelStyle(faceID: String, posID: String) -> FaceCellStyle {

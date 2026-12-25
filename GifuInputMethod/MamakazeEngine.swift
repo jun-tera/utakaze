@@ -107,14 +107,18 @@ final class MamakazeEngine {
     // 設計は ime/CODE-TABLE-DESIGN.md
     /// 選択中のコード表（nil の時はコードモードを持たない）
     private(set) var codeTable: CodeTable?
-    /// コードモード中か（入り口コンボで入り、Esc 等で抜ける）
+    /// コードモード中か。選択＝モードの形（2026-12-25 本人決定）：
+    /// コード表が選択されている間は常時オンで、選択が外れたら畳む。
+    /// 当初は入り口コンボ "cd" で入る方式だったが、設定で選んでも
+    /// 打ち始めないと入らない分かりにくさから変更した
+    /// （設計は ime/CODE-TABLE-DESIGN.md 1節）
     private(set) var codeMode = false
     /// コードモードで打った打鍵列（未確定分）
     private(set) var codeStrokes = ""
-    /// コードモードへの入り口コンボ。かなの規則としても手続き規則の
-    /// 続きとしても成立しない並びを選んである（選定理由は設計メモ1節）。
-    /// モデルが UserDefaults の mamakaze.codeEntryCombo で差し替える
-    var codeEntryCombo = "cd"
+    /// 風呼び出し（コードモード中の大文字）で▽へ出ている間、
+    /// ▽が終わったらコードモードへ戻るための印（選択＝モードの
+    /// 形を保つため）
+    private var codeResumeAfterTriangle = false
 
     private var rules: [String: KanaRule] = [:]
     private var prefixes: Set<String> = []
@@ -140,18 +144,21 @@ final class MamakazeEngine {
         self.azikEnabled = azikEnabled
         self.azikRulePath = azikRulePath
         self.codeTable = codeTable
+        self.codeMode = codeTable != nil   // 選択＝モード（2026-12-25）
         buildBaseRules()
         loadAzikRules()
         reloadRuleFile()
     }
 
     /// コード表の選択を差し替える（モデルの activate 時の同期用）。
-    /// nil になるとコードモードも畳む
+    /// 選択＝モード：表が選ばれたらコードモードに入り、選択が
+    /// 外れたらコードモードも畳む。打鍵列はどちらでも空に戻す
     func setCodeTable(_ table: CodeTable?) {
         codeTable = table
+        codeMode = table != nil
+        codeStrokes = ""
         if table == nil {
-            codeMode = false
-            codeStrokes = ""
+            codeResumeAfterTriangle = false
         }
     }
 
@@ -580,6 +587,16 @@ final class MamakazeEngine {
         triOkuriRomaji = ""
         triOkuriStarted = false
         triAutoFaceDone = false
+        // 風呼び出しでコードモードから来ていたら、コードモードへ戻る
+        // （▽の終了経路は全てここを通る：commitTriangleAsKana／
+        // commitFromFace／Esc／BS の空打ち）
+        if codeResumeAfterTriangle {
+            codeResumeAfterTriangle = false
+            if codeTable != nil {
+                codeMode = true
+                codeStrokes = ""
+            }
+        }
     }
 
     /// ▽の内容をかなのまま確定して▽を抜ける
@@ -827,8 +844,10 @@ final class MamakazeEngine {
     // MARK: - コードモード（スタック21。設計は ime/CODE-TABLE-DESIGN.md）
 
     /// コードモード中のキー処理。打鍵列をコード表のトライで引き、
-    /// 一致したら即確定する（モードは継続）。大文字は「風呼び出し」：
-    /// コードモードを抜けて、その大文字から通常の▽へ入る
+    /// 一致したら即確定する（モードは継続）。選択＝モードの形のため、
+    /// Esc／Enter／Ctrl+J／BS はモードを抜けず、打鍵列の扱いだけが
+    /// 変わる。大文字は「風呼び出し」：▽へ出て、▽が終わったら
+    /// コードモードへ戻る
     private func handleCode(_ key: MamakazeKey) -> MamakazeKeyResult {
         guard let table = codeTable else {
             codeMode = false
@@ -837,24 +856,24 @@ final class MamakazeEngine {
         }
         switch key {
         case .ctrlJ:
-            codeMode = false
+            // かな側のモードのまま居続ける。打鍵列だけ捨てる
             codeStrokes = ""
             mode = .hiragana
             return MamakazeKeyResult(committed: "", handled: true)
         case .escape:
-            codeMode = false
+            // 打鍵列を捨てるだけ（モードは抜けない）
             codeStrokes = ""
             return MamakazeKeyResult(committed: "", handled: true)
         case .backspace:
             if codeStrokes.isEmpty {
-                codeMode = false
-            } else {
-                codeStrokes.removeLast()
+                // 削る打鍵列が無ければアプリへ素通しする（確定済みの
+                // 文字を消せるように。かなモードの BS と同じ作法）
+                return MamakazeKeyResult(committed: "", handled: false)
             }
+            codeStrokes.removeLast()
             return MamakazeKeyResult(committed: "", handled: true)
         case .enter:
-            // 抜けてアプリへ素通しする（かなモードの Enter と同じ作法）
-            codeMode = false
+            // 打鍵列を捨ててアプリへ素通しする（モードは抜けない）
             codeStrokes = ""
             return MamakazeKeyResult(committed: "", handled: false)
         case .space, .shiftSpace:
@@ -865,7 +884,9 @@ final class MamakazeEngine {
             return MamakazeKeyResult(committed: "", handled: true, action: .beep)
         case .char(let ch):
             if ch.isUppercase {
-                // 風呼び出し：コード表に無い文字のフォローを▽に渡す
+                // 風呼び出し：コード表に無い文字のフォローを▽に渡す。
+                // ▽が終わったらコードモードへ戻る（cancelTriangle）
+                codeResumeAfterTriangle = true
                 codeMode = false
                 codeStrokes = ""
                 return handleInner(key)
@@ -924,15 +945,6 @@ final class MamakazeEngine {
             }
         }
         let combo = pending + String(ch)
-        // コードモードへの入り口（スタック21）。コード表が選択されて
-        // いる時だけ、専用コンボを横取りする。選択が無い時は通常の
-        // 変換に流れ、その並びの my.rule 規則も従来どおり効く
-        if codeTable != nil && combo == codeEntryCombo {
-            pending = ""
-            codeMode = true
-            codeStrokes = ""
-            return MamakazeKeyResult(committed: "", handled: true)
-        }
         // 特殊鍵盤の呼び出し（fj／jf／dk／kd／kf）。ローマ字としても
         // my.rule の漢直としても成立しない組み合わせを横取りする
         if MamakazeEngine.specialCombos.contains(combo) {
