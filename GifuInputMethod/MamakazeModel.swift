@@ -468,10 +468,14 @@ final class MamakazeModel: DeterminationModel {
 
     // MARK: - コード表のガイド面と別表（スタック21）
 
-    /// コードモードのガイド面（表示専用）。打鍵列が1打鍵以上ある間
-    /// だけ出す。コード表由来の▽で読みを構築している間も、構築中の
-    /// 打鍵列に対して同じガイドを出す（詩風0.3b）。面セッションでは
-    /// ないので、キーは通常の打鍵としてエンジンへ流れ続ける
+    /// コードモードのガイド面（表示専用）。打鍵列が1打鍵以上ある間は
+    /// その位置のガイド面を出す。コード表由来の▽で読みを構築している
+    /// 間も、構築中の打鍵列に対して同じガイドを出す（詩風0.3b）。
+    /// 打鍵列が空のアイドル時は、TUT のコードモード本体だけ
+    /// 第1ストロークの面（ひらがなの割当を持つ行だけに絞った面）を
+    /// 出す（詩風0.3d、本人要望）。T-Code は従来どおりアイドルでは
+    /// 出さない。面セッションではないので、キーは通常の打鍵として
+    /// エンジンへ流れ続ける
     private func codeGuideFaceRequest() -> FaceRequest? {
         let strokes: String
         if engine.codeMode {
@@ -481,8 +485,20 @@ final class MamakazeModel: DeterminationModel {
         } else {
             return nil
         }
-        guard let table = engine.codeTable, !strokes.isEmpty,
-              let guide = table.guideFace(forStrokes: strokes) else {
+        guard let table = engine.codeTable else { return nil }
+        if strokes.isEmpty {
+            // アイドル時：第1ストロークの面は TUT のコードモード
+            // 本体だけ（▽の構築中で打鍵列が空の間は従来どおり出さない）
+            guard engine.codeMode, table.name == "tut",
+                  let face = table.firstStrokeFace() else { return nil }
+            return FaceRequest(title: face.title, cells: [face.cells],
+                               keyOrder: face.keyOrder,
+                               faceIndex: 0, totalFaces: 1,
+                               cellStyles: face.styles, showsCloseButton: false,
+                               specialKind: nil, rowCounts: face.rowCounts,
+                               category: .guide)
+        }
+        guard let guide = table.guideFace(forStrokes: strokes) else {
             return nil
         }
         return FaceRequest(title: guide.title, cells: [guide.cells],

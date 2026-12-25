@@ -76,6 +76,66 @@ final class CodeTable {
         return (displayName + "：" + strokes, cells, order)
     }
 
+    /// 第1ストロークの面（打鍵列が空のアイドル時に出す面。詩風0.3d）。
+    /// ガイド面 JSON にルート面は無いので、通常の導出と同じ流儀で
+    /// トライから組み立てる：そのキーを押したら確定する文字／続きが
+    /// ある印（▸）／空白。ただし段（キー順の10キーずつ）のうち、
+    /// ひらがなの割当を持つキーを1つも含まない段は詰めて出さない。
+    /// 「ひらがなの割当」は、そのキーを第1打鍵とするエントリ（2打鍵
+    /// 以上）の出力に含まれるひらがな（U+3041〜U+3096）で判定する。
+    /// 実物の TUT では Q 段（qwertyuiop）と A 段（asdfghjkl;）だけが
+    /// 残り、数字段と Z 段が落ちる
+    ///
+    /// セルの色分けは調パネルと同じ分類の延長（詩風0.3d）：第1打鍵
+    /// キーのひらがなの組が母音（あ・い・う・え・お）を全て含めば
+    /// 母音（.vowel）、それ以外のひらがながあれば清音行（.seion）、
+    /// 無ければ分類なし（.plain）。色そのものは FaceWindow の
+    /// パレットが解決する
+    func firstStrokeFace() -> (title: String, cells: [String], keyOrder: [Character],
+                               rowCounts: [Int], styles: [FaceCellStyle])? {
+        let order = Self.guideKeyOrder
+        // 第1打鍵キー → そのキーから始まるエントリの出力に含まれる
+        // ひらがなの集合
+        var kanaByKey: [Character: Set<Character>] = [:]
+        for (seq, out) in entries {
+            guard let first = seq.first else { continue }
+            for ch in out {
+                if let scalar = ch.unicodeScalars.first,
+                   (0x3041...0x3096).contains(scalar.value) {
+                    kanaByKey[first, default: []].insert(ch)
+                }
+            }
+        }
+        let vowels: Set<Character> = ["あ", "い", "う", "え", "お"]
+        var cells: [String] = []
+        var keys: [Character] = []
+        var styles: [FaceCellStyle] = []
+        var rowCounts: [Int] = []
+        for rowStart in stride(from: 0, to: order.count, by: 10) {
+            let rowKeys = Array(order[rowStart..<min(rowStart + 10, order.count)])
+            guard rowKeys.contains(where: { !(kanaByKey[$0] ?? []).isEmpty }) else { continue }
+            for key in rowKeys {
+                switch stroke(String(key)) {
+                case .entry(let out): cells.append(out)
+                case .prefix: cells.append("▸")
+                case .dead: cells.append("")
+                }
+                keys.append(key)
+                let kana = kanaByKey[key] ?? []
+                if kana.isSuperset(of: vowels) {
+                    styles.append(.vowel)
+                } else if !kana.isEmpty {
+                    styles.append(.seion)
+                } else {
+                    styles.append(.plain)
+                }
+            }
+            rowCounts.append(rowKeys.count)
+        }
+        guard !cells.isEmpty else { return nil }
+        return (displayName, cells, keys, rowCounts, styles)
+    }
+
     /// 別表の面（無ければ nil）
     func annexFace() -> (title: String, cells: [String], keyOrder: [Character])? {
         guard !annex.isEmpty else { return nil }
