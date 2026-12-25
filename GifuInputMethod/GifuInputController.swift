@@ -289,8 +289,13 @@ class GifuInputController: IMKInputController, ModelServices {
     /// 擬風の項目。IMK がメニューを描くたびに呼ぶので、その時点の
     /// UserDefaults を読んで現在値にチェックを付ける。
     /// いままでターミナルの defaults コマンドで切り替えていた設定
-    /// （kanaEngine／keyLayout／shirabePanel）をここで選べるようにする。
-    /// パネル全体の表示（panelVisible）は 0.3 の積みで追加した
+    /// （kanaEngine／keyLayout）をここで選べるようにする。
+    /// パネルの表示は詩風0.3b で「ガイド面を表示」「漢字面を表示」の
+    /// 2分類に再編した（旧 panelVisible の全体ゲートと「調パネルを
+    /// 表示」は廃止）
+    /// かな入力の節は詩風0.3c でモデルごとの実態表示にした：儘風
+    /// モデルで使っている間も純風側の項目が出て、実際に打っている
+    /// 方式と食い違って見えたため（mini 実機確認への対応）
     override func menu() -> NSMenu! {
         // メニューを描く前に、このインスタンスの確定モデルを設定へ
         // 追随させる（詩風0.3a）。設定画面でのモデルの切り替えは設定を
@@ -300,26 +305,58 @@ class GifuInputController: IMKInputController, ModelServices {
         syncDeterminationModel()
         let d = UserDefaults.standard
         let menu = NSMenu()
-        // かな入力の現在値は3値で扱う（詩風0.3a）。JSON 配列の使用中は
-        // ローマ字に丸めず、選択中の配列名をチェック付きで出す
-        // （mini 実機確認の報告4への対処。配列の切り替え自体は
-        // 設定画面の配列リストで行う）
-        let engineRaw = d.string(forKey: "kanaEngine")
-        let engine = engineRaw == "shirabe" ? "shirabe" : (engineRaw == "json" ? "json" : "romaji")
-        menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
-                                      action: #selector(GifuInputController.selectKanaEngineRomaji(_:)),
-                                      checked: engine == "romaji"))
-        menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ）",
-                                      action: #selector(GifuInputController.selectKanaEngineShirabe(_:)),
-                                      checked: engine == "shirabe"))
-        if engine == "json" {
-            let layoutName = d.string(forKey: "kanaLayout") ?? "hana"
-            let displayName = JsonLayoutEngine.load(named: layoutName)?.layoutName ?? layoutName
-            menu.addItem(settingsMenuItem(title: "かな入力：配列（\(displayName)）",
-                                          action: #selector(GifuInputController.selectKanaEngineJson(_:)),
-                                          checked: true))
+        // かな入力の節は、現在有効な確定モデル側の実態を出す
+        // （詩風0.3c）。純風モデルなら純風側の方式（ローマ字／調／
+        // 配列）、儘風モデルなら儘風側の入力状態（ローマ字／T-Code／
+        // TUT）を出し、どちらもその場で切り替えられる。使っていない
+        // 側の項目を出すと、実際に打っている方式と食い違って見える
+        if model is MamakazeModel {
+            // 儘風側の入力状態は、設定画面の配列リストと同じ保存キー
+            // （mamakaze.codeTable）で表す：未設定＝ローマ字、
+            // "tcode"＝T-Code、"tut"＝TUT。データが見つからない表は
+            // 設定画面と同じく選べなくする（CodeTable.dataAvailable）
+            let code = d.string(forKey: SettingsModel.keyCodeTable)
+            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
+                                          action: #selector(GifuInputController.selectMamakazeRomaji(_:)),
+                                          checked: (code ?? "").isEmpty))
+            let tcodeItem = settingsMenuItem(title: "かな入力：T-Code",
+                                             action: #selector(GifuInputController.selectMamakazeCodeTableTCode(_:)),
+                                             checked: code == "tcode")
+            tcodeItem.isEnabled = CodeTable.dataAvailable(name: "tcode")
+            menu.addItem(tcodeItem)
+            let tutItem = settingsMenuItem(title: "かな入力：TUT-Code",
+                                           action: #selector(GifuInputController.selectMamakazeCodeTableTut(_:)),
+                                           checked: code == "tut")
+            tutItem.isEnabled = CodeTable.dataAvailable(name: "tut")
+            menu.addItem(tutItem)
+        } else {
+            // かな入力の現在値は3値で扱う（詩風0.3a）。JSON 配列の使用中は
+            // ローマ字に丸めず、選択中の配列名をチェック付きで出す
+            // （mini 実機確認の報告4への対処。配列の切り替え自体は
+            // 設定画面の配列リストで行う）
+            let engineRaw = d.string(forKey: "kanaEngine")
+            let engine = engineRaw == "shirabe" ? "shirabe" : (engineRaw == "json" ? "json" : "romaji")
+            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
+                                          action: #selector(GifuInputController.selectKanaEngineRomaji(_:)),
+                                          checked: engine == "romaji"))
+            menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ）",
+                                          action: #selector(GifuInputController.selectKanaEngineShirabe(_:)),
+                                          checked: engine == "shirabe"))
+            if engine == "json" {
+                let layoutName = d.string(forKey: "kanaLayout") ?? "hana"
+                let displayName = JsonLayoutEngine.load(named: layoutName)?.layoutName ?? layoutName
+                menu.addItem(settingsMenuItem(title: "かな入力：配列（\(displayName)）",
+                                              action: #selector(GifuInputController.selectKanaEngineJson(_:)),
+                                              checked: true))
+            }
         }
         menu.addItem(NSMenuItem.separator())
+        // キー配置の節は両モデルで出す（詩風0.3c で実物確認のうえ
+        // 判断）：辞書とキー順は本体がモデル共通の資産として持ち、
+        // 儘風モデルの変換面も services.buildFaces／keyOrder 経由で
+        // それを使うため、30／40 の切り替えは儘風側の変換面にも
+        // 実際に効く（特殊鍵盤とコード表ガイド面のキー順はどちらの
+        // モデルでも固定で、この切り替えの対象外）
         let layout = d.string(forKey: "keyLayout") == "40" ? "40" : "30"
         menu.addItem(settingsMenuItem(title: "キー配置：30キー",
                                       action: #selector(GifuInputController.selectKeyLayout30(_:)),
@@ -328,15 +365,16 @@ class GifuInputController: IMKInputController, ModelServices {
                                       action: #selector(GifuInputController.selectKeyLayout40(_:)),
                                       checked: layout == "40"))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(settingsMenuItem(title: "調パネルを表示",
-                                      action: #selector(GifuInputController.toggleShirabePanel(_:)),
-                                      checked: d.bool(forKey: "shirabePanel")))
-        // パネル全体の表示マスター（詩風0.3への積み）。オフの間は
-        // 面・特殊鍵盤・JSON 配列の面・ガイド面・調パネルのどれも
-        // 出さない（入力そのものは止めない）。未設定時は表示する
-        menu.addItem(settingsMenuItem(title: "パネルを表示",
-                                      action: #selector(GifuInputController.togglePanelVisible(_:)),
-                                      checked: SettingsModel.panelVisible(in: d)))
+        // パネルの表示の2分類（詩風0.3b）。ガイド面＝JSON 配列の面・
+        // コード表ガイド面・調パネル、漢字面＝辞書の漢字面・特殊鍵盤。
+        // オフの間も入力そのものは通常どおり動く（表示だけの話）。
+        // 未設定時はどちらも表示する
+        menu.addItem(settingsMenuItem(title: "ガイド面を表示",
+                                      action: #selector(GifuInputController.toggleGuidePanelVisible(_:)),
+                                      checked: SettingsModel.guidePanelVisible(in: d)))
+        menu.addItem(settingsMenuItem(title: "漢字面を表示",
+                                      action: #selector(GifuInputController.toggleKanjiPanelVisible(_:)),
+                                      checked: SettingsModel.kanjiPanelVisible(in: d)))
         // 儘風モデルの時だけ、その固有設定（AZIK の切り替えと
         // my.rule の再読み込み）も出す（第C段 C6）
         if model is MamakazeModel {
@@ -422,6 +460,25 @@ class GifuInputController: IMKInputController, ModelServices {
         model.activate()
     }
 
+    /// 儘風モデルの入力状態の切り替え（詩風0.3c）。設定画面の配列
+    /// リストと同じ保存キー（mamakaze.codeTable）へ書き込み、モデルの
+    /// 既存の同期経路（MamakazeModel.applyCodeTableSetting。activate
+    /// の syncSettings と同じ適用）でその場に反映する。ローマ字へ
+    /// 戻す時はキーを消す（設定画面の select と同じ作法）
+    @objc func selectMamakazeRomaji(_ sender: Any) { setMamakazeCodeTable(nil) }
+    @objc func selectMamakazeCodeTableTCode(_ sender: Any) { setMamakazeCodeTable("tcode") }
+    @objc func selectMamakazeCodeTableTut(_ sender: Any) { setMamakazeCodeTable("tut") }
+
+    private func setMamakazeCodeTable(_ name: String?) {
+        let d = UserDefaults.standard
+        if let name {
+            d.set(name, forKey: SettingsModel.keyCodeTable)
+        } else {
+            d.removeObject(forKey: SettingsModel.keyCodeTable)
+        }
+        (model as? MamakazeModel)?.applyCodeTableSetting()
+    }
+
     /// キー配置の切り替え。UserDefaults を書き換え、本体の既存の
     /// 同期経路（syncKeyLayout）で合わせる。切り替え自体はモデルの
     /// isIdle の時だけ起きる（従来どおり）
@@ -433,25 +490,25 @@ class GifuInputController: IMKInputController, ModelServices {
         syncKeyLayout()
     }
 
-    /// 調パネルの表示トグル。書き換えたら今の入力先でパネルだけを
-    /// 描き直して即座に反映する（面が出ている間はそちらに譲る。
-    /// 書き換え自体は調の Q キーのトグルと同じ）
-    @objc func toggleShirabePanel(_ sender: Any) {
+    /// ガイド面の表示トグル（詩風0.3b）。UserDefaults の
+    /// guidePanelVisible（未設定時は true）を書き換え、render で即座に
+    /// 反映する：表示中なら閉じ、オンに戻せば要求中のガイド面や
+    /// 調パネルがその場で出る。調の Q キーのトグルと同じキーを書く
+    @objc func toggleGuidePanelVisible(_ sender: Any) {
         let d = UserDefaults.standard
-        d.set(!d.bool(forKey: "shirabePanel"), forKey: "shirabePanel")
+        d.set(!SettingsModel.guidePanelVisible(in: d), forKey: SettingsModel.keyGuidePanelVisible)
         if let client = self.client() {
-            renderPanelOnly(client: client)
+            render(client: client)
         }
     }
 
-    /// パネル全体の表示トグル（詩風0.3への積み）。UserDefaults の
-    /// panelVisible（未設定時は true）を書き換え、render で即座に
-    /// 反映する：表示中なら閉じ、オンに戻せば要求中の面や調パネルが
-    /// その場で出る。オフの間も入力そのものは通常どおり動く。
-    /// 調パネルは shirabePanel との AND で出る（そちらの意味は変えない）
-    @objc func togglePanelVisible(_ sender: Any) {
+    /// 漢字面の表示トグル（詩風0.3b）。UserDefaults の
+    /// kanjiPanelVisible（未設定時は true）を書き換え、render で即座に
+    /// 反映する。オフの間も面セッションや確定・変換は通常どおり
+    /// 動く（表示だけの話）
+    @objc func toggleKanjiPanelVisible(_ sender: Any) {
         let d = UserDefaults.standard
-        d.set(!SettingsModel.panelVisible(in: d), forKey: SettingsModel.keyPanelVisible)
+        d.set(!SettingsModel.kanjiPanelVisible(in: d), forKey: SettingsModel.keyKanjiPanelVisible)
         if let client = self.client() {
             render(client: client)
         }
@@ -506,14 +563,17 @@ class GifuInputController: IMKInputController, ModelServices {
 
     /// モデルの状態を画面へ反映する。面→調パネルの順に優先し、
     /// どちらも無ければ鍵盤を隠す。未確定文字列はモデルが決める。
-    /// パネル全体のマスター（panelVisible）がオフの間は、面・調
-    /// パネルのどちらも出さず、表示中なら隠す（判定は
-    /// SettingsModel.panelGate が正本。入力そのものは止めない）
+    /// 表示は分類ごとの切り替え（ガイド面／漢字面）で振り分け、
+    /// 対象の切り替えがオフの間はその分類のパネルを出さず、表示中
+    /// なら隠す（判定は SettingsModel.panelGate が正本。入力その
+    /// ものは止めない）
     private func render(client: IMKTextInput) {
+        let d = UserDefaults.standard
         let gate = SettingsModel.panelGate(
-            panelVisible: SettingsModel.panelVisible(in: UserDefaults.standard),
-            faceRequested: model.faceRequest != nil,
-            panelRequested: model.panelRequest != nil)
+            guideVisible: SettingsModel.guidePanelVisible(in: d),
+            kanjiVisible: SettingsModel.kanjiPanelVisible(in: d),
+            face: model.faceRequest?.category,
+            panel: model.panelRequest?.category)
         if gate.showFace, let req = model.faceRequest {
             renderFace(client: client, req: req)
         } else if gate.showPanel, let panel = model.panelRequest {
@@ -604,13 +664,18 @@ class GifuInputController: IMKInputController, ModelServices {
         panelWasShown = true
     }
 
-    /// 面が出ていない場面での、調パネルだけの表示更新
+    /// 面が出ていない場面での、常時表示パネルだけの表示更新
     /// （activateServer と本体の逃げ道から。元の updateShirabePanel の
     /// 呼び出し箇所の写しで、面が出ている間はそちらに譲る）。
-    /// パネル全体のマスター（panelVisible）がオフの間は出さない
+    /// 常時表示パネルはガイド面の分類なので、「ガイド面を表示」が
+    /// オフの間は出さない
     private func renderPanelOnly(client: IMKTextInput) {
         if model.faceRequest != nil { return }
-        if SettingsModel.panelVisible(in: UserDefaults.standard), let panel = model.panelRequest {
+        let d = UserDefaults.standard
+        if let panel = model.panelRequest,
+           SettingsModel.isVisible(panel.category,
+                                   guideVisible: SettingsModel.guidePanelVisible(in: d),
+                                   kanjiVisible: SettingsModel.kanjiPanelVisible(in: d)) {
             showPanel(client: client, req: panel)
         } else if panelWasShown {
             panelWasShown = false
@@ -760,6 +825,7 @@ private static let shapeLayouts: [[Character: String]] = [
 
 // DK：数字（5 面構成。開発版で v0.23 に先頭へ足したテンキー面は
 // 本人の個人仕様のため、公開版には入れない＝スタック15）
+
 private static let numberLayouts: [[Character: String]] = [
 [
 "q": "九", "w": "八", "e": "〇", "r": "六", "t": "七", "y": "三", "u": "二", "i": "一", "o": "四", "p": "五",

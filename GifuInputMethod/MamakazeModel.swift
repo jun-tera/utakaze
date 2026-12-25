@@ -80,6 +80,19 @@ final class MamakazeModel: DeterminationModel {
         }
     }
 
+    /// コード表の選択を UserDefaults から読み直して反映する
+    /// （入力メニューの項目から呼ばれる。詩風0.3c）。設定画面の配列
+    /// リストと同じ保存キー（mamakaze.codeTable）を読み、activate の
+    /// syncSettings と同じ適用をその場で行う。引数で明示された
+    /// コード表（単体テスト用）は defaults に引きずられない
+    func applyCodeTableSetting() {
+        guard !explicitCodeTable else { return }
+        let want = UserDefaults.standard.string(forKey: "mamakaze.codeTable")
+        if want != engine.codeTable?.name {
+            engine.setCodeTable(want.flatMap { CodeTable.load(name: $0) })
+        }
+    }
+
     /// 入力メニューの「my.rule を再読み込み」の実装
     /// （DeterminationModel の任意要件）
     func reloadModelResources() {
@@ -275,12 +288,9 @@ final class MamakazeModel: DeterminationModel {
         if !explicitAzik {
             applyAzikSetting()
         }
-        if !explicitCodeTable {
-            let want = d.string(forKey: "mamakaze.codeTable")
-            if want != engine.codeTable?.name {
-                engine.setCodeTable(want.flatMap { CodeTable.load(name: $0) })
-            }
-        }
+        // コード表の適用は applyCodeTableSetting に一本化する
+        // （入力メニューからの即時反映と同じ経路。詩風0.3c）
+        applyCodeTableSetting()
         if !explicitPaths {
             let rulePath = Self.resolveRuleFilePath(nil)
             let dictPath = Self.resolveUserDictionaryPath(nil)
