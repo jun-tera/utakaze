@@ -53,6 +53,7 @@ enum ModelInstruction: Equatable {
 }
 
 /// 面の要求。本体はこれを読んで FaceWindow へ表示する
+/// （表示の分類 FaceCategory は SettingsModel.swift 側に定義がある）
 struct FaceRequest {
     /// 見出し（読みの表示文字列、特殊鍵盤の題、調パネルの題）
     var title: String
@@ -78,6 +79,9 @@ struct FaceRequest {
     /// 段ごとのキー数（鍵盤パネルの段組み用。JSON 配列のガイド面が
     /// 使う。nil の時は従来どおり10キーずつの段組み。詩風0.3a で追加）
     var rowCounts: [Int]? = nil
+    /// 表示トグルの振り分け（詩風0.3b）。指定しない面は .other
+    /// （どちらの切り替えにも属さず、常に出す）
+    var category: FaceCategory = .other
 }
 
 /// 本体がモデルへ提供するサービス（辞書・面の組み立て・記号表）。

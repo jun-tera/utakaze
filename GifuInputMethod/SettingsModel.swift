@@ -12,6 +12,25 @@ import Foundation
 // 切り替わる：純風＝ローマ字／調／花／TK-Code／利用者 JSON、
 // 儘風＝ローマ字系／T-Code／TUT。
 
+/// 面の分類（表示トグルの振り分け用。詩風0.3b で追加、2026-12-25
+/// 本人決定）。パネルの表示切り替えは「ガイド面を表示」と
+/// 「漢字面を表示」の2つにまとめられ、本体は FaceRequest のこの
+/// 分類で振り分ける。分類の正本は SETTINGS-WINDOW-DESIGN.md の
+/// 0.3b の節。この型はゲート判定（このファイル）と FaceRequest
+/// （DeterminationModel.swift）の両方から使うため、設定側の部品に
+/// 置く
+enum FaceCategory {
+    /// ガイド面：JSON 配列の面（TK-Code・花配列など）、T-Code／TUT の
+    /// コード表ガイド面と別表、調パネル
+    case guide
+    /// 漢字面：辞書の漢字面（純風モデルの面選択）と特殊鍵盤
+    /// （FJ／JF／DK／KD／KF）
+    case kanji
+    /// どちらの切り替えにも属さない面（儘風モデルの変換面・Abbrev 面
+    /// など、変換の操作そのものに要る面。常に出す）
+    case other
+}
+
 /// 配列リストの1行分
 struct LayoutChoice {
     /// 選択の識別子（select／selectedChoiceID の対応づけに使う）
@@ -31,8 +50,9 @@ final class SettingsModel {
     static let keyKanaEngine = "kanaEngine"                   // "romaji"／"shirabe"／"json"
     static let keyKanaLayout = "kanaLayout"                   // JSON 配列名（拡張子なし）
     static let keyKeyLayout = "keyLayout"                     // "30"／"40"
-    static let keyShirabePanel = "shirabePanel"
-    static let keyPanelVisible = "panelVisible"               // パネル全体の表示（未設定時は true）
+    static let keyGuidePanelVisible = "guidePanelVisible"     // ガイド面の表示（未設定時は true。詩風0.3b）
+    static let keyKanjiPanelVisible = "kanjiPanelVisible"     // 漢字面の表示（未設定時は true。詩風0.3b）
+    static let keyPanelVisible = "panelVisible"               // 旧キー（パネル全体のゲート）。0.3b 以降は移行判定にだけ使う
     static let keyPanelLayout = "panelLayout"                 // "square"＝正方形、それ以外＝ずらし
     static let keyAzikEnabled = "mamakaze.azikEnabled"
     static let keyRuleFilePath = "mamakazeRuleFilePath"
@@ -233,34 +253,75 @@ final class SettingsModel {
         set { defaults.set(newValue, forKey: Self.keyKeyLayout) }
     }
 
-    var shirabePanel: Bool {
-        get { defaults.bool(forKey: Self.keyShirabePanel) }
-        set { defaults.set(newValue, forKey: Self.keyShirabePanel) }
+    // パネルの表示は詩風0.3b（2026-12-25 本人決定）で2分類に再編した：
+    // 「ガイド面を表示」（guidePanelVisible）と「漢字面を表示」
+    // （kanjiPanelVisible）。分類の内訳は FaceCategory のコメント参照。
+    // 旧来の全体ゲート（panelVisible）と調パネルの常時表示
+    // （shirabePanel）の項目は廃止し、shirabePanel の値は新キーへ
+    // 引き継がない（ガイド面の表示に一本化されるため）
+
+    /// ガイド面の表示（未設定時は true＝表示する）
+    var guidePanelVisible: Bool {
+        get { Self.guidePanelVisible(in: defaults) }
+        set { defaults.set(newValue, forKey: Self.keyGuidePanelVisible) }
     }
 
-    /// パネル全体の表示マスタースイッチ（未設定時は true＝表示する。
+    /// 漢字面の表示（未設定時は true＝表示する）
+    var kanjiPanelVisible: Bool {
+        get { Self.kanjiPanelVisible(in: defaults) }
+        set { defaults.set(newValue, forKey: Self.keyKanjiPanelVisible) }
+    }
+
+    /// guidePanelVisible の読み取り（未設定時は true）。
     /// bool(forKey:) の素読みでは未設定と false の区別がつかないため、
-    /// object の有無で判定する。本体の入力メニューの「パネルを表示」と同じキー）
-    var panelVisible: Bool {
-        get { Self.panelVisible(in: defaults) }
-        set { defaults.set(newValue, forKey: Self.keyPanelVisible) }
+    /// object の有無で判定する。移行（0.3b）：新キーが未設定で、旧
+    /// panelVisible が明示的に false の利用者は false に倒す
+    static func guidePanelVisible(in defaults: UserDefaults) -> Bool {
+        panelVisibleWithLegacyFallback(in: defaults, key: keyGuidePanelVisible)
     }
 
-    /// panelVisible の読み取り（未設定時は true）
-    static func panelVisible(in defaults: UserDefaults) -> Bool {
-        defaults.object(forKey: keyPanelVisible) == nil || defaults.bool(forKey: keyPanelVisible)
+    /// kanjiPanelVisible の読み取り（未設定時は true。移行の扱いは
+    /// guidePanelVisible と同じ）
+    static func kanjiPanelVisible(in defaults: UserDefaults) -> Bool {
+        panelVisibleWithLegacyFallback(in: defaults, key: keyKanjiPanelVisible)
+    }
+
+    private static func panelVisibleWithLegacyFallback(in defaults: UserDefaults, key: String) -> Bool {
+        if defaults.object(forKey: key) != nil {
+            return defaults.bool(forKey: key)
+        }
+        if defaults.object(forKey: keyPanelVisible) != nil {
+            return defaults.bool(forKey: keyPanelVisible)
+        }
+        return true
+    }
+
+    /// 分類ごとの表示可否（.other はどちらの切り替えにも属さないので
+    /// 常に表示する）
+    static func isVisible(_ category: FaceCategory, guideVisible: Bool, kanjiVisible: Bool) -> Bool {
+        switch category {
+        case .guide: return guideVisible
+        case .kanji: return kanjiVisible
+        case .other: return true
+        }
     }
 
     /// パネル表示のゲート判定（本体 render の条件の正本、純関数）。
-    /// マスター（panelVisible）がオフなら、面も調パネルも出さない。
-    /// オンなら面が優先し、面が無い時だけ調パネルを出す。調パネルは
-    /// shirabePanel との AND で、そちらはモデル側の panelRequest が
-    /// 既に織り込んでいる（panelRequested はその結果を受け取る）
-    static func panelGate(panelVisible: Bool, faceRequested: Bool, panelRequested: Bool)
+    /// 面の要求があればその分類の切り替えで判定し、面が優先する。
+    /// 面が無い（または分類の切り替えで隠れる）時は、常時表示パネル
+    /// （panelRequest。分類は常にガイド面）の要求を同じく判定する。
+    /// 表示の切り替えは表示だけの話で、モデルの入力・確定・変換の
+    /// 動作には影響しない
+    static func panelGate(guideVisible: Bool, kanjiVisible: Bool,
+                          face: FaceCategory?, panel: FaceCategory?)
         -> (showFace: Bool, showPanel: Bool) {
-        guard panelVisible else { return (false, false) }
-        if faceRequested { return (true, false) }
-        return (false, panelRequested)
+        if let face, isVisible(face, guideVisible: guideVisible, kanjiVisible: kanjiVisible) {
+            return (true, false)
+        }
+        if let panel, isVisible(panel, guideVisible: guideVisible, kanjiVisible: kanjiVisible) {
+            return (false, true)
+        }
+        return (false, false)
     }
 
     /// パネル配置が正方形かどうか（"square" の時だけ正方形）

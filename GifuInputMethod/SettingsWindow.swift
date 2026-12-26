@@ -33,7 +33,8 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
     private var azikCheckbox: NSButton!
     private var reloadButton: NSButton!
     // タブ3「表示」
-    private var panelCheckbox: NSButton!
+    private var guidePanelCheckbox: NSButton!
+    private var kanjiPanelCheckbox: NSButton!
     private var panelLayoutSegment: NSSegmentedControl!
     // タブ4「情報」
     private var versionLabel: NSTextField!
@@ -214,9 +215,13 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         let view = NSView()
         let stack = stackView()
         place(stack, in: view)
-        panelCheckbox = NSButton(checkboxWithTitle: "調パネルを表示",
-                                 target: self, action: #selector(panelChanged(_:)))
-        stack.addArrangedSubview(panelCheckbox)
+        // パネルの表示の2分類（詩風0.3b。入力メニューと同じ項目）
+        guidePanelCheckbox = NSButton(checkboxWithTitle: "ガイド面を表示",
+                                      target: self, action: #selector(guidePanelChanged(_:)))
+        stack.addArrangedSubview(guidePanelCheckbox)
+        kanjiPanelCheckbox = NSButton(checkboxWithTitle: "漢字面を表示",
+                                      target: self, action: #selector(kanjiPanelChanged(_:)))
+        stack.addArrangedSubview(kanjiPanelCheckbox)
         stack.addArrangedSubview(heading("パネル配置"))
         panelLayoutSegment = NSSegmentedControl(labels: ["正方形", "ずらし"],
                                                 trackingMode: .selectOne,
@@ -282,7 +287,8 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         azikCheckbox.state = settings.azikEnabled ? .on : .off
         azikCheckbox.isEnabled = settings.isMamakaze
         reloadButton.isEnabled = settings.isMamakaze
-        panelCheckbox.state = settings.shirabePanel ? .on : .off
+        guidePanelCheckbox.state = settings.guidePanelVisible ? .on : .off
+        kanjiPanelCheckbox.state = settings.kanjiPanelVisible ? .on : .off
         panelLayoutSegment.selectedSegment = settings.panelIsSquare ? 0 : 1
         let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "詩風"
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -328,8 +334,13 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         reloadRules?()
     }
 
-    @objc private func panelChanged(_ sender: NSButton) {
-        settings.shirabePanel = sender.state == .on
+    @objc private func guidePanelChanged(_ sender: NSButton) {
+        settings.guidePanelVisible = sender.state == .on
+        onSettingsChanged?()
+    }
+
+    @objc private func kanjiPanelChanged(_ sender: NSButton) {
+        settings.kanjiPanelVisible = sender.state == .on
         onSettingsChanged?()
     }
 
