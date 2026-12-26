@@ -348,27 +348,41 @@ final class FaceWindow: NSObject {
         ])
 
         if !kanji.isEmpty {
+            // 五十音の行ラベル（「か行」等）の「行」の字は縦横50%相当に
+            // 小さくする（スタック4）。詩風0.3e（スタック23）で、対象を
+            // 「2文字目が『行』のラベル」へ広げた：「あ行」（母音色）や
+            // 「な行・ん」（複数行にまたがるキー。TUT のアイドル面）でも
+            // 「行」だけを小さくする。幅の計測も、縮小後の実幅（「行」を
+            // 半分として数えた幅）で行う
+            let chars = Array(kanji)
+            let rowLabelIndex: Int? = {
+                guard (style == .seion || style == .dakuon || style == .paon
+                        || style == .vowel),
+                      chars.count >= 2, chars[1] == "行" else { return nil }
+                return 1
+            }()
             // 顔文字など長い文字列は、16pt で測った幅がセル内幅
             // （セル幅−4pt）を超える分だけフォントを縮小する
             // （v0.23）。下限は 7pt
             var fontSize: CGFloat = 16
             let innerWidth = width - 4
-            let measured = (kanji as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 16)]).width
+            var measured = (kanji as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 16)]).width
+            if rowLabelIndex != nil {
+                let gyoWidth = ("行" as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 16)]).width
+                measured -= gyoWidth / 2
+            }
             if measured > innerWidth {
                 fontSize = max(7, 16 * innerWidth / measured)
             }
             let textColor = pal?.text ?? .labelColor
-            // 子音行ラベルの「行」の字は縦横50%相当に小さくする（スタック4）
-            let isRowLabel = (style == .seion || style == .dakuon || style == .paon)
-                && kanji.count >= 2 && kanji.hasSuffix("行")
             let kanjiLabel: NSTextField
-            if isRowLabel {
+            if let rowLabelIndex = rowLabelIndex {
                 let attr = NSMutableAttributedString(
                     string: kanji,
                     attributes: [.font: NSFont.systemFont(ofSize: fontSize),
                                  .foregroundColor: textColor])
                 attr.addAttributes([.font: NSFont.systemFont(ofSize: fontSize * 0.5)],
-                                   range: NSRange(location: kanji.count - 1, length: 1))
+                                   range: NSRange(location: rowLabelIndex, length: 1))
                 kanjiLabel = NSTextField(labelWithAttributedString: attr)
             } else {
                 kanjiLabel = NSTextField(labelWithString: kanji)

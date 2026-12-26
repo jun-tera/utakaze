@@ -36,6 +36,10 @@ final class JunpuModel: DeterminationModel {
     /// いま JSON 配列エンジンが差さっているか（キー配線の切り替え用。
     /// 物理キーで判定するエンジンなので、記号キーの配線は調と同じに扱う）
     private var isJsonLayoutActive: Bool { engine is JsonLayoutEngine }
+    /// キーボード種別の上書き（単体テスト用。詩風0.3e、スタック24）。
+    /// JSON 配列エンジンを読み込む時にエンジン側へ渡す。実運用では
+    /// nil のままで、エンジンが実機の種別（KeyboardKind.current）に従う
+    var keyboardKindOverride: KeyboardKind? = nil
 
     private var faceReading = ""           // 面表示中の読み
     private var faces: [[String]] = []     // 現在の読みの面一覧（面→キー分の文字列）
@@ -495,10 +499,17 @@ final class JunpuModel: DeterminationModel {
             }
             if (k.count == 1 && k.first!.isLetter)
                 || ((isShirabeActive || isJsonLayoutActive) && [";", ",", ".", "/"].contains(k))
-                || (isJsonLayoutActive && k == "[") {
+                || (isJsonLayoutActive && k == "[")
+                || (isJsonLayoutActive
+                    && (engine as? JsonLayoutEngine)?.hasAnsiAssignment(forKeyCode: key.keyCode) == true) {
                 // かな入力部へキーを渡す。特殊鍵盤の呼び出しの検出は
                 // エンジン側の仕事で、指示として返ってくる（v0.26）。
-                // JSON 配列では「[」（BracketLeft 位置）もかなキーになりうる
+                // JSON 配列では「[」（BracketLeft 位置）もかなキーになりうる。
+                // 最後の条件は ANSI 専用の割り当て（keyCodeAnsi。詩風0.3e、
+                // スタック24）：花の JisRo／JisYen へ ANSI の \ と = を
+                // 割り当てるためのもの。エンジン側で「いまの種別で
+                // そのキーコードに ANSI 割当が効く」時だけ回すので、
+                // JIS の ］（42）や ＾（24）は従来どおり記号として処理される
                 return sendToEngine(key: k, keyCode: key.keyCode)
             }
             if let symbol = services?.fullwidthSymbol(k) {
@@ -1151,7 +1162,8 @@ final class JunpuModel: DeterminationModel {
         guard faceIndex == nil, narrowRomaji == nil, pendingBaseReading == nil,
               !hasComposition, !alphabetMode, !inRomajiExcursion else { return }
         if want == "json" {
-            if let loaded = JsonLayoutEngine.load(named: wantLayout) {
+            if var loaded = JsonLayoutEngine.load(named: wantLayout) {
+                loaded.keyboardKindOverride = keyboardKindOverride
                 engine = loaded
                 currentEngineKind = "json"
                 currentLayoutName = wantLayout

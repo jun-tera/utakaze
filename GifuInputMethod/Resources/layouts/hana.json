@@ -18,7 +18,8 @@
         "col": 10,
         "hand": "right",
         "keyCode": null,
-        "ansi": null,
+        "keyCodeAnsi": 24,
+        "ansi": "=",
         "jis": "￥"
       },
       {
@@ -315,7 +316,8 @@
         "col": 10,
         "hand": "right",
         "keyCode": null,
-        "ansi": null,
+        "keyCodeAnsi": 42,
+        "ansi": "\\",
         "jis": "ろ"
       }
     ]

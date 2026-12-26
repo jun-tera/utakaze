@@ -76,15 +76,49 @@ final class CodeTable {
         return (displayName + "：" + strokes, cells, order)
     }
 
+    /// ひらがな1文字が属する五十音の行（詩風0.3e、スタック23）。
+    /// 戻り値は行の代表かな（あ・か・さ・た・な・は・ま・や・ら・わ）。
+    /// 濁音・半濁音は清音の行に入れる（TUT では清濁が同じ第1打鍵キーに
+    /// 同居するため）。っ はた行、ゎ・ゐ・ゑ はわ行。ん は行に属さない
+    /// 独立のかなとして "ん" を返す。ひらがな以外・対象外は nil
+    static func gojuonGroup(of ch: Character) -> String? {
+        switch ch {
+        case "あ", "い", "う", "え", "お", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ": return "あ"
+        case "か", "き", "く", "け", "こ", "が", "ぎ", "ぐ", "げ", "ご": return "か"
+        case "さ", "し", "す", "せ", "そ", "ざ", "じ", "ず", "ぜ", "ぞ": return "さ"
+        case "た", "ち", "つ", "て", "と", "だ", "ぢ", "づ", "で", "ど", "っ": return "た"
+        case "な", "に", "ぬ", "ね", "の": return "な"
+        case "は", "ひ", "ふ", "へ", "ほ", "ば", "び", "ぶ", "べ", "ぼ",
+             "ぱ", "ぴ", "ぷ", "ぺ", "ぽ": return "は"
+        case "ま", "み", "む", "め", "も": return "ま"
+        case "や", "ゆ", "よ", "ゃ", "ゅ", "ょ": return "や"
+        case "ら", "り", "る", "れ", "ろ": return "ら"
+        case "わ", "ゐ", "ゑ", "を", "ゎ": return "わ"
+        case "ん": return "ん"
+        default: return nil
+        }
+    }
+
+    /// 五十音の並び順（セルの行ラベルの連結順）
+    private static let gojuonOrder = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "ん"]
+
     /// 第1ストロークの面（打鍵列が空のアイドル時に出す面。詩風0.3d）。
     /// ガイド面 JSON にルート面は無いので、通常の導出と同じ流儀で
-    /// トライから組み立てる：そのキーを押したら確定する文字／続きが
-    /// ある印（▸）／空白。ただし段（キー順の10キーずつ）のうち、
+    /// トライから組み立てる。ただし段（キー順の10キーずつ）のうち、
     /// ひらがなの割当を持つキーを1つも含まない段は詰めて出さない。
     /// 「ひらがなの割当」は、そのキーを第1打鍵とするエントリ（2打鍵
     /// 以上）の出力に含まれるひらがな（U+3041〜U+3096）で判定する。
     /// 実物の TUT では Q 段（qwertyuiop）と A 段（asdfghjkl;）だけが
     /// 残り、数字段と Z 段が落ちる
+    ///
+    /// セルの中身（詩風0.3e、スタック23）：ひらがなの割当を持つキー
+    /// には、そのキーが率いる五十音の行を「か行」の形（調パネルの
+    /// 子音キーのラベルと同じ表記）で出す。0.3d は「▸」だけで、どの
+    /// 行に繋がるかが面から読めなかった（mini 実機確認の指摘）。
+    /// 複数の行にまたがるキーは「な行・ん」のように「・」でつないで
+    /// 全部出す（実物の TUT では F がな行＋ん。他の9キーは1行だけ）。
+    /// ひらがなの無いキーは従来どおり：そのキーで確定する文字／続きが
+    /// ある印（▸）／空白
     ///
     /// セルの色分けは調パネルと同じ分類の延長（詩風0.3d）：第1打鍵
     /// キーのひらがなの組が母音（あ・い・う・え・お）を全て含めば
@@ -115,13 +149,25 @@ final class CodeTable {
             let rowKeys = Array(order[rowStart..<min(rowStart + 10, order.count)])
             guard rowKeys.contains(where: { !(kanaByKey[$0] ?? []).isEmpty }) else { continue }
             for key in rowKeys {
-                switch stroke(String(key)) {
-                case .entry(let out): cells.append(out)
-                case .prefix: cells.append("▸")
-                case .dead: cells.append("")
+                let kana = kanaByKey[key] ?? []
+                // 五十音の行ラベル（スタック23）。行は五十音順に
+                // 並べ、行に属さない ん は「ん」のまま末尾に置く。
+                // 行に振れないひらがな（ゔ・ゕ・ゖ等）しか無いキーは
+                // ラベルが空になるので、従来の導出に落とす
+                let groups = Set(kana.compactMap { Self.gojuonGroup(of: $0) })
+                let label = Self.gojuonOrder.filter { groups.contains($0) }
+                    .map { $0 == "ん" ? "ん" : $0 + "行" }
+                    .joined(separator: "・")
+                if !label.isEmpty {
+                    cells.append(label)
+                } else {
+                    switch stroke(String(key)) {
+                    case .entry(let out): cells.append(out)
+                    case .prefix: cells.append("▸")
+                    case .dead: cells.append("")
+                    }
                 }
                 keys.append(key)
-                let kana = kanaByKey[key] ?? []
                 if kana.isSuperset(of: vowels) {
                     styles.append(.vowel)
                 } else if !kana.isEmpty {

@@ -1,3 +1,4 @@
+import Carbon
 import Foundation
 
 // JSON かな配列入力部（KanaEngine の裏側、配列 JSON の第2段）。
@@ -54,6 +55,41 @@ struct LayoutKey {
     var col: Int
     var hand: String?
     var keyCode: UInt16?
+    /// ANSI キーボードの時だけ効くキーコード（設計メモ3.2、詩風0.3e
+    /// スタック24）。JIS 専用位置（花の JisYen／JisRo のように keyCode
+    /// が null の位置）に、ANSI 側の代替キーを割り当てるためのもの。
+    /// JIS・ISO では一切引かれない
+    var keyCodeAnsi: UInt16? = nil
+}
+
+/// キーボードの種別（ANSI／JIS／ISO／不明）。配列 JSON の
+/// keyCodeAnsi の切り替えに使う（詩風0.3e、スタック24）。
+/// 実機の判定は LMGetKbdType() の生の ID を KBGetLayoutType() で
+/// 種別へ直して行う（生の ID は機種ごとに違う数字で、40＝ANSI の
+/// ような決め打ちは MacBook の JIS＝45 等を取りこぼす。Apple の
+/// Keyboard Layout Services の作法どおり KBGetLayoutType を使う）
+enum KeyboardKind: Equatable {
+    case ansi
+    case jis
+    case iso
+    case unknown
+
+    /// KBGetLayoutType の戻り値（OSType）から振り分ける純粋関数
+    /// （単体テストの対象）
+    static func fromLayoutType(_ layoutType: OSType) -> KeyboardKind {
+        switch layoutType {
+        case OSType(kKeyboardANSI): return .ansi
+        case OSType(kKeyboardJIS): return .jis
+        case OSType(kKeyboardISO): return .iso
+        default: return .unknown
+        }
+    }
+
+    /// いま接続されているキーボードの種別。呼ばれるたびに OS へ
+    /// 聞き直す（キーボードの差し替えに追随するため、キャッシュしない）
+    static var current: KeyboardKind {
+        fromLayoutType(KBGetLayoutType(Int16(LMGetKbdType())))
+    }
 }
 
 /// 面1つ分（設計メモ3.4）
@@ -79,6 +115,8 @@ struct KanaLayout {
     var engineType: String
     var keys: [LayoutKey]                              // ファイルに書かれた順
     var keyByCode: [UInt16: String]                    // キーコード→位置 ID
+    /// ANSI の時だけ引くキーコード→位置 ID（keyCodeAnsi 由来）
+    var keyByCodeAnsi: [UInt16: String]
     var faces: [LayoutFace]
     var baseFaceID: String                             // access が direct の面
     var assign: [String: [String: LayoutAssignment]]   // 面 ID→位置 ID→割当
@@ -92,6 +130,17 @@ struct KanaLayout {
 
     func face(_ id: String) -> LayoutFace? {
         faces.first { $0.id == id }
+    }
+
+    /// キーコードから位置 ID を引く（詩風0.3e、スタック24）。
+    /// ANSI の時だけ keyCodeAnsi の対応を先に引き、それ以外は
+    /// 通常の keyCode の対応だけを見る。JIS で keyCode 42（］キー）
+    /// や 24（＾キー）を ANSI 用の割り当てで誤って拾うことはない
+    func posID(forKeyCode code: UInt16, keyboardKind: KeyboardKind) -> String? {
+        if keyboardKind == .ansi, let id = keyByCodeAnsi[code] {
+            return id
+        }
+        return keyByCode[code]
     }
 
     /// パネル表示用のキー並び（段・列の順）
@@ -125,6 +174,7 @@ struct KanaLayout {
         var keys: [LayoutKey] = []
         var seenIDs = Set<String>()
         var keyByCode: [UInt16: String] = [:]
+        var keyByCodeAnsi: [UInt16: String] = [:]
         let keyItems = (root["keyboard"] as? [String: Any])?["keys"] as? [[String: Any]] ?? []
         for item in keyItems {
             guard let kid = item["id"] as? String, !kid.isEmpty,
@@ -138,12 +188,25 @@ struct KanaLayout {
                 code = UInt16(n.intValue)
                 keyByCode[code!] = kid
             }
+            // keyCodeAnsi（任意、詩風0.3e）：ANSI の時だけ効く代替
+            // キーコード。範囲外と ANSI 表内での重複は弾く。通常の
+            // keyCode と重なっても弾かない（ANSI ではこちらが優先、
+            // という意味づけ。設計メモ3.2）
+            var ansiCode: UInt16? = nil
+            if let n = item["keyCodeAnsi"] as? NSNumber {
+                guard n.intValue >= 0, n.intValue <= 65535,
+                      keyByCodeAnsi[UInt16(n.intValue)] == nil
+                else { return nil }
+                ansiCode = UInt16(n.intValue)
+                keyByCodeAnsi[ansiCode!] = kid
+            }
             keys.append(LayoutKey(
                 id: kid,
                 row: (item["row"] as? NSNumber)?.intValue ?? 0,
                 col: (item["col"] as? NSNumber)?.intValue ?? 0,
                 hand: item["hand"] as? String,
-                keyCode: code))
+                keyCode: code,
+                keyCodeAnsi: ansiCode))
         }
 
         // 機構の型。このエンジンが駆動できる型だけを通す
@@ -250,7 +313,7 @@ struct KanaLayout {
         }
 
         return KanaLayout(id: id, name: name, engineType: engineType,
-                          keys: keys, keyByCode: keyByCode,
+                          keys: keys, keyByCode: keyByCode, keyByCodeAnsi: keyByCodeAnsi,
                           faces: faces, baseFaceID: baseFaceID,
                           assign: assign, categories: categories,
                           shiftKeys: shiftKeys, shiftFace: shiftFace,
@@ -290,9 +353,26 @@ struct JsonLayoutEngine: KanaEngine {
 
     let layout: KanaLayout
 
+    /// キーボード種別の上書き（単体テスト用）。nil の間は実機の
+    /// 種別（KeyboardKind.current）をそのまま使う（詩風0.3e）
+    var keyboardKindOverride: KeyboardKind? = nil
+
+    /// このエンジンが従うキーボード種別
+    var keyboardKind: KeyboardKind {
+        keyboardKindOverride ?? .current
+    }
+
     init?(layout: KanaLayout) {
         // 駆動できる型は読み込み側で検証済み
         self.layout = layout
+    }
+
+    /// そのキーコードに ANSI 専用の割り当て（keyCodeAnsi）があり、
+    /// いまのキーボード種別で実際に効くか。JunpuModel が、記号キーを
+    /// エンジンへ回すかどうかの判定に使う（ANSI の時だけ回す。
+    /// JIS の ］・＾ 等をエンジンが飲み込んでしまわないため）
+    func hasAnsiAssignment(forKeyCode code: UInt16) -> Bool {
+        keyboardKind == .ansi && layout.keyByCodeAnsi[code] != nil
     }
 
     // prefix-face の状態
@@ -425,7 +505,8 @@ struct JsonLayoutEngine: KanaEngine {
     // MARK: prefix-face の駆動
 
     private mutating func keyDownFace(_ key: EngineKey) -> [EngineInstruction] {
-        guard let posID = layout.keyByCode[key.keyCode] else { return [] }
+        guard let posID = layout.posID(forKeyCode: key.keyCode, keyboardKind: keyboardKind)
+        else { return [] }
         if let faceID = faceStack.last,
            let assignment = layout.assign[faceID]?[posID] {
             return applyAssignment(assignment)
@@ -633,9 +714,22 @@ struct JsonLayoutEngine: KanaEngine {
 
     /// パネル表示用のキー順ラベル（段・列の順。FaceRequest.keyOrder 用）。
     /// ラベルは物理キーコードから ANSI 配列で引く。キーコードの無い
-    /// キー（JIS 専用キー等）は位置 ID から補う
+    /// キー（JIS 専用キー等）は位置 ID から補う。
+    /// ANSI の時は keyCodeAnsi のラベルを優先する（詩風0.3e、
+    /// スタック24）：花の JisYen は「=」、JisRo は「\」と出て、
+    /// 実際に打てるキーと表示が一致する。JIS の時は従来どおり
+    /// 「¥」「_」のまま
     var panelKeyOrder: [Character] {
+        panelKeyLabels(keyboardKind: keyboardKind)
+    }
+
+    /// 種別を指定してのパネルラベル（単体テストの対象）
+    func panelKeyLabels(keyboardKind kind: KeyboardKind) -> [Character] {
         layout.panelOrderedKeys.map { key in
+            if kind == .ansi, let ansiCode = key.keyCodeAnsi,
+               let ch = Self.ansiLabels[ansiCode] {
+                return ch
+            }
             if let code = key.keyCode, let ch = Self.ansiLabels[code] {
                 return ch
             }

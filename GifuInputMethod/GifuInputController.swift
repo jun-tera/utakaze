@@ -295,7 +295,12 @@ class GifuInputController: IMKInputController, ModelServices {
     /// 表示」は廃止）
     /// かな入力の節は詩風0.3c でモデルごとの実態表示にした：儘風
     /// モデルで使っている間も純風側の項目が出て、実際に打っている
-    /// 方式と食い違って見えたため（mini 実機確認への対応）
+    /// 方式と食い違って見えたため（mini 実機確認への対応）。
+    /// 詩風0.3e（スタック22）で、かな入力の節の各項目の末尾に
+    /// モデル名（「 - 純風」「 - 儘風」）を併記するようにした。
+    /// 項目だけ見ても、どちらのモデル側のものか分かるようにするため。
+    /// 対象はかな入力の節だけで、キー配置（両モデル共通の資産）や
+    /// パネル表示・AZIK・my.rule の節には付けない
     override func menu() -> NSMenu! {
         // メニューを描く前に、このインスタンスの確定モデルを設定へ
         // 追随させる（詩風0.3a）。設定画面でのモデルの切り替えは設定を
@@ -314,17 +319,18 @@ class GifuInputController: IMKInputController, ModelServices {
             // 儘風側の入力状態は、設定画面の配列リストと同じ保存キー
             // （mamakaze.codeTable）で表す：未設定＝ローマ字、
             // "tcode"＝T-Code、"tut"＝TUT。データが見つからない表は
-            // 設定画面と同じく選べなくする（CodeTable.dataAvailable）
+            // 設定画面と同じく選べなくする（CodeTable.dataAvailable）。
+            // 項目名の末尾にはモデル名を併記する（スタック22、詩風0.3e）
             let code = d.string(forKey: SettingsModel.keyCodeTable)
-            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
+            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字 - 儘風",
                                           action: #selector(GifuInputController.selectMamakazeRomaji(_:)),
                                           checked: (code ?? "").isEmpty))
-            let tcodeItem = settingsMenuItem(title: "かな入力：T-Code",
+            let tcodeItem = settingsMenuItem(title: "かな入力：T-Code - 儘風",
                                              action: #selector(GifuInputController.selectMamakazeCodeTableTCode(_:)),
                                              checked: code == "tcode")
             tcodeItem.isEnabled = CodeTable.dataAvailable(name: "tcode")
             menu.addItem(tcodeItem)
-            let tutItem = settingsMenuItem(title: "かな入力：TUT-Code",
+            let tutItem = settingsMenuItem(title: "かな入力：TUT-Code - 儘風",
                                            action: #selector(GifuInputController.selectMamakazeCodeTableTut(_:)),
                                            checked: code == "tut")
             tutItem.isEnabled = CodeTable.dataAvailable(name: "tut")
@@ -336,16 +342,16 @@ class GifuInputController: IMKInputController, ModelServices {
             // 設定画面の配列リストで行う）
             let engineRaw = d.string(forKey: "kanaEngine")
             let engine = engineRaw == "shirabe" ? "shirabe" : (engineRaw == "json" ? "json" : "romaji")
-            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字",
+            menu.addItem(settingsMenuItem(title: "かな入力：ローマ字 - 純風",
                                           action: #selector(GifuInputController.selectKanaEngineRomaji(_:)),
                                           checked: engine == "romaji"))
-            menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ）",
+            menu.addItem(settingsMenuItem(title: "かな入力：調（しらべ） - 純風",
                                           action: #selector(GifuInputController.selectKanaEngineShirabe(_:)),
                                           checked: engine == "shirabe"))
             if engine == "json" {
                 let layoutName = d.string(forKey: "kanaLayout") ?? "hana"
                 let displayName = JsonLayoutEngine.load(named: layoutName)?.layoutName ?? layoutName
-                menu.addItem(settingsMenuItem(title: "かな入力：配列（\(displayName)）",
+                menu.addItem(settingsMenuItem(title: "かな入力：配列（\(displayName)） - 純風",
                                               action: #selector(GifuInputController.selectKanaEngineJson(_:)),
                                               checked: true))
             }
