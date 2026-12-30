@@ -1,3 +1,8 @@
+# 詩風 正式辞書 別枠ファイル：熟字訓（jukujikun.tsv）
+# 内容：熟字訓 842組・477語（語・読み・級・出典）。熟字訓は単字に割らない【2026-12-02 本人決定】
+# 出典：JMdict（EDRDG、2026-12-02取得）と常用漢字表の付表。研究側の確定成果物の同梱版で、データ行は元のファイル（dict/provisional/jukujikun.tsv、md5 9fff83dd7a24551c49e45dc7278e1cca）から変更していない
+# ライセンス：CC BY-SA 4.0（素材の帰属は NOTICE.md を参照）
+# 同梱版の生成：2026-12-30（段階3）
 word	reading	class	source
 一昨日	おとつい	C	JMdict
 一昨日	おととい	C	JMdict

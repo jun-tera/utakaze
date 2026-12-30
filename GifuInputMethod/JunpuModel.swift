@@ -38,8 +38,25 @@ final class JunpuModel: DeterminationModel {
     private var isJsonLayoutActive: Bool { engine is JsonLayoutEngine }
     /// キーボード種別の上書き（単体テスト用。詩風0.3e、スタック24）。
     /// JSON 配列エンジンを読み込む時にエンジン側へ渡す。実運用では
-    /// nil のままで、エンジンが実機の種別（KeyboardKind.current）に従う
+    /// nil のままで、エンジンが実効の種別（KeyboardKind.effective：
+    /// 設定の手動上書き→自動判別）に従う（スタック25）
     var keyboardKindOverride: KeyboardKind? = nil
+
+    /// このモデルが従う実効のキーボード種別（スタック25）
+    private var effectiveKeyboardKind: KeyboardKind {
+        keyboardKindOverride ?? .effective()
+    }
+
+    /// 記号の特殊キーの作法を文字でも引いてよいか。ANSI（と自動判別が
+    /// 引けない不明）の時だけ true。JIS／ISO では作法は位置だけで引き、
+    /// 文字ベースの振り分けはしない（J1：位置で統一。例：JIS の
+    /// Shift+7 で出る「'」を長音として拾わないため）
+    private var charSpecialKeysAllowed: Bool {
+        switch effectiveKeyboardKind {
+        case .ansi, .unknown: return true
+        case .jis, .iso: return false
+        }
+    }
 
     private var faceReading = ""           // 面表示中の読み
     private var faces: [[String]] = []     // 現在の読みの面一覧（面→キー分の文字列）
@@ -295,12 +312,12 @@ final class JunpuModel: DeterminationModel {
                 faceIndex = (faceIndex! + faces.count - 1) % faces.count
                 return true
             }
-            return handleWhileShowingFace(key: k)
+            return handleWhileShowingFace(key: resolvedKeyChar(key))
         }
 
         // スペース前の絞り込み読みの入力中
         if narrowRomaji != nil {
-            return handleComposingNarrowInput(key: k)
+            return handleComposingNarrowInput(key: resolvedKeyChar(key))
         }
 
         // スペースの半角／全角（v0.18a）。鍵盤が出ていない時だけ働く
@@ -355,6 +372,22 @@ final class JunpuModel: DeterminationModel {
                     markRefreshed()
                     return true
                 }
+            }
+        }
+
+        // 記号の特殊キー（絞り込み「:」・促音「;」・長音「'」）は、
+        // 文字ではなく位置（keyCode＋Shift）で引く（スタック25、
+        // J1：位置で統一）。種別ごとの表で解決できた時は、その作法を
+        // 先に処理する。解決できない時だけ従来の文字ベースの switch
+        // へ進む（ANSI では従来どおり。JIS／ISO では文字ベースの
+        // 特殊キーは引かない：charSpecialKeysAllowed の説明を参照）
+        if let action = SymbolKeys.specialAction(kind: effectiveKeyboardKind,
+                                                  keyCode: key.keyCode,
+                                                  shift: key.shift) {
+            switch action {
+            case .narrowStart: return narrowColonAction()
+            case .semicolonKey: return semicolonKeyAction()
+            case .quoteKey: return quoteKeyAction(toEngine: true)
             }
         }
 
@@ -414,74 +447,27 @@ final class JunpuModel: DeterminationModel {
                 return true
             }
             return false
-        case ":":
-            // スペース前の絞り込み開始。すでに基底読みがある時は読みの追加に回す
-            if pendingBaseReading != nil {
-                beginNarrowInput()
-                markRefreshed()
-                return true
-            }
-            let p = parsed
-            if !p.kana.isEmpty && (p.rest.isEmpty || p.rest == "n") {
-                pendingBaseReading = p.kana + (p.rest == "n" ? "ん" : "")
-                engine.reset()
-                appliedTerms = []
-                beginNarrowInput()
-                markRefreshed()
-                return true
-            }
-            if hasComposition {
-                sealPendingN()
-                commitText(parsed.kana)
-            }
-            emit(.insertText("："))
-            return true
-        case ";":
-            // 調エンジン使用中は「;」はワ行の子音キー（エンジン側で処理する、v0.27）。
-            // JSON 配列エンジンも物理キーで判定するので同じに扱う
-            if isShirabeActive || isJsonLayoutActive {
-                return sendToEngine(key: k, keyCode: key.keyCode)
-            }
-            // 「;」は既定で促音「っ」（v0.19）。オプション
-            // semicolonAsSokuon=false で従来の全角セミコロン「；」に戻る
-            if UserDefaults.standard.object(forKey: "semicolonAsSokuon") as? Bool ?? true {
-                if let base = pendingBaseReading {
-                    commitText(base)
-                    emit(.insertText("っ"))
-                } else if hasComposition {
-                    // 長音と同じ扱い：読みの一部として「っ」を足す
-                    engine.sealReading(appending: "っ")
-                    markRefreshed()
-                } else {
-                    emit(.insertText("っ"))
-                }
-                return true
-            }
-            _ = commitPendingAsKana()
-            emit(.insertText("；"))
-            return true
-        case "-", "'":
-            // JSON 配列エンジン使用中の「'」は物理キー（Quote 位置）として
-            // エンジン側で処理する（花の「リ」等）
-            if k == "'", isJsonLayoutActive {
-                return sendToEngine(key: k, keyCode: key.keyCode)
-            }
+        case ":" where charSpecialKeysAllowed:
+            // 文字ベースの絞り込み開始（ANSI だけ。位置ベースで解決
+            // できた時は switch の前に処理済み。スタック25）
+            return narrowColonAction()
+        case ";" where charSpecialKeysAllowed:
+            // 文字ベースの「;」（ANSI だけ。位置ベースで解決できた
+            // 時は switch の前に処理済み。スタック25）
+            return semicolonKeyAction()
+        case "-":
             // 「-」は既定で半角マイナス（v0.18）。オプション
             // minusAsLongVowel=true で従来の音引きに戻る
-            if k == "-",
-               !UserDefaults.standard.bool(forKey: "minusAsLongVowel") {
+            if !UserDefaults.standard.bool(forKey: "minusAsLongVowel") {
                 _ = commitPendingAsKana()
                 emit(.insertText("-"))
                 return true
             }
-            // 長音は読みの一部として扱う。未入力なら「ー」をそのまま入れる
-            if !hasComposition {
-                emit(.insertText("ー"))
-                return true
-            }
-            engine.sealReading(appending: "ー")
-            markRefreshed()
-            return true
+            return quoteKeyAction(toEngine: false)
+        case "'" where charSpecialKeysAllowed:
+            // 文字ベースの長音（ANSI だけ。位置ベースで解決できた
+            // 時は switch の前に処理済み。スタック25）
+            return quoteKeyAction(toEngine: true)
         default:
             // 開発版にある本人の個人設定（入力中の q でカタカナ確定）は、詩風
             // （公開版）では 2026-12-01 の本人決定により外してある。ローマ字の
@@ -501,18 +487,23 @@ final class JunpuModel: DeterminationModel {
                 || ((isShirabeActive || isJsonLayoutActive) && [";", ",", ".", "/"].contains(k))
                 || (isJsonLayoutActive && k == "[")
                 || (isJsonLayoutActive
-                    && (engine as? JsonLayoutEngine)?.hasAnsiAssignment(forKeyCode: key.keyCode) == true) {
+                    && (engine as? JsonLayoutEngine)?.hasAnsiAssignment(forKeyCode: key.keyCode) == true)
+                || (isJsonLayoutActive
+                    && (engine as? JsonLayoutEngine)?.hasJisAssignment(forKeyCode: key.keyCode) == true) {
                 // かな入力部へキーを渡す。特殊鍵盤の呼び出しの検出は
                 // エンジン側の仕事で、指示として返ってくる（v0.26）。
                 // JSON 配列では「[」（BracketLeft 位置）もかなキーになりうる。
-                // 最後の条件は ANSI 専用の割り当て（keyCodeAnsi。詩風0.3e、
-                // スタック24）：花の JisRo／JisYen へ ANSI の \ と = を
-                // 割り当てるためのもの。エンジン側で「いまの種別で
-                // そのキーコードに ANSI 割当が効く」時だけ回すので、
-                // JIS の ］（42）や ＾（24）は従来どおり記号として処理される
+                // 最後の2条件は種別専用の割り当て（keyCodeAnsi／
+                // keyCodeJis。詩風0.3e スタック24／スタック25 第2段）：
+                // 花の JisRo／JisYen へ ANSI の \ と = を割り当てる等
+                // のためのもの。エンジン側で「いまの種別でそのキー
+                // コードに種別割当が効く」時だけ回すので、JIS の
+                // ］（42）や ＾（24）は従来どおり記号として処理される
                 return sendToEngine(key: k, keyCode: key.keyCode)
             }
-            if let symbol = services?.fullwidthSymbol(k) {
+            if let symbol = services?.fullwidthSymbol(keyCode: key.keyCode,
+                                                       shift: key.shift,
+                                                       char: k) {
                 // 記号・括弧：未確定分を確定してから全角で入れる
                 _ = commitPendingAsKana()
                 emit(.insertText(symbol))
@@ -527,6 +518,106 @@ final class JunpuModel: DeterminationModel {
             }
             return false
         }
+    }
+
+    /// 面表示中・絞り込み入力中のハンドラへ渡す文字。位置ベースで
+    /// 特殊キーが解決できた時は、その作法の代表文字（":"／";"／"'"）
+    /// を返す（ハンドラ側の文字ベースの振り分けに乗せるため）。
+    /// 解決できず、かつ特殊文字が ANSI と違う位置から来た時は
+    /// （JIS／ISO で ANSI の印字表と違う文字が来た時）、ANSI の
+    /// 位置の文字へ読み替える。それ以外は来た文字のまま（スタック25）
+    private func resolvedKeyChar(_ key: ModelKey) -> String {
+        let kind = effectiveKeyboardKind
+        if let action = SymbolKeys.specialAction(kind: kind,
+                                                 keyCode: key.keyCode,
+                                                 shift: key.shift) {
+            switch action {
+            case .narrowStart: return ":"
+            case .semicolonKey: return ";"
+            case .quoteKey: return "'"
+            }
+        }
+        let k = key.char
+        if (k == ":" || k == ";" || k == "'"),
+           let ansi = SymbolKeys.ansiChar(keyCode: key.keyCode, shift: key.shift),
+           ansi != k {
+            return ansi
+        }
+        return k
+    }
+
+    /// 「:」の作法（スペース前の絞り込み開始）。dispatch の文字ベース
+    /// の case から切り出したもの（スタック25で位置ベースと共通化）
+    private func narrowColonAction() -> Bool {
+        // スペース前の絞り込み開始。すでに基底読みがある時は読みの追加に回す
+        if pendingBaseReading != nil {
+            beginNarrowInput()
+            markRefreshed()
+            return true
+        }
+        let p = parsed
+        if !p.kana.isEmpty && (p.rest.isEmpty || p.rest == "n") {
+            pendingBaseReading = p.kana + (p.rest == "n" ? "ん" : "")
+            engine.reset()
+            appliedTerms = []
+            beginNarrowInput()
+            markRefreshed()
+            return true
+        }
+        if hasComposition {
+            sealPendingN()
+            commitText(parsed.kana)
+        }
+        emit(.insertText("："))
+        return true
+    }
+
+    /// 「;」の作法（促音「っ」）。dispatch の文字ベースの case から
+    /// 切り出したもの（スタック25で位置ベースと共通化）
+    private func semicolonKeyAction() -> Bool {
+        // 調エンジン使用中は「;」はワ行の子音キー（エンジン側で処理する、v0.27）。
+        // JSON 配列エンジンも物理キーで判定するので同じに扱う
+        if isShirabeActive || isJsonLayoutActive {
+            return sendToEngine(key: ";", keyCode: currentKeyCode)
+        }
+        // 「;」は既定で促音「っ」（v0.19）。オプション
+        // semicolonAsSokuon=false で従来の全角セミコロン「；」に戻る
+        if UserDefaults.standard.object(forKey: "semicolonAsSokuon") as? Bool ?? true {
+            if let base = pendingBaseReading {
+                commitText(base)
+                emit(.insertText("っ"))
+            } else if hasComposition {
+                // 長音と同じ扱い：読みの一部として「っ」を足す
+                engine.sealReading(appending: "っ")
+                markRefreshed()
+            } else {
+                emit(.insertText("っ"))
+            }
+            return true
+        }
+        _ = commitPendingAsKana()
+        emit(.insertText("；"))
+        return true
+    }
+
+    /// 「'」の作法（長音「ー」）。dispatch の文字ベースの case から
+    /// 切り出したもの（スタック25で位置ベースと共通化）。
+    /// toEngine が true の時は、JSON 配列エンジン使用中に物理キー
+    /// （Quote 位置）としてエンジン側で処理する（花の「リ」等）。
+    /// 「-」（オプション minusAsLongVowel=true の時）からは
+    /// toEngine=false で呼ばれる
+    private func quoteKeyAction(toEngine: Bool) -> Bool {
+        if toEngine, isJsonLayoutActive {
+            return sendToEngine(key: "'", keyCode: currentKeyCode)
+        }
+        // 長音は読みの一部として扱う。未入力なら「ー」をそのまま入れる
+        if !hasComposition {
+            emit(.insertText("ー"))
+            return true
+        }
+        engine.sealReading(appending: "ー")
+        markRefreshed()
+        return true
     }
 
     /// 未確定をひらがなで確定する（元の各分岐の「commit してから入れる」
@@ -1360,12 +1451,11 @@ final class JunpuModel: DeterminationModel {
     }
 
     /// 特殊鍵盤の面が「選んでも開いたまま」かどうか（v0.21 で面ごとに分けた）。
-    /// DK は 1〜2面目が連続入力、3面目以降は1文字入れたら閉じる
-    /// （公開版はテンキー面が無いため、開発版より1面少ない）。
+    /// DK は 1〜3面目が連続入力、4面目以降は1文字入れたら閉じる。
     /// オプション specialKeepOpen=true が全ての特殊鍵盤に効く（呼び出し側で判定）
     private func specialStaysOpen(kind: String, face: Int) -> Bool {
         switch kind {
-        case "dk": return face < 2   // 公開版はテンキー面が無い分、開発版（face < 3）より1面少ない
+        case "dk": return face < 3
         default: return false
         }
     }
@@ -1391,9 +1481,17 @@ final class JunpuModel: DeterminationModel {
             closeSpecial()
             return true
         default:
-            // 公開版の DK にはテンキー面が無いため、開発版にある面0の
-            // 動作マス（E＝Enter 等、v0.24）は入れない。面0は漢数字の面で、
-            // E は「〇」の選択キーとして通常どおり働く
+            if specialKind == "dk", idx == 0 {
+                // DK テンキー面の動作マス（v0.24）：E＝Enter、T＝BS、Y＝Tab。
+                // 文字として入れるのではなく、キーイベントを送ってアプリに
+                // 処理させる
+                switch key {
+                case "e": emit(.postKeyEvent(keyCode: 36)); return true
+                case "t": emit(.postKeyEvent(keyCode: 51)); return true
+                case "y": emit(.postKeyEvent(keyCode: 48)); return true
+                default: break
+                }
+            }
             if specialKind == "dk", key.count == 1, key.first?.isNumber == true {
                 // DK 表示中は最上段の数字キーでもその数字がそのまま入る（v0.24）。
                 // 調から読みを引き継いでいる時は、読みごと確定する（v0.30）

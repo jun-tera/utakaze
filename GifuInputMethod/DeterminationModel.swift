@@ -105,8 +105,10 @@ protocol ModelServices: AnyObject {
     var keyOrder30: [Character] { get }
     /// 特殊鍵盤の面を用意する（見出し・面・面ごとのキー順）
     func specialFaces(kind: String) -> (title: String, faces: [[String]], keyOrders: [[Character]])?
-    /// 記号・括弧の全角変換（変換が無ければ nil）
-    func fullwidthSymbol(_ key: String) -> String?
+    /// 記号・括弧の全角変換（変換が無ければ nil）。位置（keyCode＋
+    /// Shift）と文字の両方を渡し、実装側が位置ベースで引く
+    /// （スタック25、ime/JIS-ANSI-DESIGN.md 4節）
+    func fullwidthSymbol(keyCode: UInt16, shift: Bool, char: String) -> String?
     /// 診断ログ（Ctrl+文字の届き方の切り分け用）
     func diagLog(_ text: String)
 }

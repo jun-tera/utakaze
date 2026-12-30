@@ -27,6 +27,7 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
     private var mamakazeRadio: NSButton!
     private var layoutTable: NSTableView!
     private var keyLayoutSegment: NSSegmentedControl!
+    private var keyboardKindSegment: NSSegmentedControl!
     // タブ2「辞書とルール」
     private var userDictPathLabel: NSTextField!
     private var rulePathLabel: NSTextField!
@@ -41,7 +42,7 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
     private var dictionaryLabel: NSTextField!
 
     private init() {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 520),
                               styleMask: [.titled, .closable],
                               backing: .buffered, defer: false)
         window.title = "詩風の設定"
@@ -163,6 +164,20 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
                                               target: self,
                                               action: #selector(keyLayoutChanged(_:)))
         stack.addArrangedSubview(keyLayoutSegment)
+
+        // キーボード種別の手動上書き（スタック25、J2 決定）。
+        // 記号キーの位置の判定に使う。通常は自動判別でよい
+        stack.addArrangedSubview(heading("キーボード種別"))
+        keyboardKindSegment = NSSegmentedControl(labels: ["自動判別", "ANSI", "JIS", "ISO"],
+                                                 trackingMode: .selectOne,
+                                                 target: self,
+                                                 action: #selector(keyboardKindChanged(_:)))
+        stack.addArrangedSubview(keyboardKindSegment)
+        let kindNote = NSTextField(wrappingLabelWithString:
+            "記号キーの位置の判定に使います。通常は自動判別で構いません。ISO は規格に準拠した扱いで、実機での確認はしていません。")
+        kindNote.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        kindNote.textColor = .secondaryLabelColor
+        stack.addArrangedSubview(kindNote)
         return view
     }
 
@@ -280,6 +295,8 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         layoutTable.reloadData()
         selectCurrentRow()
         keyLayoutSegment.selectedSegment = settings.keyLayout == "40" ? 1 : 0
+        keyboardKindSegment.selectedSegment =
+            ["ansi": 1, "jis": 2, "iso": 3][settings.keyboardKindOverride ?? ""] ?? 0
         userDictPathLabel.stringValue =
             settings.userDictionaryPath ?? Self.defaultUserDictionaryPath
         rulePathLabel.stringValue =
@@ -318,6 +335,12 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
 
     @objc private func keyLayoutChanged(_ sender: NSSegmentedControl) {
         settings.keyLayout = sender.selectedSegment == 1 ? "40" : "30"
+        onSettingsChanged?()
+    }
+
+    @objc private func keyboardKindChanged(_ sender: NSSegmentedControl) {
+        let values: [String?] = [nil, "ansi", "jis", "iso"]
+        settings.keyboardKindOverride = values[sender.selectedSegment]
         onSettingsChanged?()
     }
 

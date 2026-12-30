@@ -1,3 +1,8 @@
+# 詩風 正式辞書 別枠ファイル：名乗り読み（nanori.tsv）
+# 内容：名乗り枠 42組（字・読み・出典・出典語・語の読み・種別）。名乗りは一般の読みの裏付けには数えない別格の枠【2026-12-02 本人決定】
+# 出典：JMnedict（EDRDG、2026-12-02取得）12件、手順3の振り分け（step3-triage）30件。研究側の確定成果物の同梱版で、データ行は元のファイル（dict/provisional/nanori.tsv、md5 1c6f3b93c125287a2235ffc941dac56d）から変更していない
+# ライセンス：CC BY-SA 4.0（素材の帰属は NOTICE.md を参照）
+# 同梱版の生成：2026-12-30（段階3）
 char	reading	source	source_word	source_reading	names_type
 壱	いっ	JMnedict	壱架	いっか	fem
 彪	ぴょう	JMnedict	林彪	りんぴょう	given

@@ -161,7 +161,9 @@ class GifuInputController: IMKInputController, ModelServices {
 
     // MARK: - 記号の表（本体の資産）
 
-    // 記号の全角変換（未確定があれば確定してから入れ、無ければそのまま入れる）
+    // 記号の全角変換の正本はスタック25で位置ベースの表（SymbolKeys）へ
+    // 移した。ここの symbolMap／bracketMap は、記号位置以外の文字が
+    // 来た時のフォールバックとして残してある（fullwidthSymbolImpl）
     // > → …（三点リーダー）は本人の希望（v0.18）。< → ・（中黒）は v0.31 で
     // 「/」が部品指定の入口になったため、・ の出し先として Shift+, （= <）を
     // 復活させた（2026-12-02 本人決定）
@@ -184,13 +186,8 @@ class GifuInputController: IMKInputController, ModelServices {
     private let bracketMap: [String: String] = [
         "[": "「", "]": "」", "{": "『", "}": "』", "(": "（", ")": "）",
     ]
-    // Shift+Option+記号で入れる半角記号（キーの上段に印刷された側。US 配列）
-    private let shiftedSymbolMap: [String: String] = [
-        "1": "!", "2": "@", "3": "#", "4": "$", "5": "%",
-        "6": "^", "7": "&", "8": "*", "9": "(", "0": ")",
-        "-": "_", "=": "+", "[": "{", "]": "}", "\\": "|",
-        ";": ":", "'": "\"", ",": "<", ".": ">", "/": "?",
-    ]
+    // Shift+Option+記号で入れる半角記号は、スタック25で位置ベースの
+    // 表（SymbolKeys.optionInsert）へ移した（J1：位置で統一）
 
     // MARK: - 入口（IMK）
 
@@ -201,17 +198,13 @@ class GifuInputController: IMKInputController, ModelServices {
         syncKeyLayout()
         // Option+記号／括弧は半角のまま入れる（全角記号しか打てない問題への逃げ道）。
         // Shift も同時なら、キーの上段に印刷された記号を半角で入れる（v0.17c）。
+        // スタック25で位置ベース（SymbolKeys.optionInsert、実効の種別で
+        // 引く）に切り替えた（J1：位置で統一。ANSI での動作は従来どおり）。
         // それ以外の Option 付き操作はアプリ側に任せる
         if flags.contains(.option) && !flags.contains(.command) && !flags.contains(.control) {
-            let rawKey = (event.charactersIgnoringModifiers ?? "").lowercased()
-            let insert: String?
-            if flags.contains(.shift) {
-                insert = shiftedSymbolMap[rawKey]
-            } else if symbolMap[rawKey] != nil || bracketMap[rawKey] != nil {
-                insert = rawKey
-            } else {
-                insert = nil
-            }
+            let insert = SymbolKeys.optionInsert(kind: KeyboardKind.effective(),
+                                                  keyCode: event.keyCode,
+                                                  shift: flags.contains(.shift))
             if let insert = insert {
                 if let flushed = model.flushAsKana() {
                     client.insertText(flushed as NSString,
@@ -762,8 +755,25 @@ class GifuInputController: IMKInputController, ModelServices {
         return (title, faces, keyOrders)
     }
 
-    func fullwidthSymbol(_ key: String) -> String? {
-        fullwidthSymbolImpl(key)
+    /// 全角変換の実装（スタック25）。位置ベース（SymbolKeys）を先に
+    /// 引き、記号位置では文字ベースへ落とさない（位置の表が権威）。
+    /// 記号位置以外は従来の文字ベース（fullwidthSymbolImpl）へ落とす
+    func fullwidthSymbol(keyCode: UInt16, shift: Bool, char: String) -> String? {
+        let kind = KeyboardKind.effective()
+        if let s = SymbolKeys.fullwidth(kind: kind, keyCode: keyCode, shift: shift) {
+            // Shift+, （＝「<」）と Shift+. （＝「>」）だけは、
+            // オプション angleSymbolConvert（未設定時は有効）で
+            // 変換を止められる（従来の作法の移し替え）
+            if (keyCode == 43 || keyCode == 47) && shift {
+                let d = UserDefaults.standard
+                let on = d.object(forKey: "angleSymbolConvert") == nil
+                    || d.bool(forKey: "angleSymbolConvert")
+                if !on { return nil }
+            }
+            return s
+        }
+        if SymbolKeys.isSymbolPosition(keyCode) { return nil }
+        return fullwidthSymbolImpl(char)
     }
 
     func diagLog(_ text: String) {
@@ -923,7 +933,8 @@ private static let kaomojiLayouts: [[Character: String]] = [
         let bundle = client.bundleIdentifier() ?? "?"
         let caret = client.selectedRange()
         // 診断ログ（v0.24）：両経路の生の矩形と採否を、アプリ名つきで
-        // Dropbox 側のログへ残す（X の検索欄のような取れない場面の特定用）
+        // ログへ残す（X の検索欄のような取れない場面の特定用。
+        // 公開版では keyDiagnosticLog 有効時だけ記録する＝F1）
         var attrRect = NSRect.zero   // ログ用：最後に返ってきた生の矩形
         var attrWin: NSRect? = nil
         var attrIndex = -1
@@ -1050,20 +1061,23 @@ private static let kaomojiLayouts: [[Character: String]] = [
         return NSRect(x: mouse.x, y: mouse.y, width: 1, height: 1)
     }
 
-    /// キャレット診断ログ（v0.24）。Muse が読めるよう、Dropbox の Gifu
-    /// フォルダへ keylog-<マシン名>.txt として出す（Dropbox フォルダが
-    /// 無い環境では従来の Application Support へ）。オプションに寄らず常時。
+    /// キャレット診断ログ（v0.24）。Application Support の Gifu フォルダへ
+    /// keylog-<マシン名>.txt として出す。
+    /// 公開版の差分（脅威モデル洗い出し F1、2026-12-30）：開発版では
+    /// オプションに寄らず常時記録し、Dropbox フォルダがあればそちらへ
+    /// 書き出していたが、公開版ではオプション keyDiagnosticLog=true の
+    /// 時だけ記録し、書き出し先も Application Support のみにした
+    /// （利用者の行動記録が告知なくクラウド同期先へ出るのを避けるため。
+    /// 開発ツリーは現状維持で、この差分は公開ツリー側でのみ管理する）。
     /// 記録はアプリ名と矩形だけで、打ったキーの内容は含めない。
     /// 肥大化防止に、書くたびにサイズを見て、約1MBを超えていたら後半を残して切り詰める
     private static func caretDiagLog(_ text: String) {
+        guard UserDefaults.standard.bool(forKey: "keyDiagnosticLog") else { return }
         let fm = FileManager.default
         let machine = ProcessInfo.processInfo.hostName
             .replacingOccurrences(of: ".local", with: "")
-        let dropboxDir = fm.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/CloudStorage/Dropbox/Gifu")
-        let dir = fm.fileExists(atPath: dropboxDir.path) ? dropboxDir
-            : fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("Gifu")
+        let dir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Gifu")
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent("keylog-\(machine).txt")
         if let attrs = try? fm.attributesOfItem(atPath: file.path),

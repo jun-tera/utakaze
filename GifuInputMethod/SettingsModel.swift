@@ -58,6 +58,7 @@ final class SettingsModel {
     static let keyRuleFilePath = "mamakazeRuleFilePath"
     static let keyUserDictionaryPath = "mamakazeUserDictionaryPath"
     static let keyCodeTable = "mamakaze.codeTable"            // "tcode"／"tut"／未設定
+    static let keyKeyboardKind = "keyboardKind"               // "ansi"／"jis"／"iso"（手動上書き。未設定・"auto" は自動判別。スタック25）
 
     let defaults: UserDefaults
     /// 利用者 JSON の置き場所（~/Library/Application Support/Utakaze/layouts/）
@@ -251,6 +252,21 @@ final class SettingsModel {
     var keyLayout: String {
         get { defaults.string(forKey: Self.keyKeyLayout) == "40" ? "40" : "30" }
         set { defaults.set(newValue, forKey: Self.keyKeyLayout) }
+    }
+
+    /// キーボード種別の手動上書き（スタック25、J2 決定）。保存は
+    /// 文字列のまま行い、種別への解決は KeyboardKind.effective が
+    /// 担う（このファイルは Foundation のみに保つため種別の型は
+    /// 持たない）。nil（未設定）＝自動判別
+    var keyboardKindOverride: String? {
+        get { defaults.string(forKey: Self.keyKeyboardKind) }
+        set {
+            if let newValue {
+                defaults.set(newValue, forKey: Self.keyKeyboardKind)
+            } else {
+                defaults.removeObject(forKey: Self.keyKeyboardKind)
+            }
+        }
     }
 
     // パネルの表示は詩風0.3b（2026-12-25 本人決定）で2分類に再編した：
