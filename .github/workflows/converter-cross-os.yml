@@ -1,0 +1,128 @@
+# 辞書コンバータの 3 OS 検証：dict/converter/ の変換スクリプトを
+# Windows／Ubuntu／macOS の各ランナーで実行し、出力が OS 間で
+# 一致することを確認する。
+#
+# スクリプトの流儀（dict-converter-plan.md が正本）：
+# ・風 2.30：kaze_to_generic.py（Stage 1）→ generic_to_utakaze.py（Stage 2）
+# ・嵐 SMS：sms_to_generic.py（Stage 1、入力と出力は引数で指定）→
+#   generic_to_utakaze.py（Stage 2、接頭辞 sms-）
+# ・出力はすべて dict/converter/out/ に出る
+# ・generic_to_utakaze.py は、解消しきれない衝突やキー集合外の字が
+#   あると終了コード 1 を返す（検証レポートの数値もそこで担保される）
+#
+# 入力の置き場所：kaze_to_generic.py と generic_to_utakaze.py は
+# 開発作業場の配置（~/workspace/gifu/ 配下）を前提にしているため、
+# repo の dict/converter/fixtures/ から各ランナーのホームへ同じ配置に
+# コピーしてから実行する。fixture の内訳は ime/README.md の
+# スタック28 参照（第4段のステージング反映で repo に含める）。
+name: 辞書コンバータ 3 OS 検証
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python を用意する
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 入力 fixture の確認
+        shell: bash
+        run: |
+          missing=0
+          for f in \
+            dict/converter/fixtures/wind230/kaze-dictionary.tsv \
+            dict/converter/fixtures/arashi3a/SMS.TXT \
+            dict/converter/fixtures/keys-priority-40.tsv; do
+            if [ ! -f "$f" ]; then
+              echo "::error::fixture がありません: $f"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: スクリプトが期待する配置へ fixture を置く
+        shell: bash
+        run: |
+          mkdir -p "$HOME/workspace/gifu/artifacts/wind230/decoded"
+          mkdir -p "$HOME/workspace/gifu/artifacts/arashi3a"
+          mkdir -p "$HOME/workspace/gifu/dict"
+          cp dict/converter/fixtures/wind230/kaze-dictionary.tsv "$HOME/workspace/gifu/artifacts/wind230/decoded/"
+          cp dict/converter/fixtures/arashi3a/SMS.TXT "$HOME/workspace/gifu/artifacts/arashi3a/"
+          cp dict/converter/fixtures/keys-priority-40.tsv "$HOME/workspace/gifu/dict/"
+          ls -la "$HOME/workspace/gifu/artifacts/wind230/decoded/" "$HOME/workspace/gifu/dict/"
+          python -c "from pathlib import Path; p = Path.home() / 'workspace/gifu/artifacts/wind230/decoded/kaze-dictionary.tsv'; print('input via Path.home():', p, p.exists())"
+
+      - name: 風 2.30 の変換（Stage 1 → Stage 2）
+        shell: bash
+        run: |
+          python dict/converter/kaze_to_generic.py
+          python dict/converter/generic_to_utakaze.py
+
+      - name: 嵐 SMS の変換（Stage 1 → Stage 2）
+        shell: bash
+        run: |
+          python dict/converter/sms_to_generic.py dict/converter/fixtures/arashi3a/SMS.TXT dict/converter/out/sms-generic.tsv
+          python dict/converter/generic_to_utakaze.py dict/converter/out/sms-generic.tsv sms-
+
+      - name: 出力を artifact に上げる
+        uses: actions/upload-artifact@v4
+        with:
+          name: converter-out-${{ matrix.os }}
+          path: dict/converter/out/
+          if-no-files-found: error
+
+  compare:
+    name: OS 間の出力突き合わせ
+    needs: convert
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 全 OS の出力をダウンロードする
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: OS 間で出力を突き合わせる
+        shell: bash
+        run: |
+          set -e
+          base="artifacts/converter-out-ubuntu-latest"
+          (cd "$base" && find . -type f | sort) > /tmp/base.list
+          echo "== ubuntu の出力ファイル =="
+          cat /tmp/base.list
+          for other in artifacts/converter-out-windows-latest artifacts/converter-out-macos-latest; do
+            echo "== 突き合わせ: $base vs $other =="
+            (cd "$other" && find . -type f | sort) > /tmp/other.list
+            diff /tmp/base.list /tmp/other.list
+            while read -r f; do
+              # Windows の Python はテキスト書き出しで改行が CRLF に
+              # なるため、行末の CR を落としてから比較する
+              sed 's/\r$//' "$base/$f" > /tmp/a.txt
+              sed 's/\r$//' "$other/$f" > /tmp/b.txt
+              if ! diff /tmp/a.txt /tmp/b.txt > /tmp/d.txt; then
+                echo "::error::出力が一致しません: $f"
+                cat /tmp/d.txt
+                exit 1
+              fi
+            done < /tmp/base.list
+          done
+          echo "== 検証レポート（ubuntu） =="
+          cat "$base/verify-report.md"
+          cat "$base/sms-verify-report.md"
+          echo "3 OS の出力が一致しました"

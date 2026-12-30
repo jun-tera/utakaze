@@ -1,0 +1,199 @@
+# 詩風の macOS CI：公開ツリーのソース（GifuInputMethod/）を署名なしで
+# ビルドし、単体テスト6スイートを実行する。
+#
+# 手順は公開側 build.sh の流儀に合わせた（swiftc の直接コンパイル。
+# 署名・設置は CI では行わない。repo に build.sh が無いため、手順は
+# このファイルに直接書いてある）。
+#
+# 前提：repo ルートに tests-shirabe／tests-filter／tests-model／
+# tests-mamakaze／tests-layout／tests-settings の6スイートが
+# 置かれていること（ime/README.md のスタック28 参照）。
+name: macOS CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # -target arm64-apple-macosx26.0 でビルドするため、macOS 26 の
+    # SDK を持つランナーを使う
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v4
+
+      - name: 最新の Xcode を選ぶ
+        run: |
+          ls /Applications | grep '^Xcode' || true
+          latest="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "$latest" ]; then
+            echo "Xcode: $latest"
+            sudo xcode-select -s "$latest"
+          fi
+          swiftc --version
+          clang --version
+
+      - name: アプリ本体をビルドする（署名なし）
+        run: |
+          set -e
+          mkdir -p build/Utakaze.app/Contents/MacOS build/Utakaze.app/Contents/Resources
+          clang -fobjc-arc -target arm64-apple-macosx26.0 -c -o build/CaretHelper.o GifuInputMethod/CaretHelper.m
+          swiftc -target arm64-apple-macosx26.0 -O -o build/Utakaze.app/Contents/MacOS/GifuInputMethod \
+            GifuInputMethod/main.swift \
+            GifuInputMethod/GifuInputController.swift \
+            GifuInputMethod/DeterminationModel.swift \
+            GifuInputMethod/JunpuModel.swift \
+            GifuInputMethod/MamakazeModel.swift \
+            GifuInputMethod/MamakazeEngine.swift \
+            GifuInputMethod/MamakazeUserDictionary.swift \
+            GifuInputMethod/CodeTable.swift \
+            GifuInputMethod/SettingsModel.swift \
+            GifuInputMethod/SettingsWindow.swift \
+            GifuInputMethod/KanaEngine.swift \
+            GifuInputMethod/RomajiEngine.swift \
+            GifuInputMethod/ShirabeEngine.swift \
+            GifuInputMethod/JsonLayoutEngine.swift \
+            GifuInputMethod/KeyboardKind.swift \
+            GifuInputMethod/SymbolKeys.swift \
+            GifuInputMethod/Romaji.swift \
+            GifuInputMethod/Dictionary.swift \
+            GifuInputMethod/FaceWindow.swift \
+            build/CaretHelper.o \
+            -import-objc-header GifuInputMethod/CaretHelper.h \
+            -framework Cocoa -framework InputMethodKit
+          cp GifuInputMethod/Info.plist build/Utakaze.app/Contents/Info.plist
+          BUNDLE_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleName" GifuInputMethod/Info.plist)
+          mkdir -p build/Utakaze.app/Contents/Resources/ja.lproj build/Utakaze.app/Contents/Resources/en.lproj
+          printf 'CFBundleName = "%s";\ncom.apple.inputmethod.Japanese = "%s";\n' "$BUNDLE_NAME" "$BUNDLE_NAME" > build/Utakaze.app/Contents/Resources/ja.lproj/InfoPlist.strings
+          printf 'CFBundleName = "%s";\ncom.apple.inputmethod.Japanese = "%s";\n' "$BUNDLE_NAME" "$BUNDLE_NAME" > build/Utakaze.app/Contents/Resources/en.lproj/InfoPlist.strings
+          cp GifuInputMethod/Resources/main.tiff build/Utakaze.app/Contents/Resources/main.tiff
+          cp GifuInputMethod/Resources/utakaze.icns build/Utakaze.app/Contents/Resources/utakaze.icns
+          cp GifuInputMethod/Resources/dictionary.tsv build/Utakaze.app/Contents/Resources/dictionary.tsv
+          cp GifuInputMethod/Resources/dictionary-40.tsv build/Utakaze.app/Contents/Resources/dictionary-40.tsv
+          cp GifuInputMethod/Resources/variants.txt build/Utakaze.app/Contents/Resources/variants.txt
+          cp GifuInputMethod/Resources/extra-readings.tsv build/Utakaze.app/Contents/Resources/extra-readings.tsv
+          cp GifuInputMethod/Resources/attributes.tsv build/Utakaze.app/Contents/Resources/attributes.tsv
+          cp GifuInputMethod/Resources/radical-names.tsv build/Utakaze.app/Contents/Resources/radical-names.tsv
+          cp GifuInputMethod/Resources/azik.rule build/Utakaze.app/Contents/Resources/azik.rule
+          mkdir -p build/Utakaze.app/Contents/Resources/layouts
+          cp GifuInputMethod/Resources/layouts/*.json build/Utakaze.app/Contents/Resources/layouts/
+          mkdir -p build/Utakaze.app/Contents/Resources/code-tables
+          cp GifuInputMethod/Resources/code-tables/tcode.rule GifuInputMethod/Resources/code-tables/tut.rule GifuInputMethod/Resources/code-tables/tcode.json GifuInputMethod/Resources/code-tables/tut.json GifuInputMethod/Resources/code-tables/GPL-2.0.txt GifuInputMethod/Resources/code-tables/NOTICE-code-tables.md build/Utakaze.app/Contents/Resources/code-tables/
+          chmod 644 build/Utakaze.app/Contents/Info.plist build/Utakaze.app/Contents/Resources/*
+          # 最低 macOS 版数が 26.0 に固定されていることの確認（再発防止）
+          minos="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' build/Utakaze.app/Contents/Info.plist)"
+          echo "LSMinimumSystemVersion: $minos"
+          test "$minos" = "26.0"
+          echo BUILD_DONE
+
+      # 単体テストの作法（全スイート共通）：
+      # ・失敗時に終了コードを返さないスイート（tests-model）があるため、
+      #   終了コード（pipefail）と出力中の FAIL の grep の両方で落とす
+      # ・コンパイル材料は各 tests-*/main.swift の頭書きのレシピどおり
+
+      - name: tests-shirabe（調エンジン）
+        run: |
+          set -o pipefail
+          swiftc -o "$RUNNER_TEMP/tests-shirabe" \
+            GifuInputMethod/KanaEngine.swift \
+            GifuInputMethod/ShirabeEngine.swift \
+            GifuInputMethod/Romaji.swift \
+            GifuInputMethod/RomajiEngine.swift \
+            tests-shirabe/main.swift
+          "$RUNNER_TEMP/tests-shirabe" 2>&1 | tee "$RUNNER_TEMP/tests-shirabe.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-shirabe.log"; then
+            echo "::error::tests-shirabe に FAIL があります"
+            exit 1
+          fi
+
+      - name: tests-filter（部品絞り込み）
+        run: |
+          set -o pipefail
+          swiftc -o "$RUNNER_TEMP/tests-filter" \
+            GifuInputMethod/Dictionary.swift \
+            tests-filter/main.swift
+          "$RUNNER_TEMP/tests-filter" GifuInputMethod/Resources 2>&1 | tee "$RUNNER_TEMP/tests-filter.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-filter.log"; then
+            echo "::error::tests-filter に FAIL があります"
+            exit 1
+          fi
+
+      - name: tests-model（純風／儘風モデル）
+        run: |
+          set -o pipefail
+          swiftc -o "$RUNNER_TEMP/tests-model" \
+            GifuInputMethod/DeterminationModel.swift \
+            GifuInputMethod/JunpuModel.swift \
+            GifuInputMethod/MamakazeModel.swift \
+            GifuInputMethod/MamakazeEngine.swift \
+            GifuInputMethod/MamakazeUserDictionary.swift \
+            GifuInputMethod/CodeTable.swift \
+            GifuInputMethod/SettingsModel.swift \
+            GifuInputMethod/KeyboardKind.swift \
+            GifuInputMethod/SymbolKeys.swift \
+            GifuInputMethod/KanaEngine.swift \
+            GifuInputMethod/RomajiEngine.swift \
+            GifuInputMethod/ShirabeEngine.swift \
+            GifuInputMethod/JsonLayoutEngine.swift \
+            GifuInputMethod/Romaji.swift \
+            GifuInputMethod/Dictionary.swift \
+            tests-model/main.swift
+          "$RUNNER_TEMP/tests-model" 2>&1 | tee "$RUNNER_TEMP/tests-model.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-model.log"; then
+            echo "::error::tests-model に FAIL があります"
+            exit 1
+          fi
+
+      - name: tests-mamakaze（儘風モデル中核）
+        run: |
+          set -o pipefail
+          # AZIK のケースは /tmp/azik.rule を参照する（Studio での実行と同じ作法）
+          cp GifuInputMethod/Resources/azik.rule /tmp/azik.rule
+          # 実データの my.rule を渡すと個人ルール起因の既知の失敗
+          # （shimbun）が出るため、CI では空のルールファイルを渡す
+          : > "$RUNNER_TEMP/empty-my.rule"
+          swiftc -o "$RUNNER_TEMP/tests-mamakaze" \
+            GifuInputMethod/MamakazeEngine.swift \
+            GifuInputMethod/Romaji.swift \
+            GifuInputMethod/MamakazeUserDictionary.swift \
+            GifuInputMethod/CodeTable.swift \
+            GifuInputMethod/KanaEngine.swift \
+            tests-mamakaze/main.swift
+          "$RUNNER_TEMP/tests-mamakaze" "$RUNNER_TEMP/empty-my.rule" 2>&1 | tee "$RUNNER_TEMP/tests-mamakaze.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-mamakaze.log"; then
+            echo "::error::tests-mamakaze に FAIL があります"
+            exit 1
+          fi
+
+      - name: tests-layout（JSON 配列エンジン）
+        run: |
+          set -o pipefail
+          swiftc -o "$RUNNER_TEMP/tests-layout" \
+            GifuInputMethod/KanaEngine.swift \
+            GifuInputMethod/JsonLayoutEngine.swift \
+            GifuInputMethod/KeyboardKind.swift \
+            tests-layout/main.swift
+          # 同梱 JSON を #file 相対（../GifuInputMethod/Resources/layouts/）で
+          # 読むため、repo ルートから実行する
+          "$RUNNER_TEMP/tests-layout" 2>&1 | tee "$RUNNER_TEMP/tests-layout.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-layout.log"; then
+            echo "::error::tests-layout に FAIL があります"
+            exit 1
+          fi
+
+      - name: tests-settings（設定モデル）
+        run: |
+          set -o pipefail
+          swiftc -o "$RUNNER_TEMP/tests-settings" \
+            GifuInputMethod/SettingsModel.swift \
+            tests-settings/main.swift
+          "$RUNNER_TEMP/tests-settings" 2>&1 | tee "$RUNNER_TEMP/tests-settings.log"
+          if grep -q 'FAIL' "$RUNNER_TEMP/tests-settings.log"; then
+            echo "::error::tests-settings に FAIL があります"
+            exit 1
+          fi
