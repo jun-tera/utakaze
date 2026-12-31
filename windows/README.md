@@ -19,9 +19,39 @@
   未確定文字列（コンポジション）を文脈へ反映する
 * `UtakazeTSF/KeyMap.*` — スキャンコード→論理位置（W3C code 値）と
   ToUnicodeEx による文字の取得・正規化
+* `UtakazeTSF/FaceWindow.*` — 面（仮想鍵盤）の表示窓。WS_EX_NOACTIVATE
+  の浮動ポップアップで、面データは C の口（faceRequest／panelRequest）
+  から取得し、表示の振り分けは口の橋側の panelGate に従う。位置は
+  キャレット矩形（ITfContextView::GetTextExt）のすぐ下、マウス
+  クリックでセル選択。見た目は Windows の候補窓の流儀に寄せ、色分類は
+  macOS の FaceWindow のパレットを下敷きにした
 * `UtakazeTSF/HostCallbacks.*` — host コールバックの実装。設定は
   HKCU\Software\Utakaze、資源は DLL と同じフォルダの Resources と
-  %APPDATA%\Utakaze
+  %APPDATA%\Utakaze。設定の読み書きは `shared/SettingsStore.*` へ
+  委譲する
+* `shared/SettingsStore.*` — 設定ストアの共有実装（名前空間
+  utakaze_settings）。殻と設定画面の両方が使う。文字列＝REG_SZ、
+  真偽値＝REG_DWORD で、C の口のヘッダと同じ読み取り契約
+* `UtakazeSettings/` — 独立した設定画面プログラム
+  （UtakazeSettings.exe）。共有ストア経由で HKCU\Software\Utakaze を
+  読み書きする。項目は確定モデル（純風／儘風）、配列選択（モデル連動）、
+  キー配置30／40、キーボード種別、ガイド面／漢字面の表示、パネル配置、
+  ユーザー辞書と my.rule のパス、AZIK。書き込みは OK／適用時の一括
+* `tests-settings-win/` — 設定ストアの相互検証テスト。共有ストアと
+  殻の host コールバックの往復（文字列・真偽値・日本語・削除・未設定）
+  を検証する。CI の build ジョブで実行し合格済み
+* `UtakazeRegister/` — TSF 登録／解除の小さなヘルパー
+  （UtakazeRegister.exe）。DllRegisterServer／DllUnregisterServer を
+  呼んだら FreeLibrary せずに ExitProcess で終わる。regsvr32 を
+  使わない理由は installer/README.md の「登録と解除」参照
+* `installer/` — WiX v3 の MSI インストーラ（Utakaze.wxs、
+  Generate-StagedFiles.ps1）。ProgramFiles64\Utakaze へ DLL 群・
+  設定画面・登録ヘルパー・資源を配置し、登録／解除は deferred の
+  カスタムアクションで UtakazeRegister.exe を呼ぶ。前提条件は
+  64ビット版 Windows のみで、32ビットアプリでは使えない旨を
+  案内に含む。CI の package ジョブでビルドと煙テスト
+  （インストール→登録確認→アンインストール→残存なし確認）まで
+  行う。詳細は installer/README.md
 * `UtakazeTSF/UtakazeCoreStub.c` — リンク確認専用のスタブ。
   本物の共通部をリンクしない構成（殻だけの確認）でのみ使う
 * `../UtakazeCore/` — 共通部（Swift パッケージ）。Windows では
@@ -65,14 +95,23 @@
 
 ## まだ無いもの（残る論点）
 
-* **本物の共通部の組み込み**：x64 は CI で本物リンクまで完了
-  （スタック37）。残るのは Swift ランタイム DLL 群の同梱・配置の
-  決め（配布形態）と、実機での読み込み確認（第3段）。Win32 は
-  上記のとおり 2026-12-31 の決定で廃止した
-* **実機での登録・有効化・打鍵の確認**（第3段。本人の指示で後回し）
-* **面（仮想鍵盤）の表示**：読み取り口は共通部側に用意済みだが、
-  殻のウィンドウはまだ無い。macOS の FaceWindow に相当する表示を
-  次の段で作る
+* **実機での登録・有効化・打鍵の確認**（第3段。本人の指示で後回し）。
+  面窓の表示とクリックの実挙動、設定画面の実画面、実機での MSI
+  インストールもここに含む（CI の煙テストは使い捨てランナー上の
+  もので、実機確認とは別）
+* **Swift 製 UtakazeCore.dll の FreeLibrary ハザード**（2026-12-31
+  実測）：共通部 DLL は FreeLibrary で解放するとデタッチが返って
+  こない。対策として (1) 殻の DllCanUnloadNow は常時 S_FALSE
+  （プロセス終了まで解放しない） (2) 登録は regsvr32 でなく
+  専用ヘルパーで行う。ホストプロセス内での解放が絡む新しい
+  経路を作る時はこの制約を前提にすること
+* **配布時の案内**：README の動作環境とインストール手順への
+  「64ビット版 Windows 専用」の明記（インストーラ側の前提条件と
+  案内文は対応済み。スタック38の論点 (i) (iii)）
+* インストーラのコンポーネント GUID は生成ごとに新規（恒常配布では
+  固定化が要る。installer/README.md に明記）
+* 面窓の keyOrder の分割は UTF-8 コードポイント単位（書記素クラスタ
+  単位ではない近似）
 * OnTestKeyDown の消費判定は近似（状態を変えずに判定するため）。
   OnKeyDown の結果との食い違いが出うる
 * アプリ側からコンポジションを畳まれた時、エンジン側の未確定との

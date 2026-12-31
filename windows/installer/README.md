@@ -6,10 +6,10 @@ WiX Toolset v3（windows-latest に同梱の 3.14）で作る配布パッケー�
 
 ## 中身
 
-* `Utakaze.wxs` — パッケージの定義。本体3ファイル
-  （UtakazeTSF.dll／UtakazeCore.dll／UtakazeSettings.exe）、
-  登録のカスタムアクション、前提条件、スタートメニューの
-  ショートカット（詩風の設定）
+* `Utakaze.wxs` — パッケージの定義。本体4ファイル
+  （UtakazeTSF.dll／UtakazeCore.dll／UtakazeSettings.exe／
+  UtakazeRegister.exe）、登録のカスタムアクション、前提条件、
+  スタートメニューのショートカット（詩風の設定）
 * `Generate-StagedFiles.ps1` — 可変分（Swift ランタイム DLL 群と
   Resources 配下）の一覧 `StagedFiles.wxi` をステージング
   フォルダから生成する。Utakaze.wxs が include する
@@ -25,11 +25,20 @@ WiX Toolset v3（windows-latest に同梱の 3.14）で作る配布パッケー�
 ## 登録と解除
 
 * インストール時：ファイルを置いた後、deferred のカスタム
-  アクションで `regsvr32 /s UtakazeTSF.dll` 相当
-  （DllRegisterServer）を呼ぶ。失敗したらロールバックで
-  解除側を呼ぶ
+  アクションで同梱の `UtakazeRegister.exe register
+  UtakazeTSF.dll` を呼び、DllRegisterServer を実行する。
+  失敗したらロールバックで解除側を呼ぶ
 * アンインストール時：ファイルを消す前に
-  `regsvr32 /s /u` 相当（DllUnregisterServer）を呼ぶ
+  `UtakazeRegister.exe unregister`（DllUnregisterServer）を呼ぶ
+* **regsvr32 を使わない理由（2026-12-31、CI で実測）**：
+  UtakazeTSF.dll が依存する Swift 製 UtakazeCore.dll は、
+  FreeLibrary で解放するとデタッチ処理が返ってこない
+  （ロードのみ→FreeLibrary でも60秒タイムアウトで再現）。
+  regsvr32 は登録後に必ず FreeLibrary するため、登録自体は
+  完了してもプロセスが終了せずインストールが止まった。
+  UtakazeRegister.exe は登録関数を呼んだら FreeLibrary せず
+  ExitProcess で終わる（プロセス終了時のデタッチは止まらない
+  ことを実測済み）。切り分けの詳細は ime/README.md スタック39
 
 ## CI での検証（package ジョブ）
 
