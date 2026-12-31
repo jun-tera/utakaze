@@ -44,8 +44,9 @@
       <Directory Id="ProgramMenuFolder">
         <Directory Id="APPMENUDIR" Name="詩風" />
       </Directory>
-      <!-- カスタムアクション（regsvr32）の作業フォルダとして参照する -->
-      <Directory Id="SystemFolder" />
+      <!-- カスタムアクション（regsvr32）の作業フォルダとして参照する。
+           64ビット側の System32 を指すのは System64Folder の方 -->
+      <Directory Id="System64Folder" />
     </Directory>
 
     <Feature Id="MainFeature" Title="詩風" Level="1">
@@ -86,13 +87,13 @@
                   Value="[INSTALLFOLDER]UtakazeTSF.dll" />
     <CustomAction Id="SetUnregisterData" Property="UnregisterTSF"
                   Value="[INSTALLFOLDER]UtakazeTSF.dll" />
-    <CustomAction Id="RegisterRollback" Directory="SystemFolder" Win64="yes"
+    <CustomAction Id="RegisterRollback" Directory="System64Folder"
                   ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
                   Execute="rollback" Impersonate="no" Return="ignore" />
-    <CustomAction Id="RegisterTSF" Directory="SystemFolder" Win64="yes"
+    <CustomAction Id="RegisterTSF" Directory="System64Folder"
                   ExeCommand="regsvr32.exe /s &quot;[CustomActionData]&quot;"
                   Execute="deferred" Impersonate="no" Return="check" />
-    <CustomAction Id="UnregisterTSF" Directory="SystemFolder" Win64="yes"
+    <CustomAction Id="UnregisterTSF" Directory="System64Folder"
                   ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
