@@ -128,8 +128,8 @@ jobs:
         with:
           name: utakaze-shell-x64
           path: |
-            windows/UtakazeTSF/x64/Release/UtakazeTSF.dll
-            windows/UtakazeSettings/x64/Release/UtakazeSettings.exe
+            windows/x64/Release/UtakazeTSF.dll
+            windows/x64/Release/UtakazeSettings.exe
           if-no-files-found: error
   package:
       needs: [core, build]
