@@ -86,13 +86,13 @@
                   Value="[INSTALLFOLDER]UtakazeTSF.dll" />
     <CustomAction Id="SetUnregisterData" Property="UnregisterTSF"
                   Value="[INSTALLFOLDER]UtakazeTSF.dll" />
-    <CustomAction Id="RegisterRollback" Directory="SystemFolder"
+    <CustomAction Id="RegisterRollback" Directory="SystemFolder" Win64="yes"
                   ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
                   Execute="rollback" Impersonate="no" Return="ignore" />
-    <CustomAction Id="RegisterTSF" Directory="SystemFolder"
+    <CustomAction Id="RegisterTSF" Directory="SystemFolder" Win64="yes"
                   ExeCommand="regsvr32.exe /s &quot;[CustomActionData]&quot;"
                   Execute="deferred" Impersonate="no" Return="check" />
-    <CustomAction Id="UnregisterTSF" Directory="SystemFolder"
+    <CustomAction Id="UnregisterTSF" Directory="SystemFolder" Win64="yes"
                   ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
