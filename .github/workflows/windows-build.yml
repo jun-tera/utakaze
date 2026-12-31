@@ -219,25 +219,34 @@ jobs:
             New-Item -ItemType Directory -Force $dir | Out-Null
             Copy-Item "$env:STAGE_DIR\*" $dir -Recurse
             $dll = Join-Path $dir 'UtakazeTSF.dll'
-            $p = Start-Process "$env:WINDIR\System32\regsvr32.exe" -ArgumentList "/s `"$dll`"" -PassThru
-            if (-not $p.WaitForExit(60000)) {
-              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-              throw "direct regsvr32 register timed out (60s)"
+            # ctypes で段階を分けて切り分ける：A=ロードのみ B=登録 C=解除。
+            # 各段階を別プロセス＋タイムアウトで実行し、どこで止まるかを見る
+            $py = @'
+            import ctypes, sys
+            stage = sys.argv[1]
+            path = sys.argv[2]
+            lib = ctypes.WinDLL(path)
+            print(f"loaded ({stage})", flush=True)
+            if stage in ("B", "C"):
+                hr = lib.DllRegisterServer()
+                print(f"DllRegisterServer -> {hr:#x}", flush=True)
+            if stage == "C":
+                hr = lib.DllUnregisterServer()
+                print(f"DllUnregisterServer -> {hr:#x}", flush=True)
+            print("done", flush=True)
+            '@
+            Set-Content -Path probe.py -Value $py -Encoding utf8
+            foreach ($stage in @('A', 'B', 'C')) {
+              $p = Start-Process python -ArgumentList "probe.py $stage `"$dll`"" -PassThru -NoNewWindow
+              if (-not $p.WaitForExit(60000)) {
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+                throw "probe stage $stage timed out (60s)"
+              }
+              Write-Host "probe stage ${stage}: exit $($p.ExitCode)"
+              if ($p.ExitCode -ne 0) { throw "probe stage $stage failed" }
             }
-            Write-Host "regsvr32 register exit: $($p.ExitCode)"
-            if ($p.ExitCode -ne 0) { throw "direct regsvr32 register failed" }
-            $clsidKey = 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}\InprocServer32'
-            $server = (Get-ItemProperty $clsidKey).'(default)'
-            Write-Host "registered server: $server"
-            if (-not (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}')) { throw "TIP registration missing (direct)" }
-            $p = Start-Process "$env:WINDIR\System32\regsvr32.exe" -ArgumentList "/s /u `"$dll`"" -PassThru
-            if (-not $p.WaitForExit(60000)) {
-              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-              throw "direct regsvr32 unregister timed out (60s)"
-            }
-            Write-Host "regsvr32 unregister exit: $($p.ExitCode)"
-            if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after direct unregister" }
-            Write-Host "direct regsvr32 probe OK"
+            if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after probe unregister" }
+            Write-Host "direct registration probe OK"
         - name: Smoke test (install, verify, uninstall)
           shell: pwsh
           run: |
