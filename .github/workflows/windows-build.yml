@@ -216,7 +216,11 @@ jobs:
           run: |
             $msi = (Resolve-Path Utakaze-win-x64.msi).Path
             $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart /l*v install.log" -Wait -PassThru
-            if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 80 | Write-Host; throw "msi install failed: $($p.ExitCode)" }
+            if ($p.ExitCode -ne 0) {
+              Select-String -Path install.log -Pattern 'Return value 3|戻り値 3' -Context 25,5 | ForEach-Object { $_.Context.PreContext + $_.Line + $_.Context.PostContext } | Write-Host
+              Get-Content install.log -Tail 30 | Write-Host
+              throw "msi install failed: $($p.ExitCode)"
+            }
             $folder = 'C:\Program Files\Utakaze'
             foreach ($f in @('UtakazeTSF.dll', 'UtakazeCore.dll', 'UtakazeSettings.exe', 'Resources\dictionary.tsv', 'Resources\layouts\hana.json', 'Resources\code-tables\tcode.rule')) {
               if (-not (Test-Path (Join-Path $folder $f))) { throw "installed file missing: $f" }
