@@ -1,11 +1,11 @@
-/* UtakazeCoreStub.c — CI のリンク確認専用のスタブ
+/* UtakazeCoreStub.c — リンク確認専用のスタブ
  *
- * 本物の共通部（Swift の UtakazeCore）は、Windows 実機での検証
- * （移植の第3段）が済むまでこの DLL には組み込まない。GitHub Actions
- * の windows-latest で殻（TSF）が MSVC でビルドできることだけを
- * 確認するため、C の口の全関数に何もしない実装を用意してリンクを
- * 通す。実機で使う時は、このファイルの代わりに本物のライブラリを
- * リンクすること（vcxproj の UtakazeCoreStub.c の行を外す）。
+ * 本物の共通部（Swift の UtakazeCore）をリンクしない構成の時に
+ * だけ使う、C の口の全関数の何もしない実装。ビルド側が vcxproj へ
+ * /p:UtakazeCoreLibDir=<UtakazeCore.lib のあるフォルダ> を渡すと
+ * このファイルは外れ、本物の import ライブラリがリンクされる
+ * （CI の x64 構成はこちら）。プロパティが無い構成（殻だけの
+ * ビルド確認、Win32 等）はこのスタブでリンクを通す。
  */
 #include "utakaze_core.h"
 

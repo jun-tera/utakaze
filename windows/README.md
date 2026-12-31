@@ -21,8 +21,26 @@
 * `UtakazeTSF/HostCallbacks.*` — host コールバックの実装。設定は
   HKCU\Software\Utakaze、資源は DLL と同じフォルダの Resources と
   %APPDATA%\Utakaze
-* `UtakazeTSF/UtakazeCoreStub.c` — **CI のリンク確認専用のスタブ**。
-  本物の共通部はまだ組み込んでいない（下記）
+* `UtakazeTSF/UtakazeCoreStub.c` — リンク確認専用のスタブ。
+  本物の共通部をリンクしない構成（殻だけの確認、Win32）でのみ使う
+* `../UtakazeCore/` — 共通部（Swift パッケージ）。Windows では
+  product を dynamic に固定し、UtakazeCore.dll として組む
+* `tests-capi/`（このフォルダ配下ではなく `../tests-capi/`）— C の口の
+  駆動テスト。Windows 対応済みで、CI でも実行する
+
+## 共通部のリンク方式
+
+* vcxproj に `/p:UtakazeCoreLibDir=<UtakazeCore.lib のあるフォルダ>`
+  を渡すと、スタブが外れて本物の import ライブラリがリンクされる。
+  UtakazeCore.dll 本体は実行時に DLL の隣に置く
+* CI（.github/workflows/windows-build.yml）では、x64 構成がこの方式で
+  本物をリンクする。あわせて共通部単体の `swift build` と
+  tests-capi の実行も x64 で行う
+* **Win32（x86）には本物を組み込めない**：Swift の Windows
+  ツールチェーンは x86_64 と arm64 のみで、32ビット x86 向けが無い
+  （swift.org の公式配布で確認）。Win32 構成は当面スタブのまま
+  殻だけをビルド確認する。32ビット版アプリへの対応方式は
+  PORTING-DESIGN.md 第6節の判断事項 5 を参照
 
 ## 固定した識別子
 
@@ -42,9 +60,10 @@
 
 ## まだ無いもの（残る論点）
 
-* **本物の共通部の組み込み**：いまはスタブでリンクしているだけ。
-  Swift ランタイム同梱 DLL が TSF に読み込めるかの実証（第3段）が
-  済んだら、スタブを外して本物へ差し替える
+* **本物の共通部の組み込み**：x64 は CI で本物リンクまで進める
+  （スタック37 で実施）。残るのは Swift ランタイム DLL 群の同梱・
+  配置の決め（配布形態）と、実機での読み込み確認（第3段）。
+  Win32 は上記のとおり Swift の対象外で組み込めない
 * **実機での登録・有効化・打鍵の確認**（第3段。本人の指示で後回し）
 * **面（仮想鍵盤）の表示**：読み取り口は共通部側に用意済みだが、
   殻のウィンドウはまだ無い。macOS の FaceWindow に相当する表示を

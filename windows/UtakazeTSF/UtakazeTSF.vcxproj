@@ -83,15 +83,26 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
+  <!-- 本物の共通部（UtakazeCore.lib）をリンクする時は、ビルド側が
+       /p:UtakazeCoreLibDir=<.lib と .dll のあるフォルダ> を渡す。
+       その時はスタブを外し、import ライブラリを足す。プロパティが
+       無い時は従来どおりスタブでリンクを通す（殻だけの確認用）。
+       UtakazeCore.dll 本体は実行時に隣に置く（配布時の同梱は別途） -->
+  <ItemDefinitionGroup Condition="'$(UtakazeCoreLibDir)'!=''">
+    <Link>
+      <AdditionalLibraryDirectories>$(UtakazeCoreLibDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>UtakazeCore.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="TextService.cpp" />
     <ClCompile Include="KeyMap.cpp" />
     <ClCompile Include="HostCallbacks.cpp" />
-    <!-- CI のリンク確認専用スタブ。本物の共通部をリンクする時は
-         この行を外し、代わりに UtakazeCore のライブラリを足す
+    <!-- リンク確認専用スタブ。UtakazeCoreLibDir が渡された時は
+         本物の共通部をリンクするので外れる
          （UtakazeCoreStub.c の冒頭コメント参照） -->
-    <ClCompile Include="UtakazeCoreStub.c" />
+    <ClCompile Include="UtakazeCoreStub.c" Condition="'$(UtakazeCoreLibDir)'==''" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TextService.h" />
