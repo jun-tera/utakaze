@@ -71,6 +71,8 @@
       <Shortcut Id="ShortcutSettings" Name="詩風の設定"
                 Target="[INSTALLFOLDER]UtakazeSettings.exe"
                 WorkingDirectory="INSTALLFOLDER" />
+      <CreateFolder Directory="APPMENUDIR" />
+      <RemoveFolder Id="RemoveAppMenuDir" Directory="APPMENUDIR" On="uninstall" />
       <RegistryValue Root="HKCU" Key="Software\Utakaze" Name="shortcutInstalled"
                      Type="integer" Value="1" KeyPath="yes" />
     </Component>
