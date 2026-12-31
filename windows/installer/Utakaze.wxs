@@ -79,30 +79,24 @@
     </Component>
 
     <!-- TSF の登録／解除（DllRegisterServer の呼び出し）。
-         deferred のカスタムアクションからはプロパティを直接
-         読めないため、パスの受け渡しは CustomActionData 経由 -->
-    <CustomAction Id="SetRegisterData" Property="RegisterTSF"
-                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
-    <CustomAction Id="SetRollbackData" Property="RegisterRollback"
-                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
-    <CustomAction Id="SetUnregisterData" Property="UnregisterTSF"
-                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
+         パスは [INSTALLFOLDER] を ExeCommand に直接書く。
+         deferred の exe 系カスタムアクションでは [CustomActionData] は
+         コマンドラインへ置換されない（実測：空文字になった）ため、
+         CustomActionData 経由の受け渡しは使わない。[INSTALLFOLDER] は
+         CostFinalize で確定するので、実行スクリプト生成時に解決される -->
     <CustomAction Id="RegisterRollback" Directory="System64Folder"
-                  ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
+                  ExeCommand="regsvr32.exe /s /u &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
                   Execute="rollback" Impersonate="no" Return="ignore" />
     <CustomAction Id="RegisterTSF" Directory="System64Folder"
-                  ExeCommand="regsvr32.exe /s &quot;[CustomActionData]&quot;"
+                  ExeCommand="regsvr32.exe /s &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
                   Execute="deferred" Impersonate="no" Return="check" />
     <CustomAction Id="UnregisterTSF" Directory="System64Folder"
-                  ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
+                  ExeCommand="regsvr32.exe /s /u &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
     <InstallExecuteSequence>
-      <Custom Action="SetRegisterData" After="InstallFiles">NOT Installed</Custom>
-      <Custom Action="SetRollbackData" After="InstallFiles">NOT Installed</Custom>
-      <Custom Action="RegisterRollback" After="SetRollbackData">NOT Installed</Custom>
+      <Custom Action="RegisterRollback" After="InstallFiles">NOT Installed</Custom>
       <Custom Action="RegisterTSF" After="RegisterRollback">NOT Installed</Custom>
-      <Custom Action="SetUnregisterData" After="InstallInitialize">REMOVE="ALL"</Custom>
       <Custom Action="UnregisterTSF" Before="RemoveFiles">REMOVE="ALL"</Custom>
     </InstallExecuteSequence>
   </Product>
