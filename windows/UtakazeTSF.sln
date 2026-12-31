@@ -9,6 +9,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UtakazeSettings", "UtakazeS
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SettingsStoreTest", "tests-settings-win\SettingsStoreTest.vcxproj", "{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UtakazeRegister", "UtakazeRegister\UtakazeRegister.vcxproj", "{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -37,6 +39,12 @@ Global
 		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|x64.ActiveCfg = Release|x64
 		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|x64.Build.0 = Release|x64
 		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|Win32.ActiveCfg = Release|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Debug|x64.ActiveCfg = Debug|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Debug|x64.Build.0 = Debug|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Debug|Win32.ActiveCfg = Debug|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Release|x64.ActiveCfg = Release|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Release|x64.Build.0 = Release|x64
+		{5B8E2D47-1F6A-4C3B-9E5D-7A2F8C4B6D90}.Release|Win32.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

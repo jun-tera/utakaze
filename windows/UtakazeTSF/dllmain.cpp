@@ -180,7 +180,12 @@ STDAPI DllGetClassObject(REFCLSID rclsid, REFIID riid, void** ppv) {
 }
 
 STDAPI DllCanUnloadNow() {
-    return (g_objectCount == 0 && g_lockCount == 0) ? S_OK : S_FALSE;
+    // 常に S_FALSE（プロセスが終わるまで解放しない）。
+    // 依存する Swift 製 UtakazeCore.dll は FreeLibrary による解放で
+    // デタッチ処理が返ってこないことを CI で実測したため（2026-12-31。
+    // ロードのみ→FreeLibrary でも再現）。ホスト側の CoFreeUnusedLibraries
+    // 等による途中解放を避け、解放はプロセス終了時に寄せる
+    return S_FALSE;
 }
 
 STDAPI DllRegisterServer() {

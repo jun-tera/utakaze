@@ -130,6 +130,7 @@ jobs:
           path: |
             windows/x64/Release/UtakazeTSF.dll
             windows/x64/Release/UtakazeSettings.exe
+            windows/x64/Release/UtakazeRegister.exe
           if-no-files-found: error
   package:
       needs: [core, build]
@@ -157,7 +158,7 @@ jobs:
           run: |
             $stage = Join-Path $env:RUNNER_TEMP 'utakaze-stage'
             New-Item -ItemType Directory -Force $stage | Out-Null
-            Copy-Item shell-dist\UtakazeTSF.dll, shell-dist\UtakazeSettings.exe $stage
+            Copy-Item shell-dist\UtakazeTSF.dll, shell-dist\UtakazeSettings.exe, shell-dist\UtakazeRegister.exe $stage
             Copy-Item core-dist\UtakazeCore.dll $stage
             robocopy GifuInputMethod\Resources "$stage\Resources" /E /XD en.lproj ja.lproj __pycache__ /XF mkicon.py main.tiff utakaze.icns /NFL /NDL /NJH /NJS
             if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
@@ -212,23 +213,23 @@ jobs:
             & "$wixBin\light.exe" -nologo -out Utakaze-win-x64.msi "$obj\Utakaze.wixobj"
             if ($LASTEXITCODE -ne 0) { throw "light failed" }
             Get-Item Utakaze-win-x64.msi | Select-Object Name, Length | Format-Table | Out-String | Write-Host
-        - name: Direct regsvr32 probe (registration isolation)
+        - name: Registration probe (TSF steps, FreeLibrary hazard, helper)
           shell: pwsh
           run: |
             $dir = Join-Path $env:RUNNER_TEMP 'regprobe'
             New-Item -ItemType Directory -Force $dir | Out-Null
             Copy-Item "$env:STAGE_DIR\*" $dir -Recurse
             $dll = Join-Path $dir 'UtakazeTSF.dll'
-            # 切り分けの要点（実測で判明したこと）：
-            # - ctypes は COM 未初期化のため、素の DllRegisterServer は
-            #   CO_E_NOTINITIALIZED (0x800401F0) で失敗する（regsvr32 は
-            #   CoInitializeEx してから呼ぶので、この経路では本物を測れない）
-            # - regsvr32 /s は通常プロセスでも MSI の deferred 文脈でも
-            #   60秒以上返ってこない
-            # そこで (1) TSF 登録 API を1呼び出しずつ叩く C++ プローブで
-            # どの呼び出しで止まるかを見て、(2) CoInitializeEx 済みの
-            # ctypes から DllRegisterServer を呼び HRESULT と登録結果を
-            # 検証する
+            # 登録まわりの実測事実（2026-12-31、CI で切り分け済み）：
+            # - TSF 登録 API は STA では全て即時に成功する（MTA では
+            #   AddLanguageProfile が失敗する）。DllRegisterServer も
+            #   COM 初期化済みのプロセスからは即時に完了する
+            # - しかし Swift 製 UtakazeCore.dll は FreeLibrary で解放
+            #   するとデタッチが返ってこない（下の L1 で情報収集）。
+            #   regsvr32 は登録後に FreeLibrary するため使えない
+            # - 本番の登録は同梱ヘルパー UtakazeRegister.exe（登録後に
+            #   FreeLibrary せず ExitProcess で終わる）で行い、この
+            #   ステップではその経路を実物で検証する
             $cpp = @'
             #include <windows.h>
             #include <msctf.h>
@@ -280,54 +281,50 @@ jobs:
             $py = @'
             import ctypes, sys
             from ctypes import wintypes
-            mode = sys.argv[1]
-            tsf_path = sys.argv[2]
-            core_path = sys.argv[3]
+            core_path = sys.argv[1]
             kernel32 = ctypes.WinDLL("kernel32")
             kernel32.FreeLibrary.argtypes = [wintypes.HMODULE]
             kernel32.FreeLibrary.restype = wintypes.BOOL
-            if mode == "L1":
-                lib = ctypes.WinDLL(core_path)
-                print("core loaded", flush=True)
-                ok = kernel32.FreeLibrary(lib._handle)
-                print(f"core FreeLibrary -> {ok}", flush=True)
-            elif mode == "L2":
-                lib = ctypes.WinDLL(tsf_path)
-                print("tsf loaded", flush=True)
-                ok = kernel32.FreeLibrary(lib._handle)
-                print(f"tsf FreeLibrary -> {ok}", flush=True)
-            elif mode == "L3":
-                ole32 = ctypes.WinDLL("ole32")
-                hr = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
-                print(f"CoInitializeEx -> {hr & 0xFFFFFFFF:#x}", flush=True)
-                lib = ctypes.WinDLL(tsf_path)
-                print("tsf loaded", flush=True)
-                hr = lib.DllRegisterServer()
-                print(f"DllRegisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
-                if hr != 0:
-                    sys.exit(2)
-                hr = lib.DllUnregisterServer()
-                print(f"DllUnregisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
-                if hr != 0:
-                    sys.exit(3)
-                ok = kernel32.FreeLibrary(lib._handle)
-                print(f"tsf FreeLibrary -> {ok}", flush=True)
+            lib = ctypes.WinDLL(core_path)
+            print("core loaded", flush=True)
+            ok = kernel32.FreeLibrary(lib._handle)
+            print(f"core FreeLibrary -> {ok}", flush=True)
             print("done", flush=True)
             '@
             Set-Content -Path probe.py -Value $py -Encoding utf8
             $coreDll = Join-Path $dir 'UtakazeCore.dll'
-            foreach ($mode in @('L1', 'L2', 'L3')) {
-              $p = Start-Process python -ArgumentList "probe.py $mode `"$dll`" `"$coreDll`"" -PassThru -NoNewWindow
-              if (-not $p.WaitForExit(60000)) {
-                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-                Write-Host "ctypes probe $mode TIMED OUT"
-                throw "ctypes probe $mode timed out (60s)"
-              }
-              Write-Host "ctypes probe ${mode}: exit $($p.ExitCode)"
-              if ($p.ExitCode -ne 0) { throw "ctypes probe $mode failed" }
+            # L1（情報収集のみ）：Core をロードして FreeLibrary すると
+            # デタッチが返らない既知の事象。タイムアウトしても失敗にしない
+            $p = Start-Process python -ArgumentList "probe.py `"$coreDll`"" -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(30000)) {
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              Write-Host "L1: FreeLibrary(Core) timed out (known hazard, informational)"
+            } else {
+              Write-Host "L1: FreeLibrary(Core) exited with $($p.ExitCode)"
             }
-            if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after probe unregister" }
-            Write-Host "direct registration probe OK"
+            # 本番の登録経路：同梱ヘルパー UtakazeRegister.exe で登録→確認→解除
+            $helper = Join-Path $dir 'UtakazeRegister.exe'
+            $p = Start-Process $helper -ArgumentList "register `"$dll`"" -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(60000)) {
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              throw "helper register timed out (60s)"
+            }
+            Write-Host "helper register: exit $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "helper register failed" }
+            $clsidKey = 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}\InprocServer32'
+            $server = (Get-ItemProperty $clsidKey).'(default)'
+            Write-Host "helper-registered server: $server"
+            if ($server -ne $dll) { throw "CLSID server path unexpected: $server" }
+            if (-not (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}')) { throw "TIP registration missing (helper)" }
+            $p = Start-Process $helper -ArgumentList "unregister `"$dll`"" -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(60000)) {
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              throw "helper unregister timed out (60s)"
+            }
+            Write-Host "helper unregister: exit $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "helper unregister failed" }
+            if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after helper unregister" }
+            Write-Host "helper registration probe OK"
         - name: Smoke test (install, verify, uninstall)
           shell: pwsh
           run: |
@@ -348,7 +345,7 @@ jobs:
               throw "msi install failed: $code"
             }
             $folder = 'C:\Program Files\Utakaze'
-            foreach ($f in @('UtakazeTSF.dll', 'UtakazeCore.dll', 'UtakazeSettings.exe', 'Resources\dictionary.tsv', 'Resources\layouts\hana.json', 'Resources\code-tables\tcode.rule')) {
+            foreach ($f in @('UtakazeTSF.dll', 'UtakazeCore.dll', 'UtakazeSettings.exe', 'UtakazeRegister.exe', 'Resources\dictionary.tsv', 'Resources\layouts\hana.json', 'Resources\code-tables\tcode.rule')) {
               if (-not (Test-Path (Join-Path $folder $f))) { throw "installed file missing: $f" }
             }
             if (-not (Test-Path (Join-Path $folder 'swiftCore.dll'))) { throw "swift runtime missing" }
