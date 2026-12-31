@@ -25,6 +25,12 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+# Windows の標準出力（cp1252 等）は日本語を出せず print で落ちるため、
+# 標準出力・標準エラーを UTF-8 に切り替える（Python 3.7+）。
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
 BASE = Path.home() / "workspace/gifu"
 HERE = Path(__file__).parent
 GENERIC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "out/kaze230-generic.tsv"

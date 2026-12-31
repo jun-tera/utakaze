@@ -24,6 +24,12 @@ import sys
 import unicodedata
 from pathlib import Path
 
+# Windows の標準出力（cp1252 等）は日本語を出せず print で落ちるため、
+# 標準出力・標準エラーを UTF-8 に切り替える（Python 3.7+）。
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
 BASE = Path.home() / "workspace/gifu"
 SRC = BASE / "artifacts/arashi3a/SMS.TXT"
 OUT = Path(__file__).parent / "out/sms-generic.tsv"
