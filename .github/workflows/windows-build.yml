@@ -219,48 +219,91 @@ jobs:
             New-Item -ItemType Directory -Force $dir | Out-Null
             Copy-Item "$env:STAGE_DIR\*" $dir -Recurse
             $dll = Join-Path $dir 'UtakazeTSF.dll'
-            # ctypes で段階を分けて切り分ける：A=ロードのみ B=登録 C=解除。
-            # 各段階を別プロセス＋タイムアウトで実行し、どこで止まるかを見る
+            # 切り分けの要点（実測で判明したこと）：
+            # - ctypes は COM 未初期化のため、素の DllRegisterServer は
+            #   CO_E_NOTINITIALIZED (0x800401F0) で失敗する（regsvr32 は
+            #   CoInitializeEx してから呼ぶので、この経路では本物を測れない）
+            # - regsvr32 /s は通常プロセスでも MSI の deferred 文脈でも
+            #   60秒以上返ってこない
+            # そこで (1) TSF 登録 API を1呼び出しずつ叩く C++ プローブで
+            # どの呼び出しで止まるかを見て、(2) CoInitializeEx 済みの
+            # ctypes から DllRegisterServer を呼び HRESULT と登録結果を
+            # 検証する
+            $cpp = @'
+            #include <windows.h>
+            #include <msctf.h>
+            #include <cstdio>
+            static const CLSID CLSID_Utakaze = {0xEF9B63BC,0xF5D0,0x4A4D,{0x91,0xDC,0x0F,0x2D,0xEA,0x86,0xE8,0x8E}};
+            static const GUID GUID_Profile = {0x1553237B,0x2603,0x4790,{0xA1,0x1E,0x6C,0xF6,0x66,0x42,0x3B,0x3E}};
+            int main(int argc, char** argv) {
+              bool mta = argc > 1 && argv[1][0] == 'm';
+              HRESULT hr = CoInitializeEx(nullptr, mta ? COINIT_MULTITHREADED : COINIT_APARTMENTTHREADED);
+              printf("CoInitializeEx(%s) -> %08lx\n", mta ? "MTA" : "STA", (unsigned long)hr); fflush(stdout);
+              ITfInputProcessorProfiles* p = nullptr;
+              hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER, IID_ITfInputProcessorProfiles, (void**)&p);
+              printf("CoCreateInstance(Profiles) -> %08lx\n", (unsigned long)hr); fflush(stdout);
+              if (FAILED(hr)) return 1;
+              hr = p->Register(CLSID_Utakaze);
+              printf("Register -> %08lx\n", (unsigned long)hr); fflush(stdout);
+              const wchar_t* desc = L"\x8A69\x98A8";
+              hr = p->AddLanguageProfile(CLSID_Utakaze, 0x0411, GUID_Profile, desc, (ULONG)wcslen(desc), nullptr, 0, 0);
+              printf("AddLanguageProfile -> %08lx\n", (unsigned long)hr); fflush(stdout);
+              ITfCategoryMgr* c = nullptr;
+              hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfCategoryMgr, (void**)&c);
+              printf("CoCreateInstance(CategoryMgr) -> %08lx\n", (unsigned long)hr); fflush(stdout);
+              if (SUCCEEDED(hr)) {
+                hr = c->RegisterCategory(CLSID_Utakaze, GUID_TFCAT_TIP_KEYBOARD, CLSID_Utakaze);
+                printf("RegisterCategory -> %08lx\n", (unsigned long)hr); fflush(stdout);
+                c->Release();
+              }
+              hr = p->EnableLanguageProfile(CLSID_Utakaze, 0x0411, GUID_Profile, TRUE);
+              printf("EnableLanguageProfile -> %08lx\n", (unsigned long)hr); fflush(stdout);
+              p->Release();
+              printf("done\n"); fflush(stdout);
+              return 0;
+            }
+            '@
+            Set-Content -Path probe_tsf.cpp -Value $cpp -Encoding utf8
+            $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+            cmd /c "`"$vcvars`" >nul 2>&1 && cl /nologo /EHsc probe_tsf.cpp /link ole32.lib" | Write-Host
+            if (-not (Test-Path probe_tsf.exe)) { throw "probe_tsf.exe build failed" }
+            foreach ($mode in @('s', 'm')) {
+              $p = Start-Process .\probe_tsf.exe -ArgumentList $mode -PassThru -NoNewWindow
+              if (-not $p.WaitForExit(60000)) {
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+                Write-Host "TSF step probe (mode=$mode) TIMED OUT"
+              } else {
+                Write-Host "TSF step probe (mode=$mode): exit $($p.ExitCode)"
+              }
+            }
             $py = @'
             import ctypes, sys
-            stage = sys.argv[1]
-            path = sys.argv[2]
+            from ctypes import wintypes
+            path = sys.argv[1]
+            ole32 = ctypes.WinDLL("ole32")
+            hr = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
+            print(f"CoInitializeEx -> {hr & 0xFFFFFFFF:#x}", flush=True)
             lib = ctypes.WinDLL(path)
-            print(f"loaded ({stage})", flush=True)
-            if stage in ("B", "C"):
-                hr = lib.DllRegisterServer()
-                print(f"DllRegisterServer -> {hr:#x}", flush=True)
-            if stage == "C":
-                hr = lib.DllUnregisterServer()
-                print(f"DllUnregisterServer -> {hr:#x}", flush=True)
+            print("loaded", flush=True)
+            hr = lib.DllRegisterServer()
+            print(f"DllRegisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
+            if hr != 0:
+                sys.exit(2)
+            hr = lib.DllUnregisterServer()
+            print(f"DllUnregisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
+            if hr != 0:
+                sys.exit(3)
             print("done", flush=True)
             '@
             Set-Content -Path probe.py -Value $py -Encoding utf8
-            foreach ($stage in @('A', 'B', 'C')) {
-              $p = Start-Process python -ArgumentList "probe.py $stage `"$dll`"" -PassThru -NoNewWindow
-              if (-not $p.WaitForExit(60000)) {
-                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-                throw "probe stage $stage timed out (60s)"
-              }
-              Write-Host "probe stage ${stage}: exit $($p.ExitCode)"
-              if ($p.ExitCode -ne 0) { throw "probe stage $stage failed" }
-              if ($stage -eq 'B') {
-                Write-Host "=== registry after register: CLSID ==="
-                reg export "HKLM\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}" - 2>$null | Write-Host
-                Write-Host "=== registry after register: CTF\TIP ==="
-                reg export "HKLM\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}" - 2>$null | Write-Host
-                Write-Host "=== registry after register: CTF\Category (TIP-related) ==="
-                Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\CTF\Category' -Recurse -ErrorAction SilentlyContinue |
-                  Where-Object { $_.Name -match 'EF9B63BC' } | ForEach-Object { $_.Name } | Write-Host
-                Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}' -Recurse |
-                  ForEach-Object {
-                    Write-Host "KEY: $($_.Name)"
-                    $item = Get-ItemProperty $_.PSPath
-                    $item.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } |
-                      ForEach-Object { Write-Host "  $($_.Name) = $($_.Value)" }
-                  }
-              }
+            $p = Start-Process python -ArgumentList "probe.py `"$dll`"" -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(60000)) {
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              throw "ctypes register probe timed out (60s)"
             }
+            Write-Host "ctypes register probe: exit $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "ctypes register probe failed" }
             if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after probe unregister" }
             Write-Host "direct registration probe OK"
         - name: Smoke test (install, verify, uninstall)
