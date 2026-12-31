@@ -19,7 +19,7 @@
   版番号は暫定（配布の段取りが決まった時に見直す）。
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="詩風" Language="1041" Version="1.0.0"
+  <Product Id="*" Name="詩風" Language="1041" Codepage="932" Version="1.0.0"
            Manufacturer="juntera"
            UpgradeCode="{8B2D4F60-1A3C-4E5B-9D7F-2C6A8B0E4D5F}">
     <Package InstallerVersion="200" Compressed="yes" Platform="x64"
