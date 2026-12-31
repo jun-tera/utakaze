@@ -83,21 +83,25 @@
          deferred の exe 系カスタムアクションでは [CustomActionData] は
          コマンドラインへ置換されない（実測：空文字になった）ため、
          CustomActionData 経由の受け渡しは使わない。[INSTALLFOLDER] は
-         CostFinalize で確定するので、実行スクリプト生成時に解決される -->
-    <CustomAction Id="RegisterRollback" Directory="System64Folder"
-                  ExeCommand="regsvr32.exe /s /u &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
-                  Execute="rollback" Impersonate="no" Return="ignore" />
+         CostFinalize で確定するので、実行スクリプト生成時に解決される。
+         実行形態は immediate：deferred（インストーラサービスの文脈）で
+         regsvr32 を実行すると、登録処理が返ってこずインストールが
+         止まることを CI で実測した（同じ DLL を通常プロセスから
+         regsvr32／ctypes で登録すると即座に完了する）。immediate は
+         呼び出し側プロセスの文脈で実行される。代償として、登録が
+         失敗した場合にファイル配置のロールバックとは連動しない
+         （登録自体が失敗した場合は何も登録されていない）。実機での
+         挙動確認は第3段で合わせて行う -->
     <CustomAction Id="RegisterTSF" Directory="System64Folder"
                   ExeCommand="regsvr32.exe /s &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
-                  Execute="deferred" Impersonate="no" Return="check" />
+                  Impersonate="yes" Return="check" />
     <CustomAction Id="UnregisterTSF" Directory="System64Folder"
                   ExeCommand="regsvr32.exe /s /u &quot;[INSTALLFOLDER]UtakazeTSF.dll&quot;"
-                  Execute="deferred" Impersonate="no" Return="ignore" />
+                  Impersonate="yes" Return="ignore" />
 
     <InstallExecuteSequence>
-      <Custom Action="RegisterRollback" After="InstallFiles">NOT Installed</Custom>
-      <Custom Action="RegisterTSF" After="RegisterRollback">NOT Installed</Custom>
-      <Custom Action="UnregisterTSF" Before="RemoveFiles">REMOVE="ALL"</Custom>
+      <Custom Action="RegisterTSF" After="InstallFinalize">NOT Installed</Custom>
+      <Custom Action="UnregisterTSF" After="InstallInitialize">REMOVE="ALL"</Custom>
     </InstallExecuteSequence>
   </Product>
 

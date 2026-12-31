@@ -244,6 +244,22 @@ jobs:
               }
               Write-Host "probe stage ${stage}: exit $($p.ExitCode)"
               if ($p.ExitCode -ne 0) { throw "probe stage $stage failed" }
+              if ($stage -eq 'B') {
+                Write-Host "=== registry after register: CLSID ==="
+                reg export "HKLM\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}" - 2>$null | Write-Host
+                Write-Host "=== registry after register: CTF\TIP ==="
+                reg export "HKLM\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}" - 2>$null | Write-Host
+                Write-Host "=== registry after register: CTF\Category (TIP-related) ==="
+                Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\CTF\Category' -Recurse -ErrorAction SilentlyContinue |
+                  Where-Object { $_.Name -match 'EF9B63BC' } | ForEach-Object { $_.Name } | Write-Host
+                Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}' -Recurse |
+                  ForEach-Object {
+                    Write-Host "KEY: $($_.Name)"
+                    $item = Get-ItemProperty $_.PSPath
+                    $item.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } |
+                      ForEach-Object { Write-Host "  $($_.Name) = $($_.Value)" }
+                  }
+              }
             }
             if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after probe unregister" }
             Write-Host "direct registration probe OK"
