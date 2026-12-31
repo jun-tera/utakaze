@@ -44,6 +44,8 @@
       <Directory Id="ProgramMenuFolder">
         <Directory Id="APPMENUDIR" Name="詩風" />
       </Directory>
+      <!-- カスタムアクション（regsvr32）の作業フォルダとして参照する -->
+      <Directory Id="SystemFolder" />
     </Directory>
 
     <Feature Id="MainFeature" Title="詩風" Level="1">
