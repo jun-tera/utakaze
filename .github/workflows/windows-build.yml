@@ -284,6 +284,8 @@ jobs:
             tsf_path = sys.argv[2]
             core_path = sys.argv[3]
             kernel32 = ctypes.WinDLL("kernel32")
+            kernel32.FreeLibrary.argtypes = [wintypes.HMODULE]
+            kernel32.FreeLibrary.restype = wintypes.BOOL
             if mode == "L1":
                 lib = ctypes.WinDLL(core_path)
                 print("core loaded", flush=True)
