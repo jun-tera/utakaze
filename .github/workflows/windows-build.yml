@@ -63,8 +63,9 @@ jobs:
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
           $exports = & $dumpbin /exports core-dist\UtakazeCore.dll
-          $exports | Select-String "utakaze_" | ForEach-Object { $_.Line } | Write-Host
-          if ($exports -notmatch "utakaze_abi_version") { throw "utakaze_* exports missing from UtakazeCore.dll" }
+          $plain = @($exports | Select-String -Pattern "^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]+\s+utakaze_" )
+          $plain | ForEach-Object { $_.Line } | Write-Host
+          if ($plain.Count -lt 16) { throw "utakaze_* exports missing from UtakazeCore.dll (found $($plain.Count))" }
       - name: Build and run tests-capi against the real core
         shell: pwsh
         run: |
@@ -117,5 +118,5 @@ jobs:
             $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
             $deps = & $dumpbin /dependents $dll.FullName
             $deps | Write-Host
-            if ($deps -notmatch "UtakazeCore\.dll") { throw "UtakazeTSF.dll does not depend on UtakazeCore.dll" }
+            if (@($deps | Select-String -SimpleMatch "UtakazeCore.dll").Count -eq 0) { throw "UtakazeTSF.dll does not depend on UtakazeCore.dll" }
           }
