@@ -5,6 +5,10 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UtakazeTSF", "UtakazeTSF\UtakazeTSF.vcxproj", "{A43B6119-BCCE-4A10-9C92-9F63626BA062}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UtakazeSettings", "UtakazeSettings\UtakazeSettings.vcxproj", "{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SettingsStoreTest", "tests-settings-win\SettingsStoreTest.vcxproj", "{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -21,6 +25,18 @@ Global
 		{A43B6119-BCCE-4A10-9C92-9F63626BA062}.Release|x64.Build.0 = Release|x64
 		{A43B6119-BCCE-4A10-9C92-9F63626BA062}.Release|Win32.ActiveCfg = Release|Win32
 		{A43B6119-BCCE-4A10-9C92-9F63626BA062}.Release|Win32.Build.0 = Release|Win32
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Debug|x64.ActiveCfg = Debug|x64
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Debug|x64.Build.0 = Debug|x64
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Debug|Win32.ActiveCfg = Debug|x64
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Release|x64.ActiveCfg = Release|x64
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Release|x64.Build.0 = Release|x64
+		{7C1E9A52-3B6D-4E8F-A1C5-5D2B90F4E6A7}.Release|Win32.ActiveCfg = Release|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Debug|x64.ActiveCfg = Debug|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Debug|x64.Build.0 = Debug|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Debug|Win32.ActiveCfg = Debug|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|x64.ActiveCfg = Release|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|x64.Build.0 = Release|x64
+		{4D8F2B61-9C47-4A3E-B5D1-6E7A08C3F2B9}.Release|Win32.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

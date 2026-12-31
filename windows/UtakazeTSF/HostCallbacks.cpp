@@ -1,5 +1,10 @@
-/* HostCallbacks.cpp — host コールバックの実装 */
+/* HostCallbacks.cpp — host コールバックの実装
+ *
+ * 設定ストアの実体は shared/SettingsStore（設定画面プログラムと
+ * 共有する1実装）へ寄せ、ここは C の口の関数ポインタへ写すだけに
+ * する。資源の解決とキーボード種別の判別はこのファイルの領分 */
 #include "HostCallbacks.h"
+#include "../shared/SettingsStore.h"
 #include <shlobj.h>
 #include <vector>
 
@@ -36,106 +41,36 @@ int32_t WriteOut(const std::string& s, char* buf, size_t buf_size) {
     return (int32_t)s.size();
 }
 
-const wchar_t* kSettingsKey = L"Software\\Utakaze";
-
-HKEY OpenSettings(bool create) {
-    HKEY h = nullptr;
-    if (create) {
-        RegCreateKeyExW(HKEY_CURRENT_USER, kSettingsKey, 0, nullptr,
-                        0, KEY_READ | KEY_WRITE, nullptr, &h, nullptr);
-    } else {
-        RegOpenKeyExW(HKEY_CURRENT_USER, kSettingsKey, 0, KEY_READ, &h);
-    }
-    return h;
-}
-
-/* ---- 設定ストア（レジストリ） ---- */
+/* ---- 設定ストア（レジストリ。実体は shared/SettingsStore） ---- */
 
 int32_t SettingsGetString(void* ctx, const char* key, char* buf, size_t buf_size) {
     (void)ctx;
-    HKEY h = OpenSettings(false);
-    if (!h) return -1;
-    std::wstring wkey = Utf8ToWide(key);
-    DWORD type = 0;
-    DWORD bytes = 0;
-    LONG r = RegQueryValueExW(h, wkey.c_str(), nullptr, &type, nullptr, &bytes);
-    if (r != ERROR_SUCCESS || type != REG_SZ) {
-        RegCloseKey(h);
-        return -1;
-    }
-    std::vector<wchar_t> data(bytes / sizeof(wchar_t) + 1, L'\0');
-    r = RegQueryValueExW(h, wkey.c_str(), nullptr, &type,
-                         (BYTE*)data.data(), &bytes);
-    RegCloseKey(h);
-    if (r != ERROR_SUCCESS) return -1;
-    return WriteOut(WideToUtf8(data.data()), buf, buf_size);
+    return utakaze_settings::GetString(key, buf, buf_size);
 }
 
 bool SettingsGetBool(void* ctx, const char* key) {
     (void)ctx;
-    HKEY h = OpenSettings(false);
-    if (!h) return false;
-    std::wstring wkey = Utf8ToWide(key);
-    DWORD type = 0;
-    DWORD value = 0;
-    DWORD bytes = sizeof(value);
-    LONG r = RegQueryValueExW(h, wkey.c_str(), nullptr, &type,
-                               (BYTE*)&value, &bytes);
-    RegCloseKey(h);
-    if (r != ERROR_SUCCESS) return false;
-    if (type == REG_DWORD) return value != 0;
-    if (type == REG_SZ) {
-        wchar_t text[16] = {};
-        bytes = sizeof(text);
-        /* 型が違うので取り直す */
-        HKEY h2 = OpenSettings(false);
-        if (!h2) return false;
-        r = RegQueryValueExW(h2, wkey.c_str(), nullptr, &type,
-                             (BYTE*)text, &bytes);
-        RegCloseKey(h2);
-        if (r != ERROR_SUCCESS) return false;
-        return wcscmp(text, L"true") == 0 || wcscmp(text, L"1") == 0;
-    }
-    return false;
+    return utakaze_settings::GetBool(key);
 }
 
 bool SettingsHasValue(void* ctx, const char* key) {
     (void)ctx;
-    HKEY h = OpenSettings(false);
-    if (!h) return false;
-    std::wstring wkey = Utf8ToWide(key);
-    LONG r = RegQueryValueExW(h, wkey.c_str(), nullptr, nullptr, nullptr, nullptr);
-    RegCloseKey(h);
-    return r == ERROR_SUCCESS;
+    return utakaze_settings::HasValue(key);
 }
 
 void SettingsSetString(void* ctx, const char* key, const char* value) {
     (void)ctx;
-    HKEY h = OpenSettings(true);
-    if (!h) return;
-    std::wstring wkey = Utf8ToWide(key);
-    std::wstring wval = Utf8ToWide(value);
-    RegSetValueExW(h, wkey.c_str(), 0, REG_SZ, (const BYTE*)wval.c_str(),
-                   (DWORD)((wval.size() + 1) * sizeof(wchar_t)));
-    RegCloseKey(h);
+    utakaze_settings::SetString(key, value);
 }
 
 void SettingsSetBool(void* ctx, const char* key, bool value) {
     (void)ctx;
-    HKEY h = OpenSettings(true);
-    if (!h) return;
-    std::wstring wkey = Utf8ToWide(key);
-    DWORD v = value ? 1 : 0;
-    RegSetValueExW(h, wkey.c_str(), 0, REG_DWORD, (const BYTE*)&v, sizeof(v));
-    RegCloseKey(h);
+    utakaze_settings::SetBool(key, value);
 }
 
 void SettingsRemove(void* ctx, const char* key) {
     (void)ctx;
-    HKEY h = OpenSettings(true);
-    if (!h) return;
-    RegDeleteValueW(h, Utf8ToWide(key).c_str());
-    RegCloseKey(h);
+    utakaze_settings::Remove(key);
 }
 
 /* ---- リソースロケータ ---- */

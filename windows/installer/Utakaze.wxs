@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Utakaze.wxs — 詩風（Windows 版）の配布パッケージ（MSI、WiX v3）
+
+  内容物：
+  - UtakazeTSF.dll（TSF の殻、x64）
+  - UtakazeCore.dll（共通部）と Swift ランタイム DLL 群
+    （ランタイム分は CI のステージングで生成する StagedFiles.wxi）
+  - UtakazeSettings.exe（設定画面）
+  - Resources\（辞書・配列 JSON・コード表。生成 include 側）
+  登録は DllRegisterServer の呼び出し（regsvr32 相当）で入れ、
+  アンインストールでは DllUnregisterServer を呼んでから消す。
+
+  前提条件：64ビット版 Windows のみ（LaunchCondition の
+  VersionNT64）。32ビット版には入れられず、案内文にも
+  「64ビットアプリでだけ使える」旨を含めた（2026-12-31 の
+  本人決定、PORTING-DESIGN.md 第6節の判断事項5）。
+
+  版番号は暫定（配布の段取りが決まった時に見直す）。
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="詩風" Language="1041" Version="1.0.0"
+           Manufacturer="juntera"
+           UpgradeCode="{8B2D4F60-1A3C-4E5B-9D7F-2C6A8B0E4D5F}">
+    <Package InstallerVersion="200" Compressed="yes" Platform="x64"
+             InstallPrivileges="elevated" />
+    <MediaTemplate EmbedCab="yes" />
+    <MajorUpgrade DowngradeErrorMessage="より新しい詩風が既に入っています。" />
+
+    <!-- 64ビット版 Windows 専用 -->
+    <Condition Message="詩風は64ビット版 Windows 専用です。32ビット版 Windows にはインストールできません。なお、64ビット版 Windows でも、32ビットアプリの中では詩風は使えません。">
+      VersionNT64
+    </Condition>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Utakaze">
+          <Directory Id="RESOURCESDIR" Name="Resources">
+            <Directory Id="LAYOUTSDIR" Name="layouts" />
+            <Directory Id="CODETABLESDIR" Name="code-tables" />
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="APPMENUDIR" Name="詩風" />
+      </Directory>
+    </Directory>
+
+    <Feature Id="MainFeature" Title="詩風" Level="1">
+      <ComponentGroupRef Id="MainComponents" />
+      <ComponentGroupRef Id="StagedComponents" />
+      <ComponentRef Id="SettingsShortcut" />
+    </Feature>
+
+    <ComponentGroup Id="MainComponents" Directory="INSTALLFOLDER">
+      <Component Id="CmpTsfDll" Guid="{1D5A8C3E-7B42-4F6A-9E1D-3B5C7A9F0E2D}" Win64="yes">
+        <File Id="FilTsfDll" Name="UtakazeTSF.dll" Source="$(var.StageDir)\UtakazeTSF.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="CmpCoreDll" Guid="{2E6B9D4F-8C53-5A7B-AF2E-4C6D8B0A1F3E}" Win64="yes">
+        <File Id="FilCoreDll" Name="UtakazeCore.dll" Source="$(var.StageDir)\UtakazeCore.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="CmpSettingsExe" Guid="{3F7C0E5A-9D64-6B8C-B03F-5D7E9C1B2A4F}" Win64="yes">
+        <File Id="FilSettingsExe" Name="UtakazeSettings.exe" Source="$(var.StageDir)\UtakazeSettings.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="SettingsShortcut" Directory="APPMENUDIR"
+               Guid="{4A8D1F6B-0E75-7C9D-C14A-6E8F0D2C3B5A}" Win64="yes">
+      <Shortcut Id="ShortcutSettings" Name="詩風の設定"
+                Target="[INSTALLFOLDER]UtakazeSettings.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" Key="Software\Utakaze" Name="shortcutInstalled"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- TSF の登録／解除（DllRegisterServer の呼び出し）。
+         deferred のカスタムアクションからはプロパティを直接
+         読めないため、パスの受け渡しは CustomActionData 経由 -->
+    <CustomAction Id="SetRegisterData" Property="RegisterTSF"
+                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
+    <CustomAction Id="SetRollbackData" Property="RegisterRollback"
+                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
+    <CustomAction Id="SetUnregisterData" Property="UnregisterTSF"
+                  Value="[INSTALLFOLDER]UtakazeTSF.dll" />
+    <CustomAction Id="RegisterRollback" Directory="SystemFolder"
+                  ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
+                  Execute="rollback" Impersonate="no" Return="ignore" />
+    <CustomAction Id="RegisterTSF" Directory="SystemFolder"
+                  ExeCommand="regsvr32.exe /s &quot;[CustomActionData]&quot;"
+                  Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="UnregisterTSF" Directory="SystemFolder"
+                  ExeCommand="regsvr32.exe /s /u &quot;[CustomActionData]&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SetRegisterData" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="SetRollbackData" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="RegisterRollback" After="SetRollbackData">NOT Installed</Custom>
+      <Custom Action="RegisterTSF" After="RegisterRollback">NOT Installed</Custom>
+      <Custom Action="SetUnregisterData" After="InstallInitialize">REMOVE="ALL"</Custom>
+      <Custom Action="UnregisterTSF" Before="RemoveFiles">REMOVE="ALL"</Custom>
+    </InstallExecuteSequence>
+  </Product>
+
+  <!-- CI のステージングで生成するファイル群（Swift ランタイムと
+       Resources 配下）。Generate-StagedFiles.ps1 が作る -->
+  <?include StagedFiles.wxi ?>
+</Wix>

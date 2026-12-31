@@ -4,9 +4,12 @@ name: windows-build
 # - core ジョブ：共通部 UtakazeCore を swift.org 公式ツールチェーンで
 #   ビルドし（x64 のみ）、C の口の駆動テスト tests-capi を本物の
 #   共通部で実行する。成果物（UtakazeCore.dll／.lib）を artifact にする
-# - build ジョブ：TSF の殻を MSVC でビルドする（x64 のみ）。artifact
-#   の本物の共通部をリンクし（/p:UtakazeCoreLibDir）、依存関係に
-#   UtakazeCore.dll が入ることを確認する
+# - build ジョブ：TSF の殻・設定画面・設定ストア検証を MSVC で
+#   ビルドする（x64 のみ）。本物の共通部をリンクし（/p:UtakazeCoreLibDir）、
+#   依存関係に UtakazeCore.dll が入ることを確認する。設定ストアの
+#   相互検証（SettingsStoreTest）もここで実行する
+# - package ジョブ：配布パッケージ（MSI、WiX v3）を作り、ランナー
+#   上でインストール→登録確認→アンインストール→解除確認まで行う
 # 32ビット（Win32）は作らない。Swift の Windows ツールチェーンに
 # 32ビット x86 向けが存在しないためで、2026-12-31 に本人が
 # 「64ビットのみ提供」と決定した（PORTING-DESIGN.md 第6節の
@@ -112,3 +115,124 @@ jobs:
           $deps = & $dumpbin /dependents $dll.FullName
           $deps | Write-Host
           if (@($deps | Select-String -SimpleMatch "UtakazeCore.dll").Count -eq 0) { throw "UtakazeTSF.dll does not depend on UtakazeCore.dll" }
+      - name: Run settings-store cross-check test
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter SettingsStoreTest.exe windows | Select-Object -First 1
+          if (-not $exe) { throw "SettingsStoreTest.exe not found" }
+          Write-Host "running: $($exe.FullName)"
+          & $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw "settings-store test failed" }
+      - name: Upload shell artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: utakaze-shell-x64
+          path: |
+            windows/UtakazeTSF/x64/Release/UtakazeTSF.dll
+            windows/UtakazeSettings/x64/Release/UtakazeSettings.exe
+          if-no-files-found: error
+  package:
+      needs: [core, build]
+      runs-on: windows-latest
+      steps:
+        - uses: actions/checkout@v4
+        - name: Setup Swift (for the runtime DLLs)
+          uses: compnerd/gha-setup-swift@main
+          with:
+            swift-version: swift-6.4.3-release
+            swift-build: 6.4.3-RELEASE
+        - name: Download core artifact
+          uses: actions/download-artifact@v4
+          with:
+            name: utakaze-core-x64
+            path: core-dist
+        - name: Download shell artifact
+          uses: actions/download-artifact@v4
+          with:
+            name: utakaze-shell-x64
+            path: shell-dist
+        - name: Stage package contents
+          shell: pwsh
+          run: |
+            $stage = Join-Path $env:RUNNER_TEMP 'utakaze-stage'
+            New-Item -ItemType Directory -Force $stage | Out-Null
+            Copy-Item shell-dist\UtakazeTSF.dll, shell-dist\UtakazeSettings.exe $stage
+            Copy-Item core-dist\UtakazeCore.dll $stage
+            robocopy GifuInputMethod\Resources "$stage\Resources" /E /XD en.lproj ja.lproj __pycache__ /XF mkicon.py main.tiff utakaze.icns /NFL /NDL /NJH /NJS
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+            $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+            $swiftExe = (Get-Command swift).Source
+            $searchDirs = @((Split-Path $swiftExe), 'C:\Program Files\Swift')
+            function Get-DllNames([string]$path) {
+              $out = & $dumpbin /dependents $path
+              $names = @()
+              foreach ($line in $out) {
+                if ($line -match '^\s+([A-Za-z0-9._-]+\.dll)\s*$') { $names += $Matches[1] }
+              }
+              return $names
+            }
+            $queue = [System.Collections.Generic.List[string]]@("$stage\UtakazeCore.dll", "$stage\UtakazeTSF.dll")
+            $seen = @{}
+            while ($queue.Count -gt 0) {
+              $current = $queue[0]
+              $queue.RemoveAt(0)
+              foreach ($name in (Get-DllNames $current)) {
+                if ($seen.ContainsKey($name)) { continue }
+                $seen[$name] = $true
+                if (Test-Path (Join-Path $env:WINDIR "System32\$name")) { continue }
+                if (Test-Path (Join-Path $stage $name)) { continue }
+                $found = $null
+                foreach ($dir in $searchDirs) {
+                  $hit = Get-ChildItem -Path $dir -Recurse -Filter $name -File -ErrorAction SilentlyContinue | Select-Object -First 1
+                  if ($hit) { $found = $hit.FullName; break }
+                }
+                if (-not $found) { throw "runtime DLL not found: $name" }
+                Copy-Item $found $stage
+                Write-Host "runtime: $name"
+                $queue.Add((Join-Path $stage $name))
+              }
+            }
+            Get-ChildItem $stage | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+            "STAGE_DIR=$stage" | Out-File -FilePath $env:GITHUB_ENV -Append
+        - name: Build MSI (WiX v3)
+          shell: pwsh
+          run: |
+            $wixBin = (Get-ChildItem 'C:\Program Files (x86)\WiX Toolset v*\bin' -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+            if (-not $wixBin) { throw "WiX Toolset not found on this runner" }
+            & windows\installer\Generate-StagedFiles.ps1 -StageDir $env:STAGE_DIR -OutFile windows\installer\StagedFiles.wxi
+            $obj = Join-Path $env:RUNNER_TEMP 'wixobj'
+            New-Item -ItemType Directory -Force $obj | Out-Null
+            & "$wixBin\candle.exe" -nologo -arch x64 "-dStageDir=$env:STAGE_DIR" -out "$obj\" windows\installer\Utakaze.wxs
+            if ($LASTEXITCODE -ne 0) { throw "candle failed" }
+            & "$wixBin\light.exe" -nologo -out Utakaze-win-x64.msi "$obj\Utakaze.wixobj"
+            if ($LASTEXITCODE -ne 0) { throw "light failed" }
+            Get-Item Utakaze-win-x64.msi | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+        - name: Smoke test (install, verify, uninstall)
+          shell: pwsh
+          run: |
+            $msi = (Resolve-Path Utakaze-win-x64.msi).Path
+            $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart /l*v install.log" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 80 | Write-Host; throw "msi install failed: $($p.ExitCode)" }
+            $folder = 'C:\Program Files\Utakaze'
+            foreach ($f in @('UtakazeTSF.dll', 'UtakazeCore.dll', 'UtakazeSettings.exe', 'Resources\dictionary.tsv', 'Resources\layouts\hana.json', 'Resources\code-tables\tcode.rule')) {
+              if (-not (Test-Path (Join-Path $folder $f))) { throw "installed file missing: $f" }
+            }
+            if (-not (Test-Path (Join-Path $folder 'swiftCore.dll'))) { throw "swift runtime missing" }
+            $clsidKey = 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}\InprocServer32'
+            $server = (Get-ItemProperty $clsidKey).'(default)'
+            if ($server -ne "$folder\UtakazeTSF.dll") { throw "CLSID registration unexpected: $server" }
+            if (-not (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}')) { throw "TIP registration missing" }
+            Write-Host "install + registration OK"
+            $p = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart /l*v uninstall.log" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content uninstall.log -Tail 80 | Write-Host; throw "msi uninstall failed: $($p.ExitCode)" }
+            if (Test-Path $folder) { throw "install folder remains after uninstall" }
+            if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after uninstall" }
+            if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "TIP registration remains after uninstall" }
+            Write-Host "uninstall + unregistration OK"
+        - name: Upload MSI
+          uses: actions/upload-artifact@v4
+          with:
+            name: utakaze-msi-x64
+            path: Utakaze-win-x64.msi
+            if-no-files-found: error

@@ -36,3 +36,10 @@ MappedKey MapWindowsKey(WPARAM wParam, LPARAM lParam);
 /* 論理位置→仮想キーコード（postKeyEvent の SendInput 用）。
    対応が無い位置は 0 を返す */
 WORD VkFromPositionCode(const std::string& code);
+
+/* キー文字（UTF-8。面の keyOrder の1文字分）→論理位置。
+   面のセルをマウスで選んだ時に、物理キーと同じ形の入力を合成する
+   ために使う（tests-capi の pos_for_char と同じ対応）。
+   写せない文字は空文字列を返す（呼び出し側は文字そのものを
+   位置として渡す予備に倒す） */
+std::string PositionCodeForKeyChar(const std::string& utf8Key);

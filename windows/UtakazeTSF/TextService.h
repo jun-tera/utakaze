@@ -5,9 +5,9 @@
  * 検知）、ITfCompositionSink（コンポジションの終了通知）を実装し、
  * 共通部（C の口）との間でキーと指示と未確定文字列をやり取りする。
  *
- * 面（仮想鍵盤）の表示はこの版ではまだ持たない。面の読み取り口
- * （utakaze_get_face 等）は共通部側に用意済みで、殻の表示は
- * 次の段の作業（ime/README.md スタック36 の残る論点）。
+ * 面（仮想鍵盤）の表示は FaceWindow が担い、表示内容は C の口の
+ * 面の読み取り（utakaze_get_face 等）から SyncFace が組み立てる。
+ * 表示の振り分け（panelGate）は口の橋側で適用済み。
  */
 #pragma once
 
@@ -16,11 +16,13 @@
 #include <string>
 #include <vector>
 #include "utakaze_core.h"
+#include "FaceWindow.h"
 
 class TextService : public ITfTextInputProcessor,
                     public ITfKeyEventSink,
                     public ITfThreadMgrEventSink,
-                    public ITfCompositionSink {
+                    public ITfCompositionSink,
+                    public FaceWindow::Delegate {
 public:
     TextService();
     ~TextService();
@@ -68,6 +70,10 @@ public:
                      const std::vector<InstructionForApply>& instructions,
                      const std::wstring& marked, bool hasMarked);
 
+    /* FaceWindow::Delegate（面のマウス操作） */
+    void OnFaceCellClicked(const std::string& keyUtf8) override;
+    void OnFaceCloseClicked() override;
+
 private:
     HRESULT InitKeyEventSink();
     HRESULT InitThreadMgrEventSink();
@@ -80,10 +86,26 @@ private:
     /* キー1つ分：共通部へ渡し、指示と未確定を文脈へ反映する */
     HRESULT HandleKey(ITfContext* pContext, WPARAM wParam, LPARAM lParam,
                       bool* consumed);
+    /* キーの適用本体（物理キーと面クリックの合成キーで共用）。
+       指示の適用まで行い、最後に面の表示を同期する */
+    HRESULT DispatchKey(ITfContext* pContext, const utakaze_key_t& key,
+                        bool* consumed);
+    /* 指示列（key_down／panel_close_requested の戻り）の適用。
+       編集セッションが取れなかったら false（呼び出し側はキーの
+       消費を取り消して素通しにする） */
+    bool ApplyInstructions(ITfContext* pContext,
+                           const utakaze_instruction_t* insts, int32_t total);
     /* コンポジションへ文字列を入れる／作る／畳む */
     HRESULT SetCompositionText(ITfContext* pContext, TfEditCookie ec,
                                const std::wstring& text);
     HRESULT EndComposition(ITfContext* pContext, TfEditCookie ec);
+
+    /* 面の表示同期：口から面を読み、あれば出し、無ければ隠す。
+       表示位置のアンカー（キャレット矩形）は表示中は凍結する
+       （macOS の panelAnchorRect の作法） */
+    void SyncFace(ITfContext* pContext);
+    bool ReadFace(int which, FaceData* out);
+    bool GetCaretRect(ITfContext* pContext, RECT* out);
 
     long refCount_ = 1;
     ITfThreadMgr* threadMgr_ = nullptr;
@@ -98,6 +120,11 @@ private:
     ITfContext* lastContext_ = nullptr;
     /* 直近にコンポジションへ入れた未確定（同期の差分判定用） */
     std::wstring lastMarked_;
+
+    FaceWindow faceWindow_;
+    ITfContext* faceContext_ = nullptr;
+    RECT faceAnchor_{};
+    bool faceAnchorValid_ = false;
 };
 
 /* DLL のモジュールハンドル（dllmain.cpp が持つ） */

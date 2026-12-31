@@ -226,3 +226,43 @@ WORD VkFromPositionCode(const std::string& code) {
     if (code == "Tab") return VK_TAB;
     return 0;
 }
+
+std::string PositionCodeForKeyChar(const std::string& utf8Key) {
+    /* 先頭の1コードポイントだけを見る（面のキーは原則1文字）。
+       対応は tests-capi の pos_for_char と同じで、括弧・引用符・
+       バックスラッシュ等を足してある */
+    if (utf8Key.empty()) return "";
+    unsigned char c = (unsigned char)utf8Key[0];
+    if (c >= 0x80) return "";  /* 非 ASCII は写せない */
+    if (c >= 'a' && c <= 'z') {
+        std::string s = "Key";
+        s += (char)('A' + (c - 'a'));
+        return s;
+    }
+    if (c >= 'A' && c <= 'Z') {
+        std::string s = "Key";
+        s += (char)c;
+        return s;
+    }
+    if (c >= '0' && c <= '9') {
+        std::string s = "Digit";
+        s += (char)c;
+        return s;
+    }
+    switch (c) {
+    case ' ': return "Space";
+    case ';': return "Semicolon";
+    case ':': return "Semicolon";
+    case ',': return "Comma";
+    case '.': return "Period";
+    case '/': return "Slash";
+    case '-': return "Minus";
+    case '[': return "BracketLeft";
+    case ']': return "BracketRight";
+    case '\\': return "Backslash";
+    case '\'': return "Quote";
+    case '`': return "Backquote";
+    case '=': return "Equal";
+    default: return "";
+    }
+}

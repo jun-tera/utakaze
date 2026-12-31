@@ -9,7 +9,8 @@
 ## 構成
 
 * `UtakazeTSF.sln`／`UtakazeTSF/UtakazeTSF.vcxproj` — VS2022（v143）の
-  DLL プロジェクト。Release／Debug × x64／Win32
+  DLL プロジェクト。Release／Debug × x64（Win32 構成はファイルに
+  残置するが、2026-12-31 の決定で廃止・保守対象外。下記参照）
 * `UtakazeTSF/dllmain.cpp` — DllMain、クラスファクトリ、登録
   （CLSID・言語プロファイル・キーボードカテゴリ）
 * `UtakazeTSF/TextService.*` — ITfTextInputProcessor／
@@ -22,7 +23,7 @@
   HKCU\Software\Utakaze、資源は DLL と同じフォルダの Resources と
   %APPDATA%\Utakaze
 * `UtakazeTSF/UtakazeCoreStub.c` — リンク確認専用のスタブ。
-  本物の共通部をリンクしない構成（殻だけの確認、Win32）でのみ使う
+  本物の共通部をリンクしない構成（殻だけの確認）でのみ使う
 * `../UtakazeCore/` — 共通部（Swift パッケージ）。Windows では
   product を dynamic に固定し、UtakazeCore.dll として組む
 * `tests-capi/`（このフォルダ配下ではなく `../tests-capi/`）— C の口の
@@ -36,11 +37,15 @@
 * CI（.github/workflows/windows-build.yml）では、x64 構成がこの方式で
   本物をリンクする。あわせて共通部単体の `swift build` と
   tests-capi の実行も x64 で行う
-* **Win32（x86）には本物を組み込めない**：Swift の Windows
-  ツールチェーンは x86_64 と arm64 のみで、32ビット x86 向けが無い
-  （swift.org の公式配布で確認）。Win32 構成は当面スタブのまま
-  殻だけをビルド確認する。32ビット版アプリへの対応方式は
-  PORTING-DESIGN.md 第6節の判断事項 5 を参照
+* **32ビット（Win32）は廃止（2026-12-31 本人決定）**：Swift の
+  Windows ツールチェーンは x86_64 と arm64 のみで、32ビット x86
+  向けが無い（swift.org の公式配布で確認）ため、Win32 版 DLL へは
+  本物の共通部を組み込めない。対応方式は PORTING-DESIGN.md 第6節
+  の判断事項5で「選択肢 (a) 64ビットのみ提供」と決定した。
+  詩風・窓は64ビット版のみを配布し、64ビット版 Windows 上の
+  32ビットアプリでは使えない。vcxproj の Win32 構成はファイルに
+  残置するが保守対象外とし、CI（windows-build.yml）のジョブからも
+  外した。ファイルの削除はしない
 
 ## 固定した識別子
 
@@ -63,7 +68,7 @@
 * **本物の共通部の組み込み**：x64 は CI で本物リンクまで完了
   （スタック37）。残るのは Swift ランタイム DLL 群の同梱・配置の
   決め（配布形態）と、実機での読み込み確認（第3段）。Win32 は
-  上記のとおり Swift の対象外で組み込めない
+  上記のとおり 2026-12-31 の決定で廃止した
 * **実機での登録・有効化・打鍵の確認**（第3段。本人の指示で後回し）
 * **面（仮想鍵盤）の表示**：読み取り口は共通部側に用意済みだが、
   殻のウィンドウはまだ無い。macOS の FaceWindow に相当する表示を

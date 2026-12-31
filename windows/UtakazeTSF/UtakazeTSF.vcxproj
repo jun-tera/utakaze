@@ -18,6 +18,11 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <!-- 32ビット（Win32）構成は 2026-12-31 の本人決定（PORTING-DESIGN.md
+       第6節の判断事項5：64ビットのみ提供）で廃止。Swift の Windows
+       ツールチェーンに32ビット x86 向けが無く、本物の共通部を
+       組み込めないため。構成はファイルに残置するが保守対象外で、
+       CI（windows-build.yml）からも外してある。削除はしない -->
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -97,8 +102,10 @@
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="TextService.cpp" />
+    <ClCompile Include="FaceWindow.cpp" />
     <ClCompile Include="KeyMap.cpp" />
     <ClCompile Include="HostCallbacks.cpp" />
+    <ClCompile Include="..\shared\SettingsStore.cpp" />
     <!-- リンク確認専用スタブ。UtakazeCoreLibDir が渡された時は
          本物の共通部をリンクするので外れる
          （UtakazeCoreStub.c の冒頭コメント参照） -->
@@ -106,8 +113,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TextService.h" />
+    <ClInclude Include="FaceWindow.h" />
     <ClInclude Include="KeyMap.h" />
     <ClInclude Include="HostCallbacks.h" />
+    <ClInclude Include="..\shared\SettingsStore.h" />
     <ClInclude Include="include\utakaze_core.h" />
   </ItemGroup>
   <ItemGroup>
