@@ -29,7 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        # macOS は macos-26 に固定する（macos-ci.yml と同じランナー）。
+        # 当初 macos-latest にしていたが、2026-12-31 の初回〜再実行で
+        # macos-latest のジョブだけ2回続けてランナーが割り当たらず
+        # （ステップ未開始のままジョブのタイムアウトで cancelled）、
+        # 同時刻に macos-26 のジョブは正常に走ったため切り替えた
+        os: [windows-latest, ubuntu-latest, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -106,7 +111,7 @@ jobs:
           (cd "$base" && find . -type f | sort) > /tmp/base.list
           echo "== ubuntu の出力ファイル =="
           cat /tmp/base.list
-          for other in artifacts/converter-out-windows-latest artifacts/converter-out-macos-latest; do
+          for other in artifacts/converter-out-windows-latest artifacts/converter-out-macos-26; do
             echo "== 突き合わせ: $base vs $other =="
             (cd "$other" && find . -type f | sort) > /tmp/other.list
             diff /tmp/base.list /tmp/other.list
