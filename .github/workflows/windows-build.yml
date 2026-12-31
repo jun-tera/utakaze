@@ -280,30 +280,50 @@ jobs:
             $py = @'
             import ctypes, sys
             from ctypes import wintypes
-            path = sys.argv[1]
-            ole32 = ctypes.WinDLL("ole32")
-            hr = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
-            print(f"CoInitializeEx -> {hr & 0xFFFFFFFF:#x}", flush=True)
-            lib = ctypes.WinDLL(path)
-            print("loaded", flush=True)
-            hr = lib.DllRegisterServer()
-            print(f"DllRegisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
-            if hr != 0:
-                sys.exit(2)
-            hr = lib.DllUnregisterServer()
-            print(f"DllUnregisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
-            if hr != 0:
-                sys.exit(3)
+            mode = sys.argv[1]
+            tsf_path = sys.argv[2]
+            core_path = sys.argv[3]
+            kernel32 = ctypes.WinDLL("kernel32")
+            if mode == "L1":
+                lib = ctypes.WinDLL(core_path)
+                print("core loaded", flush=True)
+                ok = kernel32.FreeLibrary(lib._handle)
+                print(f"core FreeLibrary -> {ok}", flush=True)
+            elif mode == "L2":
+                lib = ctypes.WinDLL(tsf_path)
+                print("tsf loaded", flush=True)
+                ok = kernel32.FreeLibrary(lib._handle)
+                print(f"tsf FreeLibrary -> {ok}", flush=True)
+            elif mode == "L3":
+                ole32 = ctypes.WinDLL("ole32")
+                hr = ole32.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
+                print(f"CoInitializeEx -> {hr & 0xFFFFFFFF:#x}", flush=True)
+                lib = ctypes.WinDLL(tsf_path)
+                print("tsf loaded", flush=True)
+                hr = lib.DllRegisterServer()
+                print(f"DllRegisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
+                if hr != 0:
+                    sys.exit(2)
+                hr = lib.DllUnregisterServer()
+                print(f"DllUnregisterServer -> {hr & 0xFFFFFFFF:#x}", flush=True)
+                if hr != 0:
+                    sys.exit(3)
+                ok = kernel32.FreeLibrary(lib._handle)
+                print(f"tsf FreeLibrary -> {ok}", flush=True)
             print("done", flush=True)
             '@
             Set-Content -Path probe.py -Value $py -Encoding utf8
-            $p = Start-Process python -ArgumentList "probe.py `"$dll`"" -PassThru -NoNewWindow
-            if (-not $p.WaitForExit(60000)) {
-              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-              throw "ctypes register probe timed out (60s)"
+            $coreDll = Join-Path $dir 'UtakazeCore.dll'
+            foreach ($mode in @('L1', 'L2', 'L3')) {
+              $p = Start-Process python -ArgumentList "probe.py $mode `"$dll`" `"$coreDll`"" -PassThru -NoNewWindow
+              if (-not $p.WaitForExit(60000)) {
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+                Write-Host "ctypes probe $mode TIMED OUT"
+                throw "ctypes probe $mode timed out (60s)"
+              }
+              Write-Host "ctypes probe ${mode}: exit $($p.ExitCode)"
+              if ($p.ExitCode -ne 0) { throw "ctypes probe $mode failed" }
             }
-            Write-Host "ctypes register probe: exit $($p.ExitCode)"
-            if ($p.ExitCode -ne 0) { throw "ctypes register probe failed" }
             if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after probe unregister" }
             Write-Host "direct registration probe OK"
         - name: Smoke test (install, verify, uninstall)
