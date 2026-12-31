@@ -20,6 +20,7 @@
 // MTA では AddLanguageProfile が失敗する（実測 0x800706F4）。
 
 #include <windows.h>
+#include <objbase.h>
 #include <cwchar>
 
 namespace {
