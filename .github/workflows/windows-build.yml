@@ -38,7 +38,7 @@ jobs:
       - name: Setup Swift (swift.org official toolchain)
         uses: compnerd/gha-setup-swift@main
         with:
-          swift-version: swift-6.4-release
+          swift-version: swift-6.4.3-release
           swift-build: 6.4.3-RELEASE
       - run: swift --version
       - name: Build UtakazeCore (release)
