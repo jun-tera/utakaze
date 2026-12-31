@@ -4,11 +4,13 @@ name: windows-build
 # - core ジョブ：共通部 UtakazeCore を swift.org 公式ツールチェーンで
 #   ビルドし（x64 のみ）、C の口の駆動テスト tests-capi を本物の
 #   共通部で実行する。成果物（UtakazeCore.dll／.lib）を artifact にする
-# - build ジョブ：TSF の殻を MSVC でビルドする。x64 は artifact の
-#   本物の共通部をリンクし（/p:UtakazeCoreLibDir）、依存関係に
-#   UtakazeCore.dll が入ることを確認する。Win32 は Swift の
-#   ツールチェーンに対象が無い（x86_64／arm64 のみ）ため本物を
-#   組み込めず、スタブのまま殻だけを確認する
+# - build ジョブ：TSF の殻を MSVC でビルドする（x64 のみ）。artifact
+#   の本物の共通部をリンクし（/p:UtakazeCoreLibDir）、依存関係に
+#   UtakazeCore.dll が入ることを確認する
+# 32ビット（Win32）は作らない。Swift の Windows ツールチェーンに
+# 32ビット x86 向けが存在しないためで、2026-12-31 に本人が
+# 「64ビットのみ提供」と決定した（PORTING-DESIGN.md 第6節の
+# 判断事項5、ime/README.md スタック38）。
 # 実機での読み込み・打鍵確認は対象外（移植の第3段で扱う）。
 # 殻と共通部の写しは windows/ に置く（開発側の正本は ime/windows/ と
 # ime/UtakazeCore/）。
@@ -85,27 +87,19 @@ jobs:
   build:
     needs: core
     runs-on: windows-latest
-    strategy:
-      matrix:
-        platform: [x64, Win32]
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
-      - name: Download real core (x64 only)
-        if: matrix.platform == 'x64'
+      - name: Download real core (x64)
         uses: actions/download-artifact@v4
         with:
           name: utakaze-core-x64
           path: core-dist
-      - name: Build (Release, ${{ matrix.platform }})
+      - name: Build (Release, x64)
         shell: pwsh
         run: |
-          if ('${{ matrix.platform }}' -eq 'x64') {
-            $libDir = (Resolve-Path core-dist).Path
-            msbuild windows\UtakazeTSF.sln /p:Configuration=Release /p:Platform=x64 /p:UtakazeCoreLibDir="$libDir" /m /nologo /verbosity:minimal
-          } else {
-            msbuild windows\UtakazeTSF.sln /p:Configuration=Release /p:Platform=Win32 /m /nologo /verbosity:minimal
-          }
+          $libDir = (Resolve-Path core-dist).Path
+          msbuild windows\UtakazeTSF.sln /p:Configuration=Release /p:Platform=x64 /p:UtakazeCoreLibDir="$libDir" /m /nologo /verbosity:minimal
           if ($LASTEXITCODE -ne 0) { throw "msbuild failed" }
       - name: Check outputs
         shell: pwsh
@@ -113,10 +107,8 @@ jobs:
           $dll = Get-ChildItem -Recurse -Filter UtakazeTSF.dll windows | Select-Object -First 1
           if (-not $dll) { throw "UtakazeTSF.dll not found" }
           Write-Host "built: $($dll.FullName) ($($dll.Length) bytes)"
-          if ('${{ matrix.platform }}' -eq 'x64') {
-            $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-            $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
-            $deps = & $dumpbin /dependents $dll.FullName
-            $deps | Write-Host
-            if (@($deps | Select-String -SimpleMatch "UtakazeCore.dll").Count -eq 0) { throw "UtakazeTSF.dll does not depend on UtakazeCore.dll" }
-          }
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+          $deps = & $dumpbin /dependents $dll.FullName
+          $deps | Write-Host
+          if (@($deps | Select-String -SimpleMatch "UtakazeCore.dll").Count -eq 0) { throw "UtakazeTSF.dll does not depend on UtakazeCore.dll" }
