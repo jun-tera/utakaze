@@ -1,0 +1,36 @@
+name: windows-build
+
+# 詩風・窓の殻（TSF）が MSVC でビルドできることの確認。
+# 殻の写しは windows/ に置く（開発側の正本は ime/windows/）。
+# 共通部（Swift）はまだ組み込まず、リンクは
+# windows/UtakazeTSF/UtakazeCoreStub.c のスタブで通す。
+# 実機での読み込み・打鍵確認は対象外（移植の第3段で扱う）。
+
+on:
+  push:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        platform: [x64, Win32]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build (Release, ${{ matrix.platform }})
+        run: msbuild windows\UtakazeTSF.sln /p:Configuration=Release /p:Platform=${{ matrix.platform }} /m /nologo /verbosity:minimal
+      - name: Check exports
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Recurse -Filter UtakazeTSF.dll windows | Select-Object -First 1
+          if (-not $dll) { throw "UtakazeTSF.dll not found" }
+          Write-Host "built: $($dll.FullName) ($($dll.Length) bytes)"
