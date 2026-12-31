@@ -180,6 +180,9 @@ jobs:
               foreach ($name in (Get-DllNames $current)) {
                 if ($seen.ContainsKey($name)) { continue }
                 $seen[$name] = $true
+                # API セット DLL（api-ms-/ext-ms-）は実ファイルではなく
+                # OS のローダが解決する契約名なので同梱対象にしない
+                if ($name -like 'api-ms-*' -or $name -like 'ext-ms-*') { continue }
                 if (Test-Path (Join-Path $env:WINDIR "System32\$name")) { continue }
                 if (Test-Path (Join-Path $stage $name)) { continue }
                 $found = $null
