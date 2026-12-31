@@ -95,8 +95,14 @@ jobs:
       # ・失敗時に終了コードを返さないスイート（tests-model）があるため、
       #   終了コード（pipefail）と出力中の FAIL の grep の両方で落とす
       # ・コンパイル材料は各 tests-*/main.swift の頭書きのレシピどおり
+      # ・各ステップに if: !cancelled() を付け、前のスイートが落ちても
+      #   残りのスイートが必ず全部走るようにする
+      # ・tests-mamakaze だけは例外で、FAIL のテスト名一覧が既知リスト
+      #   （.github/known-failures-mamakaze.txt）と完全一致するかで判定する
+      #   （本人の my.rule 前提のケースが空の my.rule では落ちるため）
 
       - name: tests-shirabe（調エンジン）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           swiftc -o "$RUNNER_TEMP/tests-shirabe" \
@@ -112,6 +118,7 @@ jobs:
           fi
 
       - name: tests-filter（部品絞り込み）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           swiftc -o "$RUNNER_TEMP/tests-filter" \
@@ -124,6 +131,7 @@ jobs:
           fi
 
       - name: tests-model（純風／儘風モデル）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           swiftc -o "$RUNNER_TEMP/tests-model" \
@@ -150,6 +158,7 @@ jobs:
           fi
 
       - name: tests-mamakaze（儘風モデル中核）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           # AZIK のケースは /tmp/azik.rule を参照する（Studio での実行と同じ作法）
@@ -164,13 +173,31 @@ jobs:
             GifuInputMethod/CodeTable.swift \
             GifuInputMethod/KanaEngine.swift \
             tests-mamakaze/main.swift
-          "$RUNNER_TEMP/tests-mamakaze" "$RUNNER_TEMP/empty-my.rule" 2>&1 | tee "$RUNNER_TEMP/tests-mamakaze.log"
-          if grep -q 'FAIL' "$RUNNER_TEMP/tests-mamakaze.log"; then
-            echo "::error::tests-mamakaze に FAIL があります"
+          # 空の my.rule では、本人の my.rule を前提にしたケースが
+          # 既知の失敗として落ちる（本人の my.rule は個人データのため
+          # repo には入れない）。そこで終了コードや FAIL の有無ではなく、
+          # FAIL のテスト名一覧が既知リスト
+          # （.github/known-failures-mamakaze.txt）と完全一致するかで
+          # 判定する。新しい失敗が増えても、既知の失敗が直って消えても
+          # （リストの陳腐化として）赤にし、差分をログに出す
+          "$RUNNER_TEMP/tests-mamakaze" "$RUNNER_TEMP/empty-my.rule" 2>&1 | tee "$RUNNER_TEMP/tests-mamakaze.log" || true
+          # 完走の印（最終行の "N/M passed"）が無ければ異常終了とみなす
+          if ! grep -Eq '^[0-9]+/[0-9]+ passed$' "$RUNNER_TEMP/tests-mamakaze.log"; then
+            echo "::error::tests-mamakaze が最後まで実行されませんでした"
             exit 1
           fi
+          grep '^FAIL ' "$RUNNER_TEMP/tests-mamakaze.log" | sed -E 's/^FAIL ([^:]*):.*/\1/' | LC_ALL=C sort -u > "$RUNNER_TEMP/mamakaze-failures.txt" || true
+          LC_ALL=C sort -u .github/known-failures-mamakaze.txt > "$RUNNER_TEMP/mamakaze-known.txt"
+          if ! diff -u "$RUNNER_TEMP/mamakaze-known.txt" "$RUNNER_TEMP/mamakaze-failures.txt" > "$RUNNER_TEMP/mamakaze-diff.txt"; then
+            echo "::error::tests-mamakaze の失敗が既知リストと一致しません"
+            echo "--- 差分（- 既知リストにあるが今回出なかった / + 今回出たが既知リストに無い）---"
+            cat "$RUNNER_TEMP/mamakaze-diff.txt"
+            exit 1
+          fi
+          echo "tests-mamakaze: 失敗 $(grep -c . "$RUNNER_TEMP/mamakaze-failures.txt") 件は既知リストと完全一致"
 
       - name: tests-layout（JSON 配列エンジン）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           swiftc -o "$RUNNER_TEMP/tests-layout" \
@@ -187,6 +214,7 @@ jobs:
           fi
 
       - name: tests-settings（設定モデル）
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           swiftc -o "$RUNNER_TEMP/tests-settings" \
