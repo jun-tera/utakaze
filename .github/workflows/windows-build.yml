@@ -134,6 +134,7 @@ jobs:
   package:
       needs: [core, build]
       runs-on: windows-latest
+      timeout-minutes: 30
       steps:
         - uses: actions/checkout@v4
         - name: Setup Swift (for the runtime DLLs)
@@ -215,11 +216,20 @@ jobs:
           shell: pwsh
           run: |
             $msi = (Resolve-Path Utakaze-win-x64.msi).Path
-            $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart /l*v install.log" -Wait -PassThru
-            if ($p.ExitCode -ne 0) {
+            function Invoke-Msi([string]$args2, [string]$log) {
+              $p = Start-Process msiexec -ArgumentList "$args2 /qn /norestart /l*v $log" -PassThru
+              if (-not $p.WaitForExit(240000)) {
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+                Get-Content $log -Tail 60 | Write-Host
+                throw "msiexec timed out (240s): $args2"
+              }
+              return $p.ExitCode
+            }
+            $code = Invoke-Msi "/i `"$msi`"" install.log
+            if ($code -ne 0) {
               Select-String -Path install.log -Pattern 'Return value 3|戻り値 3' -Context 25,5 | ForEach-Object { $_.Context.PreContext + $_.Line + $_.Context.PostContext } | Write-Host
               Get-Content install.log -Tail 30 | Write-Host
-              throw "msi install failed: $($p.ExitCode)"
+              throw "msi install failed: $code"
             }
             $folder = 'C:\Program Files\Utakaze'
             foreach ($f in @('UtakazeTSF.dll', 'UtakazeCore.dll', 'UtakazeSettings.exe', 'Resources\dictionary.tsv', 'Resources\layouts\hana.json', 'Resources\code-tables\tcode.rule')) {
@@ -231,8 +241,8 @@ jobs:
             if ($server -ne "$folder\UtakazeTSF.dll") { throw "CLSID registration unexpected: $server" }
             if (-not (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}')) { throw "TIP registration missing" }
             Write-Host "install + registration OK"
-            $p = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart /l*v uninstall.log" -Wait -PassThru
-            if ($p.ExitCode -ne 0) { Get-Content uninstall.log -Tail 80 | Write-Host; throw "msi uninstall failed: $($p.ExitCode)" }
+            $code = Invoke-Msi "/x `"$msi`"" uninstall.log
+            if ($code -ne 0) { Get-Content uninstall.log -Tail 80 | Write-Host; throw "msi uninstall failed: $code" }
             if (Test-Path $folder) { throw "install folder remains after uninstall" }
             if (Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "CLSID remains after uninstall" }
             if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{EF9B63BC-F5D0-4A4D-91DC-0F2DEA86E88E}') { throw "TIP registration remains after uninstall" }
