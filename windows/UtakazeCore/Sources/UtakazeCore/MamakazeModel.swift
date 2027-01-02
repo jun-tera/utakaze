@@ -339,11 +339,22 @@ final class MamakazeModel: DeterminationModel {
         key.control && !key.shift && key.position == .keyJ
     }
 
+    /// 確定操作の受け口（Ctrl+J と、その鏡の Ctrl+U）。
+    /// Ctrl+U はオプション ctrlUiopMirror（既定オフ）が有効な時だけ
+    /// Ctrl+J と同じ働きをする（スタック40）。儘風には Ctrl+K／L／; の
+    /// 確定操作が無いため、鏡になるのは U だけで、I／O／P は従来どおり
+    /// Control 付きキーとして素通し側へ落ちる（K／L／; と同じ扱い）
+    private func isCtrlJFamily(_ key: ModelKey) -> Bool {
+        if isCtrlJ(key) { return true }
+        return key.control && !key.shift && key.position == .keyU
+            && settings.bool(forKey: SettingsModel.keyCtrlUiopMirror)
+    }
+
     private func dispatch(_ key: ModelKey) -> Bool {
         // 面表示中は面のキー処理を優先する（儘風コントローラの
         // handle() 冒頭の写し）
         if faceIndex != nil {
-            if isCtrlJ(key) {
+            if isCtrlJFamily(key) {
                 closeFace()
                 return applyEngine(.ctrlJ)
             }
@@ -355,8 +366,8 @@ final class MamakazeModel: DeterminationModel {
             }
             return handleWhileFace(key)
         }
-        // Ctrl+J（ひらがなモードへ戻る基本キー）
-        if isCtrlJ(key) {
+        // Ctrl+J（ひらがなモードへ戻る基本キー。鏡が有効な時は Ctrl+U も）
+        if isCtrlJFamily(key) {
             return applyEngine(.ctrlJ)
         }
         // 特殊キーは論理位置で判定する（儘風コントローラと同じ順序：
@@ -379,8 +390,9 @@ final class MamakazeModel: DeterminationModel {
         default:
             break
         }
-        // Control 付きのキー（Ctrl+J を除く）はアプリへ。
-        // Command／Option 付きは本体が先に処理するのでここへは来ない
+        // Control 付きのキー（Ctrl+J と、鏡が有効な時の Ctrl+U を除く）は
+        // アプリへ。Command／Option 付きは本体が先に処理するので
+        // ここへは来ない
         if key.control {
             return flushAndPass()
         }

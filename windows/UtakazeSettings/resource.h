@@ -18,4 +18,5 @@
 #define IDC_EDIT_RULE           1063
 #define IDC_BTN_RULE            1064
 #define IDC_CHECK_AZIK          1070
+#define IDC_CHECK_UIOP          1090
 #define IDC_APPLY               1080

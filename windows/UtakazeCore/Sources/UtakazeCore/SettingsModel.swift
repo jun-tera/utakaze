@@ -59,6 +59,7 @@ final class SettingsModel {
     static let keyUserDictionaryPath = "mamakazeUserDictionaryPath"
     static let keyCodeTable = "mamakaze.codeTable"            // "tcode"／"tut"／未設定
     static let keyKeyboardKind = "keyboardKind"               // "ansi"／"jis"／"iso"（手動上書き。未設定・"auto" は自動判別。スタック25）
+    static let keyCtrlUiopMirror = "ctrlUiopMirror"           // Ctrl+U／I／O／P を Ctrl+J／K／L／; の鏡として使う（未設定時は false。スタック40）
 
     let store: SettingsStore
     /// 利用者 JSON の置き場所（~/Library/Application Support/Utakaze/layouts/）
@@ -338,6 +339,15 @@ final class SettingsModel {
     var azikEnabled: Bool {
         get { store.bool(forKey: Self.keyAzikEnabled) }
         set { store.set(newValue, forKey: Self.keyAzikEnabled) }
+    }
+
+    /// Ctrl+U／I／O／P でも Ctrl+J／K／L／; と同じ確定操作をする
+    /// （スタック40）。位置対応の鏡：U=J（ひらがな確定）、I=K
+    /// （カタカナ確定）、O=L（英字確定）、P=;（全角英字確定）。
+    /// 未設定時は false＝上の段は利かない
+    var ctrlUiopMirror: Bool {
+        get { store.bool(forKey: Self.keyCtrlUiopMirror) }
+        set { store.set(newValue, forKey: Self.keyCtrlUiopMirror) }
     }
 
     var ruleFilePath: String? {

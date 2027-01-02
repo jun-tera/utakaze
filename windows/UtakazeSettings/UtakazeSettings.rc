@@ -4,7 +4,7 @@
 
 LANGUAGE LANG_JAPANESE, SUBLANG_JAPANESE_JAPAN
 
-IDD_SETTINGS DIALOGEX 0, 0, 500, 458
+IDD_SETTINGS DIALOGEX 0, 0, 500, 494
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "詩風の設定"
 FONT 9, "Yu Gothic UI", 400, 0, 0x1
@@ -24,25 +24,28 @@ BEGIN
     COMBOBOX        IDC_COMBO_KIND, 260, 194, 220, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "記号キーの位置の判定に使います。通常は自動判別で構いません。", -1, 260, 210, 220, 10
 
-    GROUPBOX        "表示", -1, 10, 228, 480, 62
-    AUTOCHECKBOX    "ガイド面を表示", IDC_CHECK_GUIDE, 20, 244, 130, 14
-    AUTOCHECKBOX    "漢字面を表示", IDC_CHECK_KANJI, 160, 244, 130, 14
-    LTEXT           "パネル配置：", -1, 20, 266, 60, 12
-    AUTORADIOBUTTON "正方形", IDC_RADIO_PANEL_SQUARE, 90, 264, 80, 14
-    AUTORADIOBUTTON "ずらし", IDC_RADIO_PANEL_STAG, 180, 264, 80, 14
+    GROUPBOX        "確定操作", -1, 10, 228, 480, 30
+    AUTOCHECKBOX    "Ctrl+U／I／O／P でも確定する（Ctrl+J／K／L／; と同じ働き）", IDC_CHECK_UIOP, 20, 242, 330, 14
 
-    GROUPBOX        "辞書とルール（儘風モデルの時）", -1, 10, 296, 480, 92
-    LTEXT           "ユーザー辞書の置き場所（空欄なら標準の場所）", -1, 20, 310, 300, 12
-    EDITTEXT        IDC_EDIT_USERDICT, 20, 324, 380, 14, ES_AUTOHSCROLL
-    PUSHBUTTON      "選択…", IDC_BTN_USERDICT, 408, 324, 70, 14
-    LTEXT           "my.rule の置き場所（空欄なら標準の場所）", -1, 20, 344, 300, 12
-    EDITTEXT        IDC_EDIT_RULE, 20, 358, 380, 14, ES_AUTOHSCROLL
-    PUSHBUTTON      "選択…", IDC_BTN_RULE, 408, 358, 70, 14
-    AUTOCHECKBOX    "AZIK ルールを使う", IDC_CHECK_AZIK, 20, 376, 200, 12
+    GROUPBOX        "表示", -1, 10, 264, 480, 62
+    AUTOCHECKBOX    "ガイド面を表示", IDC_CHECK_GUIDE, 20, 280, 130, 14
+    AUTOCHECKBOX    "漢字面を表示", IDC_CHECK_KANJI, 160, 280, 130, 14
+    LTEXT           "パネル配置：", -1, 20, 302, 60, 12
+    AUTORADIOBUTTON "正方形", IDC_RADIO_PANEL_SQUARE, 90, 300, 80, 14
+    AUTORADIOBUTTON "ずらし", IDC_RADIO_PANEL_STAG, 180, 300, 80, 14
 
-    LTEXT           "詩風（Windows 版）。プログラムは MIT、辞書は CC BY-SA 4.0 です。設定はレジストリ HKCU\Software\Utakaze に保存され、入力中の詩風へは次の入力先の切り替えから反映されます。", -1, 10, 394, 480, 24
+    GROUPBOX        "辞書とルール（儘風モデルの時）", -1, 10, 332, 480, 92
+    LTEXT           "ユーザー辞書の置き場所（空欄なら標準の場所）", -1, 20, 346, 300, 12
+    EDITTEXT        IDC_EDIT_USERDICT, 20, 360, 380, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "選択…", IDC_BTN_USERDICT, 408, 360, 70, 14
+    LTEXT           "my.rule の置き場所（空欄なら標準の場所）", -1, 20, 380, 300, 12
+    EDITTEXT        IDC_EDIT_RULE, 20, 394, 380, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "選択…", IDC_BTN_RULE, 408, 394, 70, 14
+    AUTOCHECKBOX    "AZIK ルールを使う", IDC_CHECK_AZIK, 20, 412, 200, 12
 
-    PUSHBUTTON      "適用", IDC_APPLY, 250, 426, 70, 22
-    DEFPUSHBUTTON   "OK", IDOK, 330, 426, 70, 22
-    PUSHBUTTON      "キャンセル", IDCANCEL, 410, 426, 70, 22
+    LTEXT           "詩風（Windows 版）。プログラムは MIT、辞書は CC BY-SA 4.0 です。設定はレジストリ HKCU\Software\Utakaze に保存され、入力中の詩風へは次の入力先の切り替えから反映されます。", -1, 10, 430, 480, 24
+
+    PUSHBUTTON      "適用", IDC_APPLY, 250, 462, 70, 22
+    DEFPUSHBUTTON   "OK", IDOK, 330, 462, 70, 22
+    PUSHBUTTON      "キャンセル", IDCANCEL, 410, 462, 70, 22
 END

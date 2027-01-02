@@ -351,6 +351,9 @@ void LoadControls(HWND dlg) {
     }
     SendMessageW(combo, CB_SETCURSEL, kindIndex, 0);
 
+    CheckDlgButton(dlg, IDC_CHECK_UIOP,
+                   utakaze_settings::GetBool("ctrlUiopMirror")
+                       ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(dlg, IDC_CHECK_GUIDE,
                    PanelVisible("guidePanelVisible") ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(dlg, IDC_CHECK_KANJI,
@@ -430,6 +433,8 @@ void SaveControls(HWND dlg) {
         utakaze_settings::Remove("keyboardKind");
     }
 
+    utakaze_settings::SetBool("ctrlUiopMirror",
+                              IsDlgButtonChecked(dlg, IDC_CHECK_UIOP) == BST_CHECKED);
     utakaze_settings::SetBool("guidePanelVisible",
                               IsDlgButtonChecked(dlg, IDC_CHECK_GUIDE) == BST_CHECKED);
     utakaze_settings::SetBool("kanjiPanelVisible",

@@ -1061,17 +1061,20 @@ final class JunpuModel: DeterminationModel {
     ///   Ctrl+J = ひらがな確定、Ctrl+K = カタカナ確定、
     ///   Ctrl+L = 英字確定（打ったローマ字そのまま）、Ctrl+Shift+L = 全角英字確定。
     ///   面表示中の Ctrl+L はひらがな確定として扱う。
-    /// v0.21：上の段（Ctrl+U／I／O／P）でも同じ変換が利く。オプション ctrlRowMode で
-    ///   "both"（両方、既定）／"jkl"（下段のみ）／"uiop"（上段のみ）を選ぶ
+    /// スタック40：上の段（Ctrl+U／I／O／P）でも同じ確定が利く（位置対応の
+    ///   鏡：U=J、I=K、O=L、P=;）。オプション ctrlUiopMirror（既定オフ）で
+    ///   切り替える。v0.21 の ctrlRowMode はこのキーへ一本化して廃止した
+    ///   （段の選択ではなく、上の段の有効／無効だけを1つの真偽値で持つ）
     private func handleControl(key: ModelKey) -> Bool {
         // v0.22：Ctrl+文字の判定は論理位置基準が主。表に無い文字だけ
         // 修飾なし文字に落とす
         let c = Self.ctrlKeycodeLetters[key.position] ?? key.rawIgnoringModifiers
         services?.diagLog("ctrl position=\(key.position.rawValue) chars=\(key.rawIgnoringModifiers) -> c=\(c)")
         let d = settings
-        // 英字モード中（v0.23）：Ctrl+J で抜ける。Ctrl+G は Esc 相当へ
+        // 英字モード中（v0.23）：Ctrl+J で抜ける。Ctrl+G は Esc 相当へ。
+        // 鏡が有効な時は Ctrl+U でも抜ける（スタック40）
         if alphabetMode {
-            if c == "j" {
+            if c == "j" || (c == "u" && d.bool(forKey: SettingsModel.keyCtrlUiopMirror)) {
                 alphabetMode = false
                 return true
             }
@@ -1091,12 +1094,13 @@ final class JunpuModel: DeterminationModel {
             }
         }
         if action == nil {
-            let mode = d.string(forKey: "ctrlRowMode") ?? "both"
+            // 上の段（U／I／O／P）は下の段（J／K／L／;）への鏡写し。
+            // ctrlUiopMirror が有効な時だけ写す（スタック40）
             let uiopMap: [String: String] = ["u": "j", "i": "k", "o": "l", "p": ";"]
             if let mapped = uiopMap[c] {
-                if mode != "jkl" { action = mapped }
+                if d.bool(forKey: SettingsModel.keyCtrlUiopMirror) { action = mapped }
             } else if ["j", "k", "l", ";"].contains(c) {
-                if mode != "uiop" { action = c }
+                action = c
             }
         }
         switch action {
